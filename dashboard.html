@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07110e">
+  <meta name="description" content="DEV TOOLBOX — The Underground Developer Network. Your developer workspace and tool gateway.">
+  <title>DEV TOOLBOX | Underground Developer Network</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+  <script>
+    // Add the Supabase publishable (or legacy anon) key here during deployment.
+    // Never place a service-role or secret key in browser code.
+    window.DEV_TOOLBOX_CONFIG = window.DEV_TOOLBOX_CONFIG || {
+      supabaseUrl: "https://xrkqcvhjbpwlimchkodo.supabase.co",
+      supabaseAnonKey: ""
+    };
+  </script>
+  <script type="module" src="dashboard.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="desktopSidebar" aria-label="Product navigation">
+      <div class="sidebar-header">
+        <a class="brand" href="dashboard.html" aria-label="DEV TOOLBOX home">
+          <span class="brand-mark"><span>&gt;_</span></span>
+          <span class="brand-copy"><strong>DEV<span>TOOLBOX</span></strong><small>THE UNDERGROUND DEVELOPER NETWORK</small></span>
+        </a>
+        <button class="sidebar-close" id="sidebarCloseButton" type="button" aria-label="Close navigation">×</button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <a class="nav-link overview-nav-link active" href="#overview" data-section="overview">
+          <span class="nav-icon">⌂</span><span class="nav-link-copy">Overview</span>
+        </a>
+        <div class="sidebar-label product-label">DEVELOPER PRODUCTS <span>07</span></div>
+        <nav class="side-nav product-nav" aria-label="Developer products">
+          <a class="nav-link" href="payment-playground.html"><span class="nav-icon">&lt;/&gt;</span><span class="nav-link-copy">Developer Playground</span><span class="nav-arrow">↗</span></a>
+          <a class="nav-link" href="payment-api-lab.html"><span class="nav-icon">⌘</span><span class="nav-link-copy">API Laboratory</span><span class="nav-arrow">↗</span></a>
+          <a class="nav-link" href="payment-snippets.html"><span class="nav-icon">{ }</span><span class="nav-link-copy">Snippet Vault</span><span class="nav-arrow">↗</span></a>
+          <a class="nav-link" href="payment-learning.html"><span class="nav-icon">⌁</span><span class="nav-link-copy">Learning Hub</span><span class="nav-arrow">↗</span></a>
+          <a class="nav-link" href="payment-challenges.html"><span class="nav-icon">⚑</span><span class="nav-link-copy">Code Challenges</span><span class="nav-arrow">↗</span></a>
+          <a class="nav-link" href="payment-network.html"><span class="nav-icon">⌘</span><span class="nav-link-copy">Developer Network</span><span class="nav-arrow">↗</span></a>
+          <a class="nav-link" href="payment-resources.html"><span class="nav-icon">▤</span><span class="nav-link-copy">Developer Resources</span><span class="nav-arrow">↗</span></a>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="network-card">
+          <span class="pulse-dot"></span>
+          <div><strong>NETWORK STATUS</strong><small>Developer workspace</small></div>
+        </div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme">
+          <span class="theme-icon">◐</span><span>Appearance</span><span class="theme-state" id="themeState">Dark</span>
+        </button>
+        <div class="sidebar-owner">POWERED BY <strong>POTTER TECH CREATION</strong></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="mobileMenuButton" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+          <div class="breadcrumb"><span>DEV TOOLBOX</span><i>/</i><strong id="breadcrumbCurrent">Overview</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="system-indicator"><span class="pulse-dot"></span> WORKSPACE</span>
+          <button class="icon-button notification-button" type="button" data-go="notifications" aria-label="View notifications">♧<span class="notification-dot" id="topNotificationDot" hidden></span></button>
+          <button class="user-chip" type="button" data-go="profile">
+            <span class="avatar" id="topAvatar">D</span><span class="user-chip-name" id="topUserName">Developer</span><span class="chevron">⌄</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="mobile-nav-backdrop" id="mobileNavBackdrop" hidden></div>
+      <div class="content-wrap">
+        <section class="hero-panel" id="overview">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="eyebrow-line"></span> DEVELOPER WORKSPACE <span class="eyebrow-tag">DT / 01</span></div>
+              <h1>Your code.<br><span>Your command.</span></h1>
+              <p class="hero-description">One control point for the tools, knowledge and connections that move your development work forward.</p>
+              <div class="welcome-line"><span class="welcome-avatar" id="welcomeAvatar">D</span><span><small>GOOD TO HAVE YOU HERE</small><strong id="welcomeName">Developer</strong></span></div>
+            </div>
+            <div class="terminal-card" aria-label="Workspace terminal status">
+              <div class="terminal-top"><div class="terminal-lights"><b></b><b></b><b></b></div><span>devtoolbox — session</span><span class="terminal-lock">● SECURE UI</span></div>
+              <div class="terminal-body">
+                <p><span class="terminal-muted">01</span> <span class="terminal-green">toolbox</span> --initialize</p>
+                <p class="terminal-output">Workspace interface loaded.</p>
+                <p><span class="terminal-muted">02</span> <span class="terminal-green">account</span> --status</p>
+                <p class="terminal-output" id="terminalAccount">Checking session…</p>
+                <p><span class="terminal-muted">03</span> <span class="terminal-green">access</span> --verify</p>
+                <p class="terminal-output" id="terminalAccess">Feature permissions are checked at each gateway.</p>
+                <p class="terminal-prompt"><span>&gt;</span> <i></i></p>
+              </div>
+              <div class="terminal-footer"><span>ENVIRONMENT: PRODUCTION UI</span><span>BUILD / DT-01</span></div>
+            </div>
+          </div>
+          <div class="hero-foot"><span><b></b> THE UNDERGROUND DEVELOPER NETWORK</span><span>BUILD WITH INTENT. SHIP WITH CONFIDENCE.</span></div>
+        </section>
+
+        <section class="section-block" aria-labelledby="workspaceHeading">
+          <div class="section-heading">
+            <div><div class="section-kicker">CONTROL CENTER / 01</div><h2 id="workspaceHeading">Workspace overview</h2><p>Your account and developer workspace at a glance.</p></div>
+            <span class="live-label"><span class="pulse-dot"></span> LIVE SESSION</span>
+          </div>
+          <div class="overview-grid">
+            <article class="metric-card account-metric">
+              <div class="metric-top"><span>ACCOUNT</span><span class="metric-symbol">◎</span></div>
+              <strong class="metric-main" id="accountStatus">Checking</strong>
+              <span class="metric-caption" id="accountCaption">Verifying your session</span>
+              <div class="metric-rule"><span id="accountRule"></span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>FEATURE ACCESS</span><span class="metric-symbol">⌘</span></div>
+              <strong class="metric-main">Gateway verified</strong>
+              <span class="metric-caption">Each product checks its own authorization</span>
+              <a class="metric-text-link" href="#toolbox">Explore products <span>↗</span></a>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>ACCOUNT EMAIL</span><span class="metric-symbol">✉</span></div>
+              <strong class="metric-main metric-email" id="accountEmail">Not signed in</strong>
+              <span class="metric-caption">Authenticated account identity</span>
+              <a class="metric-text-link" href="#profile">Account details <span>↗</span></a>
+            </article>
+          </div>
+        </section>
+
+        <section class="section-block" id="toolbox" aria-labelledby="toolsHeading">
+          <div class="section-heading">
+            <div><div class="section-kicker">PRODUCT DIRECTORY / 02</div><h2 id="toolsHeading">Explore the toolbox</h2><p>Choose a product. Its dedicated checkout gateway handles pricing and access verification.</p></div>
+            <span class="directory-count">07 PRODUCTS <span>↘</span></span>
+          </div>
+          <div class="tool-grid">
+            <article class="tool-card">
+              <div class="tool-card-head"><span class="tool-icon icon-playground">&lt;/&gt;</span><span class="product-index">DT / 001</span></div>
+              <h3>Developer Playground</h3><p>Experiment, write and test code in a focused developer environment.</p>
+              <div class="tool-meta"><span class="price-label">Pricing at checkout</span><span class="access-label"><i></i> Gateway access</span></div>
+              <a class="tool-link" href="payment-playground.html">Explore product <span>↗</span></a>
+            </article>
+            <article class="tool-card">
+              <div class="tool-card-head"><span class="tool-icon icon-api">⌘</span><span class="product-index">DT / 002</span></div>
+              <h3>API Laboratory</h3><p>Work with API requests, inspect responses and understand integrations.</p>
+              <div class="tool-meta"><span class="price-label">Pricing at checkout</span><span class="access-label"><i></i> Gateway access</span></div>
+              <a class="tool-link" href="payment-api-lab.html">Explore product <span>↗</span></a>
+            </article>
+            <article class="tool-card">
+              <div class="tool-card-head"><span class="tool-icon icon-snippets">{ }</span><span class="product-index">DT / 003</span></div>
+              <h3>Snippet Vault</h3><p>Keep reusable code patterns and practical development references organized.</p>
+              <div class="tool-meta"><span class="price-label">Pricing at checkout</span><span class="access-label"><i></i> Gateway access</span></div>
+              <a class="tool-link" href="payment-snippets.html">Explore product <span>↗</span></a>
+            </article>
+            <article class="tool-card">
+              <div class="tool-card-head"><span class="tool-icon icon-learning">⌁</span><span class="product-index">DT / 004</span></div>
+              <h3>Learning Hub</h3><p>Build technical knowledge through structured learning resources.</p>
+              <div class="tool-meta"><span class="price-label">Pricing at checkout</span><span class="access-label"><i></i> Gateway access</span></div>
+              <a class="tool-link" href="payment-learning.html">Explore product <span>↗</span></a>
+            </article>
+            <article class="tool-card">
+              <div class="tool-card-head"><span class="tool-icon icon-challenges">⚑</span><span class="product-index">DT / 005</span></div>
+              <h3>Code Challenges</h3><p>Sharpen problem-solving skills with programming challenges and practice.</p>
+              <div class="tool-meta"><span class="price-label">Pricing at checkout</span><span class="access-label"><i></i> Gateway access</span></div>
+              <a class="tool-link" href="payment-challenges.html">Explore product <span>↗</span></a>
+            </article>
+            <article class="tool-card">
+              <div class="tool-card-head"><span class="tool-icon icon-network">⌘</span><span class="product-index">DT / 006</span></div>
+              <h3>Developer Network</h3><p>Discover a dedicated space for developer connections and collaboration.</p>
+              <div class="tool-meta"><span class="price-label">Pricing at checkout</span><span class="access-label"><i></i> Gateway access</span></div>
+              <a class="tool-link" href="payment-network.html">Explore product <span>↗</span></a>
+            </article>
+            <article class="tool-card">
+              <div class="tool-card-head"><span class="tool-icon icon-resources">▤</span><span class="product-index">DT / 007</span></div>
+              <h3>Developer Resources</h3><p>Access a curated destination for useful tools, references and documentation.</p>
+              <div class="tool-meta"><span class="price-label">Pricing at checkout</span><span class="access-label"><i></i> Gateway access</span></div>
+              <a class="tool-link" href="payment-resources.html">Explore product <span>↗</span></a>
+            </article>
+          </div>
+          <p class="section-footnote"><span>i</span> Product access is never granted by opening a feature URL. Each product gateway must verify the account's entitlement with the backend.</p>
+        </section>
+
+        <section class="section-block lower-grid-section" id="activity" aria-labelledby="activityHeading">
+          <div class="section-heading"><div><div class="section-kicker">WORKSPACE SIGNALS / 03</div><h2 id="activityHeading">Your workspace signals</h2><p>Account information is shown only when it is available from a connected source.</p></div></div>
+          <div class="lower-grid">
+            <article class="panel-card">
+              <div class="panel-title"><div><span class="panel-icon">⌁</span><h3>Recent activity</h3></div><span class="panel-tag">ACCOUNT DATA</span></div>
+              <div class="empty-state"><span class="empty-symbol">⌁</span><strong id="activityTitle">No activity to display</strong><p id="activityDescription">Recently accessed tools will appear here when an activity history source is connected.</p></div>
+            </article>
+            <article class="panel-card">
+              <div class="panel-title"><div><span class="panel-icon">⚑</span><h3>Developer focus</h3></div><span class="panel-tag">QUICK ACCESS</span></div>
+              <div class="focus-list">
+                <a href="payment-playground.html"><span class="focus-number">01</span><span><strong>Test an idea</strong><small>Open the Developer Playground gateway</small></span><b>↗</b></a>
+                <a href="payment-api-lab.html"><span class="focus-number">02</span><span><strong>Inspect an API</strong><small>Open the API Laboratory gateway</small></span><b>↗</b></a>
+                <a href="payment-challenges.html"><span class="focus-number">03</span><span><strong>Practice a skill</strong><small>Open the Code Challenges gateway</small></span><b>↗</b></a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section-block account-sections" aria-label="Account tools">
+          <div class="account-panel" id="profile">
+            <div class="account-panel-heading"><span class="panel-icon">◎</span><div><div class="section-kicker">IDENTITY / 04</div><h2>Profile & account</h2></div></div>
+            <div class="profile-summary"><span class="profile-avatar" id="profileAvatar">D</span><div><strong id="profileName">Developer account</strong><span id="profileEmail">Sign in to view account details</span></div><span class="profile-state" id="profileState">SESSION CHECK</span></div>
+            <div class="profile-actions"><button class="outline-button" id="refreshAccount" type="button">Refresh account</button><button class="outline-button danger-button" id="logoutButton" type="button" disabled>Sign out</button></div>
+            <p class="subtle-note" id="profileMessage" role="status">Profile information is read from the existing public.profiles record when available.</p>
+          </div>
+          <div class="account-panel" id="referrals">
+            <div class="account-panel-heading"><span class="panel-icon">⇧</span><div><div class="section-kicker">NETWORK GROWTH / 05</div><h2>Referral center</h2></div></div>
+            <p class="panel-description">Your referral tools and referral activity belong to your account. No referral count or reward balance is displayed unless verified account data is connected.</p>
+            <a class="text-action" href="#referrals">Referral account area <span>↗</span></a>
+          </div>
+          <div class="account-panel" id="notifications">
+            <div class="account-panel-heading"><span class="panel-icon">◉</span><div><div class="section-kicker">UPDATES / 06</div><h2>Notifications</h2></div></div>
+            <div class="notification-empty"><span>◉</span><div><strong>No notifications to display</strong><small>There are no notification records available in this dashboard session.</small></div></div>
+          </div>
+          <div class="account-panel" id="billing">
+            <div class="account-panel-heading"><span class="panel-icon">▤</span><div><div class="section-kicker">PAYMENTS / 07</div><h2>Billing & access</h2></div></div>
+            <p class="panel-description">Payment history and purchased product permissions are authoritative backend records. This dashboard does not infer purchases from browser state.</p>
+            <div class="billing-row"><span>Payment history</span><span class="billing-status">Verified source required</span></div>
+            <div class="billing-row"><span>Product entitlements</span><span class="billing-status">Checked per gateway</span></div>
+          </div>
+        </section>
+
+        <section class="section-block" id="resources" aria-labelledby="resourcesHeading">
+          <div class="section-heading"><div><div class="section-kicker">REFERENCE DESK / 08</div><h2 id="resourcesHeading">Developer reference desk</h2><p>Quick links to trusted documentation for your everyday workflow.</p></div></div>
+          <div class="resource-grid">
+            <a href="https://developer.mozilla.org/" target="_blank" rel="noopener noreferrer"><span>MDN</span><strong>Web platform documentation</strong><small>HTML, CSS, JavaScript and Web APIs ↗</small></a>
+            <a href="https://supabase.com/docs" target="_blank" rel="noopener noreferrer"><span>SUPABASE</span><strong>Backend documentation</strong><small>Database, authentication and security ↗</small></a>
+            <a href="https://github.com/" target="_blank" rel="noopener noreferrer"><span>GITHUB</span><strong>Code collaboration</strong><small>Repositories, version control and workflows ↗</small></a>
+          </div>
+        </section>
+
+        <footer class="footer"><a class="footer-brand" href="dashboard.html">DEV TOOLBOX<span> / </span></a><span>THE UNDERGROUND DEVELOPER NETWORK</span><span>© <span id="currentYear"></span> POTTER TECH CREATION</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile account navigation">
+    <a class="mobile-nav-item active" href="#overview" data-section="overview"><span>⌂</span><small>Home</small></a>
+    <a class="mobile-nav-item" href="#profile" data-section="profile"><span>◎</span><small>Profile</small></a>
+    <a class="mobile-nav-item" href="#referrals" data-section="referrals"><span>⇧</span><small>Referrals</small></a>
+    <a class="mobile-nav-item" href="#notifications" data-section="notifications"><span>◉</span><small>Alerts</small><i id="mobileNotificationDot" hidden></i></a>
+  </nav>
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
