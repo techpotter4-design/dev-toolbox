@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <meta name="description" content="DEV TOOLBOX developer command center">
+  <title>DEV TOOLBOX | Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="dashboard.html" aria-label="DEV TOOLBOX home">
+      <span class="mark">&lt;/&gt;</span>
+      <span>DEV TOOLBOX<small>THE UNDERGROUND DEVELOPER NETWORK</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="connection"><i></i> AUTHENTICATED SESSION</span>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme">◐</button>
+      <button id="signOut" class="signout" type="button">Sign out ↗</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="welcome panel">
+      <div>
+        <div class="eyebrow">COMMAND CENTER / <span id="todayLabel">YOUR WORKSPACE</span></div>
+        <h1>Welcome back, <span id="displayName">Developer</span><span class="cursor">_</span></h1>
+        <p>Your launchpad for learning, building, testing and shipping.</p>
+      </div>
+      <div class="identity">
+        <div class="avatar" id="avatar" aria-hidden="true">D</div>
+        <div><strong id="usernameLabel">@developer</strong><small id="emailLabel">Loading account…</small></div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Account overview">
+      <article class="stat panel"><span class="stat-label">ACCOUNT STATUS</span><strong>AUTHENTICATED</strong><small>Your session is active</small></article>
+      <article class="stat panel"><span class="stat-label">TOOL ACCESS</span><strong>NOT CONFIGURED</strong><small>Subscription services are not yet connected</small></article>
+      <article class="stat panel"><span class="stat-label">AI WORKSPACE</span><strong>NOT CONFIGURED</strong><small>No AI access balance is currently available</small></article>
+    </section>
+
+    <section class="section-head">
+      <div><div class="eyebrow">THE TOOL GRID</div><h2>Developer tools</h2><p>Independent workspaces. Each tool will have its own access and subscription.</p></div>
+      <span class="count">13 MODULES</span>
+    </section>
+
+    <section class="tools-grid" aria-label="Developer tools">
+      <article class="tool-card"><span class="tool-icon">⌁</span><span class="tag">COMING SOON</span><h3>Daily Challenge</h3><p>Build consistency with focused coding challenges.</p></article>
+      <article class="tool-card"><span class="tool-icon">⌕</span><span class="tag">COMING SOON</span><h3>Bug Hunt</h3><p>Practice debugging and sharpen your instincts.</p></article>
+      <article class="tool-card"><span class="tool-icon">⟡</span><span class="tag">COMING SOON</span><h3>Error Explainer</h3><p>Understand errors and explore practical fixes.</p></article>
+      <article class="tool-card"><span class="tool-icon">▣</span><span class="tag">COMING SOON</span><h3>Device Health Checker</h3><p>Review useful device and browser diagnostics.</p></article>
+      <article class="tool-card"><span class="tool-icon">⇄</span><span class="tag">COMING SOON</span><h3>API Tester</h3><p>Send requests and inspect API responses.</p></article>
+      <article class="tool-card"><span class="tool-icon">▧</span><span class="tag">COMING SOON</span><h3>Image Squeezer</h3><p>Optimize images for faster delivery.</p></article>
+      <article class="tool-card"><span class="tool-icon">▦</span><span class="tag">COMING SOON</span><h3>QR Maker</h3><p>Create QR codes for links and useful data.</p></article>
+      <article class="tool-card"><span class="tool-icon">◉</span><span class="tag">COMING SOON</span><h3>Speed &amp; Ping Test</h3><p>Measure connection performance from your browser.</p></article>
+      <article class="tool-card"><span class="tool-icon">⌘</span><span class="tag">COMING SOON</span><h3>Network Lab</h3><p>Explore network concepts and diagnostics.</p></article>
+      <article class="tool-card"><span class="tool-icon">.*</span><span class="tag">COMING SOON</span><h3>Regex Dojo</h3><p>Learn, test and refine regular expressions.</p></article>
+      <article class="tool-card"><span class="tool-icon">{ }</span><span class="tag">COMING SOON</span><h3>Snippet Vault</h3><p>Keep reusable code snippets organized.</p></article>
+      <article class="tool-card"><span class="tool-icon">▤</span><span class="tag">COMING SOON</span><h3>Weekly Build Briefs</h3><p>Get structured ideas for your next build.</p></article>
+      <article class="tool-card"><span class="tool-icon">✧</span><span class="tag">COMING SOON</span><h3>Portfolio Badges</h3><p>Showcase milestones and verified achievements.</p></article>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel feature">
+        <div class="eyebrow">SEPARATE ACCESS MODEL</div><h2>AI Workspace</h2>
+        <p>AI access is managed independently from tool subscriptions. Your balance and session timer will appear here once the AI access system is configured.</p>
+        <div class="feature-status">AI ACCESS NOT CONFIGURED</div>
+      </article>
+      <article class="panel feature">
+        <div class="eyebrow">YOUR NETWORK</div><h2>Referral center</h2>
+        <p>Your referral code, successful referrals and reward history will appear here after the referral system is configured.</p>
+        <div class="feature-status">REFERRALS NOT CONFIGURED</div>
+      </article>
+    </section>
+
+    <footer><span>© 2026 Potter Tech Creation</span><span>DEV TOOLBOX · BUILD / LEARN / GROW</span><a href="mailto:pottertech4@gmail.com">Support</a></footer>
+  </main>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
