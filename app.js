@@ -1,8 +1,8 @@
 /* Dev Toolbox authentication. Add Supabase URL and public anon/publishable key.
    Username login requires a secure Supabase RPC: lookup_login_email(input_username).
    Never expose a service_role key in browser code. */
-const SUPABASE_URL="YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY="YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+const SUPABASE_URL="https://xrkqcvhjbpwlimchkodo.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2";
 const DASHBOARD_URL="dashboard.html";
 const $=s=>document.querySelector(s);
 let sb=null,phoneWidget=null;
