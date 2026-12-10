@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07110d">
+  <meta name="description" content="DEV TOOLBOX — a practical developer workspace to build, learn and grow.">
+  <title>DEV TOOLBOX | Developer Access</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="DEV TOOLBOX home">
+      <span class="brand-mark">&lt;/&gt;</span>
+      <span class="brand-name">DEV<span>TOOLBOX</span><small>BUILD · LEARN · GROW</small></span>
+    </a>
+    <div class="topbar-right"><span class="system-status"><i></i> SYSTEM ONLINE</span><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">◐</button></div>
+  </header>
+
+  <main class="layout">
+    <section class="hero" aria-label="Developer workspace introduction">
+      <div class="hero-grid"></div>
+      <div class="hero-content">
+        <div class="terminal-kicker"><span>root@dev-toolbox</span>:<span>~</span>$ ./welcome.sh</div>
+        <p class="eyebrow">THE DEVELOPER WORKSPACE</p>
+        <h1>Build skills.<br><em>Ship ideas.</em><br>Keep growing.</h1>
+        <p class="hero-description">A practical space for developers who learn by building, solve real problems and keep moving forward.</p>
+        <div class="hero-commands">
+          <div><span class="prompt">$</span> learn --by-doing <b>✓</b></div>
+          <div><span class="prompt">$</span> build --real-projects <b>✓</b></div>
+          <div><span class="prompt">$</span> grow --every-day <b>✓</b></div>
+        </div>
+      </div>
+      <div class="hero-footer"><span>SESSION: COMMUNITY</span><span>ENVIRONMENT: DEV TOOLBOX</span></div>
+    </section>
+
+    <section class="right-panel">
+      <div class="mobile-brand brand"><span class="brand-mark">&lt;/&gt;</span><span class="brand-name">DEV<span>TOOLBOX</span></span></div>
+      <div class="auth-card">
+        <div class="tabs" role="tablist" aria-label="Account access">
+          <button id="loginTab" class="tab active" type="button" role="tab" aria-selected="true">Sign in</button>
+          <button id="signupTab" class="tab" type="button" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <div class="heading">
+          <div class="heading-label"><span class="status-dot"></span> WELCOME TO DEV TOOLBOX</div>
+          <h2 id="headingTitle">Welcome back.</h2>
+          <p id="headingText">Sign in to access your developer tools and workspace.</p>
+        </div>
+
+        <div id="authMessage" class="message" role="status" aria-live="polite" hidden></div>
+
+        <!-- Existing sign-in fields and IDs are retained. -->
+        <form id="loginForm" class="form">
+          <label>Username or email
+            <input id="loginIdentity" autocomplete="username" placeholder="Enter your username or email" required>
+          </label>
+          <label>Password
+            <div class="password">
+              <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <button type="button" data-password="loginPassword">Show</button>
+            </div>
+          </label>
+          <div class="options">
+            <label class="remember"><input id="rememberMe" type="checkbox" checked> Remember me</label>
+            <a href="forgot-password.html">Forgot password?</a>
+          </div>
+          <button class="primary" id="loginButton" type="submit"><span>Sign in</span><b>↗</b></button>
+        </form>
+
+        <!-- Registration uses a terminal-inspired visual treatment. -->
+        <form id="signupForm" class="form signup-form" hidden>
+          <div class="terminal-window">
+            <div class="terminal-bar"><span></span><span></span><span></span><b>new_user.sh</b></div>
+            <div class="terminal-intro"><span class="terminal-muted">guest@dev-toolbox</span>:<span class="terminal-path">~</span>$ ./create-account</div>
+            <p class="terminal-response">Initialising your developer environment<span class="cursor">_</span></p>
+          </div>
+
+          <div class="field-group">
+            <div class="field-heading"><span>01</span> IDENTITY</div>
+            <label>Username
+              <input id="username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="your_handle" required>
+              <small>3–24 characters · letters, numbers and underscores.</small>
+            </label>
+            <label>Email address
+              <input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+              <small>Use an email inbox you can open to complete verification.</small>
+            </label>
+            <label>Active WhatsApp number
+              <input id="whatsapp" type="tel" autocomplete="tel" placeholder="Your WhatsApp number" required>
+              <small>Kenya is selected by default. You can change the country code.</small>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <div class="field-heading"><span>02</span> SECURITY CREDENTIALS</div>
+            <label>Create password
+              <div class="password">
+                <input id="signupPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Create a strong password" required>
+                <button type="button" data-password="signupPassword">Show</button>
+              </div>
+            </label>
+            <div class="strength-wrap">
+              <div class="strength-top"><span>Password strength</span><strong id="passwordStrengthLabel">Not checked</strong></div>
+              <div class="strength-track"><span id="passwordStrengthBar"></span></div>
+              <ul class="password-rules" id="passwordRules">
+                <li data-rule="length">At least 12 characters</li>
+                <li data-rule="upper">One uppercase letter</li>
+                <li data-rule="lower">One lowercase letter</li>
+                <li data-rule="number">One number</li>
+                <li data-rule="special">One special character</li>
+              </ul>
+            </div>
+            <label>Confirm password
+              <div class="password">
+                <input id="confirmPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Re-enter your password" required>
+                <button type="button" data-password="confirmPassword">Show</button>
+              </div>
+            </label>
+          </div>
+
+          <label class="agreement">
+            <input id="policyAgreement" type="checkbox" required>
+            <span>I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="security-policy.html" target="_blank" rel="noopener">Security Policy</a>.</span>
+          </label>
+          <button class="primary" id="signupButton" type="submit"><span>Execute registration</span><b>↗</b></button>
+          <p class="form-footnote"><span class="prompt">$</span> Your account remains pending until your email is verified.</p>
+        </form>
+
+        <section id="verificationPanel" class="verification-panel" hidden aria-live="polite">
+          <div class="verify-icon">✉</div>
+          <div class="heading-label"><span class="status-dot"></span> EMAIL VERIFICATION REQUIRED</div>
+          <h2>Check your inbox.</h2>
+          <p>We sent a confirmation link to:</p>
+          <strong id="verificationEmail" class="verification-email"></strong>
+          <div class="verify-steps">
+            <p><span>01</span> Open the message from DEV TOOLBOX.</p>
+            <p><span>02</span> Tap <b>Confirm your email</b> in the message.</p>
+            <p><span>03</span> Return here and sign in to continue.</p>
+          </div>
+          <p class="spam-note">Can't see it? Check your spam or promotions folder. The link may expire.</p>
+          <button class="primary" id="resendVerificationButton" type="button"><span>Resend confirmation email</span><b>↻</b></button>
+          <button class="text-button" id="backToLoginButton" type="button">← Back to sign in</button>
+        </section>
+
+        <div class="social-area" id="socialArea">
+          <div class="or"><span>OR CONTINUE WITH</span></div>
+          <div class="social">
+            <button id="googleButton" type="button"><span class="google-mark">G</span> Google</button>
+            <button id="githubButton" type="button"><span class="github-mark">⌘</span> GitHub</button>
+          </div>
+        </div>
+        <p class="switch" id="switchLine">New to Dev Toolbox? <button id="switchSignup" type="button">Create an account</button></p>
+      </div>
+
+      <footer>
+        <nav>
+          <a href="terms.html">Terms &amp; Conditions</a>
+          <a href="privacy-policy.html">Privacy Policy</a>
+          <a href="security-policy.html">Security</a>
+          <a href="mailto:pottertech4@gmail.com">Help &amp; Support</a>
+        </nav>
+        <p>© <span id="year"></span> Potter Tech Creation. All rights reserved.</p>
+      </footer>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
+  <script src="app.js?v=3"></script>
+</body>
+</html>
