@@ -1,0 +1,45 @@
+DEV TOOLBOX — PAYMENT POLICY INSERTS
+====================================
+
+Apply these additions to the EXISTING legal pages. Keep the existing sections; append these sections before </main>. Add a "Payment documentation" link to each legal-page footer:
+<a href="payment-guide.html">Payment documentation</a>
+
+1) terms.html — append:
+
+<h2>14. International pricing and currency conversion</h2>
+<p>All subscription prices displayed by DevToolbox are denominated in Euros (EUR). The EUR amount shown at checkout is the authoritative plan price. We do not publish guaranteed local-currency prices or guarantee an exchange rate. If your payment provider requires another currency, you are responsible for checking the provider's current conversion rate, applicable spread and transaction fees before authorising payment. Any calculator on the checkout page is an estimate based solely on the rate you enter and is not a live quote or guarantee.</p>
+<h2>15. Manual payment verification</h2>
+<p>Where manual payment methods are offered, you must verify the recipient identity and payment details before sending funds. A receipt, screenshot, SMS or transaction reference is evidence for review but is not conclusive proof that funds have settled. Access is granted only after the receiving account has been independently checked and the payment approved. Do not send a duplicate payment while a transaction is under review. Never provide a PIN, password, OTP, private key or recovery phrase.</p>
+<h2>16. Payment evidence and access</h2>
+<p>Where requested, you may submit transaction references and limited payment evidence for verification, fraud prevention and dispute handling. You should redact unrelated personal or financial information. Submission functionality may be unavailable until secure server-side processing is enabled; do not assume that a browser form has created a payment record. Any access credential or Workspace Pass is issued only after payment approval and is subject to its stated validity and redemption rules.</p>
+<h2>17. Refunds, failed transfers and incorrect amounts</h2>
+<p>Before accepting live payments, Potter Tech Creation must publish a clear refund and cancellation policy, including how failed, reversed, duplicate, underpaid and overpaid transactions are handled. Nothing in these terms limits consumer rights that cannot legally be excluded. Contact support with your transaction reference if a payment is incorrect or disputed.</p>
+
+2) privacy-policy.html — append:
+
+<h2>12. Payment evidence and financial information</h2>
+<p>If manual payment verification is enabled, we may process your selected plan, EUR price, payment method, transaction reference, amount and currency sent, payment date, country, customer-entered exchange-rate information, sender details shown on the receipt, support correspondence and receipt image or document. We use this information to identify a payment, verify settlement, investigate duplicate or disputed transactions, prevent fraud, manage access and meet applicable legal obligations.</p>
+<p>Please submit only evidence reasonably needed to identify the transaction. Crop or obscure unrelated account balances, full account numbers, contacts, unrelated transactions and other unnecessary personal information. Never upload a PIN, password, OTP, wallet recovery phrase, private key or full payment-card credentials.</p>
+<h2>13. Access, storage and retention of payment evidence</h2>
+<p>Payment evidence must be stored in private, access-controlled storage and made available only to personnel who need it for verification, support, security or lawful recordkeeping. It must not be placed in a publicly accessible folder or exposed through public links. Evidence should be retained only for as long as reasonably necessary for payment verification, disputes, fraud prevention and legal or accounting obligations, then securely deleted or anonymised where appropriate. Publish a specific retention period once the payment backend and operational retention schedule are finalised.</p>
+<h2>14. Currency conversion data</h2>
+<p>If you enter an exchange rate to estimate a local-currency equivalent, we may receive the rate and currency code you submit with your payment information. The rate is customer-provided and is not represented as a DevToolbox quote. Your bank, wallet or payment provider may apply a different rate or additional fees.</p>
+
+3) security-policy.html — append:
+
+<h2>11. Payment and receipt security</h2>
+<p>Payment evidence is sensitive financial information. A production payment workflow must use a private storage bucket, authenticated uploads, strict row-level access controls, server-side file validation, file-size and type limits, malware-risk controls, short-lived authorised access and audit logging. Receipt files must not be exposed through public URLs or trusted as proof of settlement without checking the actual receiving account.</p>
+<h2>12. Manual payment verification controls</h2>
+<p>Payment approval and access issuance must be performed by trusted server-side logic and authorised administrators, not by a browser-only flag or customer-controlled form field. Transaction references should be checked for duplicates, payment amounts and currencies reconciled, and approval actions recorded in an audit trail. Workspace Pass credentials, if used, should be generated securely, stored as hashes where feasible, expire according to policy and be invalidated after redemption.</p>
+<h2>13. Customer security responsibilities during payment</h2>
+<ul><li>Verify the recipient name and payment details inside your payment provider's official application.</li><li>Never disclose a PIN, password, OTP, recovery phrase, private key or authentication code.</li><li>Redact unrelated personal and financial details from receipts before upload.</li><li>Use the official DevToolbox domain and report suspicious payment instructions privately to <a href="mailto:pottertech4@gmail.com">pottertech4@gmail.com</a>.</li></ul>
+<p>This policy describes required design and operational controls. Do not represent a control as deployed until it has been implemented and tested.</p>
+
+IMPORTANT EDITORIAL / BUSINESS ITEMS TO RESOLVE BEFORE LIVE PAYMENTS
+---------------------------------------------------------------------
+- Confirm the exact legal business/operating name and support contact details.
+- Confirm whether Binance Pay ID 1194887816 resolves to the intended receiving account, and publish the supported asset and exact per-plan payment amount. Do not infer these from the ID.
+- Confirm the Airtel recipient display name and whether international Airtel transfers are accepted.
+- Publish the refund/cancellation policy, dispute process, payment review service level, and evidence retention period.
+- Have the privacy and consumer terms reviewed for the jurisdictions where you will sell subscriptions.
+- The inserts describe policy commitments. Implement private storage, restricted access, retention/deletion, audit logs and secure approval before claiming those controls are live.

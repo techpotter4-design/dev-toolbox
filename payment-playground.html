@@ -1,228 +1,154 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07110e">
-  <meta name="description" content="Secure checkout for DEV TOOLBOX Developer Playground access.">
-  <title>Developer Playground Checkout | DEV TOOLBOX</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root{color-scheme:dark;--bg:#07110e;--surface:#0b1712;--surface2:#102019;--surface3:#14271e;--line:rgba(169,205,181,.12);--line2:rgba(169,205,181,.22);--text:#edf7ef;--muted:#91a99a;--dim:#647b6c;--green:#43e08a;--green2:#20bd70;--gold:#f0bd55;--red:#ff7777;--shadow:0 22px 70px rgba(0,0,0,.28);--radius:17px}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 78% 0%,rgba(28,103,64,.17),transparent 34%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;min-height:100vh}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}.mono{font-family:'DM Mono',monospace}.shell{max-width:1240px;margin:auto;padding:0 28px}.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:39px;height:39px;border:1px solid rgba(67,224,138,.38);border-radius:11px;display:grid;place-items:center;color:var(--green);font:600 15px 'DM Mono',monospace;background:rgba(67,224,138,.07);box-shadow:inset 0 0 20px rgba(67,224,138,.05)}.brand-copy strong{display:block;font-size:14px;letter-spacing:.07em}.brand-copy strong span{color:var(--green)}.brand-copy small{display:block;color:var(--dim);font:8px 'DM Mono',monospace;letter-spacing:.1em;margin-top:4px}.top-actions{display:flex;align-items:center;gap:18px;color:var(--muted);font-size:11px}.secure{display:flex;align-items:center;gap:7px;font:9px 'DM Mono',monospace;letter-spacing:.08em}.secure i,.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px rgba(67,224,138,.7)}.back-link{padding:9px 13px;border:1px solid var(--line2);border-radius:9px;color:var(--text);font-weight:700}.page-intro{padding:42px 0 25px;max-width:780px}.eyebrow{display:flex;align-items:center;gap:9px;color:var(--green);font:9px 'DM Mono',monospace;letter-spacing:.15em}.eyebrow:before{content:'';height:1px;width:24px;background:var(--green)}h1{font-size:clamp(29px,4vw,43px);letter-spacing:-.055em;line-height:1.12;margin:14px 0 11px}.page-intro p{color:var(--muted);font-size:13px;line-height:1.8;margin:0;max-width:690px}.checkout-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:20px;align-items:start;padding-bottom:55px}.panel{background:linear-gradient(145deg,rgba(17,35,26,.96),rgba(9,21,15,.98));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.panel-head{padding:21px 22px 16px;border-bottom:1px solid var(--line)}.step-label{color:var(--green);font:9px 'DM Mono',monospace;letter-spacing:.13em}.panel-head h2{font-size:17px;margin:7px 0 5px;letter-spacing:-.03em}.panel-head p{font-size:10px;line-height:1.7;color:var(--muted);margin:0}.panel-body{padding:20px 22px}.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.plan{position:relative;text-align:left;padding:15px 13px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.015);color:var(--text);cursor:pointer;min-height:145px;transition:.18s}.plan:hover{border-color:rgba(67,224,138,.45);transform:translateY(-2px)}.plan[aria-pressed="true"]{border-color:var(--green);background:rgba(67,224,138,.075);box-shadow:inset 0 0 0 1px rgba(67,224,138,.15)}.plan .plan-tag{font:8px 'DM Mono',monospace;color:var(--dim);letter-spacing:.12em}.plan strong{display:block;font-size:27px;letter-spacing:-.06em;margin:12px 0 3px}.plan strong small{font-size:12px;color:var(--green);letter-spacing:0}.plan b{display:block;font-size:10px}.plan em{display:block;color:var(--muted);font-size:9px;font-style:normal;margin-top:7px;line-height:1.5}.plan .chosen{display:none;position:absolute;right:10px;top:10px;color:var(--green);font-size:12px}.plan[aria-pressed="true"] .chosen{display:block}.selection-note{display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 13px;background:rgba(67,224,138,.045);border:1px solid rgba(67,224,138,.15);border-radius:10px;font-size:10px;color:var(--muted)}.selection-note strong{color:var(--text)}.divider-label{display:flex;align-items:center;gap:10px;color:var(--dim);font:8px 'DM Mono',monospace;letter-spacing:.12em;margin:24px 0 13px}.divider-label:after{content:'';height:1px;background:var(--line);flex:1}.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.method{border:1px solid var(--line2);border-radius:12px;padding:13px;background:rgba(255,255,255,.015);display:flex;align-items:center;gap:11px;cursor:pointer;min-width:0}.method:has(input:checked){border-color:var(--green);background:rgba(67,224,138,.055)}.method input{accent-color:var(--green);width:15px;height:15px;flex:none}.method img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:9px;padding:5px}.method-copy{min-width:0}.method-copy strong{display:block;font-size:11px}.method-copy small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.instructions{margin-top:13px;padding:15px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.12)}.instructions-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.instructions-head strong{font-size:11px}.instructions-head span{font:8px 'DM Mono',monospace;color:var(--green)}.instructions ol{padding-left:17px;margin:12px 0 0;color:var(--muted);font-size:10px;line-height:1.9}.instructions li+li{margin-top:4px}.recipient{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;padding:11px 12px;background:var(--surface3);border:1px solid var(--line);border-radius:9px}.recipient span{min-width:0}.recipient small,.recipient strong{display:block}.recipient small{font:8px 'DM Mono',monospace;color:var(--dim);letter-spacing:.08em}.recipient strong{font-size:11px;overflow-wrap:anywhere;margin-top:4px}.copy-btn{border:1px solid var(--line2);border-radius:7px;padding:7px 9px;background:transparent;color:var(--text);font-size:9px;font-weight:800;cursor:pointer;flex:none}.notice{padding:11px 12px;border-radius:9px;background:rgba(240,189,85,.07);border:1px solid rgba(240,189,85,.2);color:#d9c28e;font-size:9px;line-height:1.7;margin-top:12px}.notice strong{color:#f3d99e}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:9px;font-weight:800;color:#c6d8cb}.field input,.field select,.field textarea{width:100%;background:#08130e;border:1px solid var(--line2);border-radius:9px;padding:11px 12px;color:var(--text);outline:none;font-size:11px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(67,224,138,.08)}.field input::placeholder,.field textarea::placeholder{color:#587062}.field small{color:var(--dim);font-size:8px;line-height:1.5}.field input[type=file]{font-size:9px;padding:9px}.checkline{display:flex;align-items:flex-start;gap:9px;color:var(--muted);font-size:9px;line-height:1.6;margin:15px 0}.checkline input{accent-color:var(--green);margin-top:2px}.submit-btn{width:100%;border:0;border-radius:10px;padding:13px 16px;background:linear-gradient(110deg,#3ddd87,#1ab76a);color:#041109;font-size:11px;font-weight:900;letter-spacing:.02em;cursor:pointer;box-shadow:0 9px 25px rgba(32,189,112,.14)}.submit-btn:disabled{opacity:.45;cursor:not-allowed}.submit-help{text-align:center;color:var(--dim);font-size:8px;line-height:1.7;margin:10px 0 0}.side-panel{position:sticky;top:18px}.summary-top{padding:20px 21px;border-bottom:1px solid var(--line)}.summary-top .step-label{display:block}.summary-top h2{font-size:16px;margin:7px 0 0}.summary-body{padding:19px 21px}.summary-product{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}.summary-icon{width:42px;height:42px;border-radius:11px;background:rgba(67,224,138,.08);border:1px solid rgba(67,224,138,.2);display:grid;place-items:center;color:var(--green);font:14px 'DM Mono',monospace}.summary-product strong,.summary-product small{display:block}.summary-product strong{font-size:11px}.summary-product small{color:var(--muted);font-size:9px;margin-top:4px}.summary-line{display:flex;justify-content:space-between;gap:10px;padding:12px 0;color:var(--muted);font-size:10px}.summary-line strong{color:var(--text);font-size:10px}.summary-total{border-top:1px solid var(--line);padding-top:15px;margin-top:3px;display:flex;align-items:center;justify-content:space-between;gap:10px}.summary-total span{color:var(--muted);font-size:10px}.summary-total strong{font-size:25px;letter-spacing:-.05em}.summary-total strong small{font-size:11px;color:var(--green)}.trust-list{display:grid;gap:12px;margin-top:19px;padding-top:16px;border-top:1px solid var(--line)}.trust-item{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:9px;line-height:1.6}.trust-item i{width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:rgba(67,224,138,.1);color:var(--green);font-style:normal;flex:none}.trust-item strong{color:var(--text)}.support-box{margin:14px 21px 20px;padding:13px;border-radius:10px;background:var(--surface2);border:1px solid var(--line)}.support-box strong{font-size:10px}.support-box p{font-size:9px;color:var(--muted);line-height:1.7;margin:5px 0 0}.status-panel{display:none;margin-top:16px;padding:17px;border:1px solid rgba(67,224,138,.24);background:rgba(67,224,138,.06);border-radius:12px}.status-panel.show{display:block}.status-panel h3{font-size:13px;margin:0 0 7px}.status-panel p{font-size:10px;color:var(--muted);line-height:1.7;margin:0}.status-id{font:10px 'DM Mono',monospace;color:var(--green);overflow-wrap:anywhere;margin-top:10px}.footer{border-top:1px solid var(--line);padding:20px 0 27px;display:flex;justify-content:space-between;gap:15px;color:var(--dim);font:8px 'DM Mono',monospace;letter-spacing:.06em}.footer strong{color:var(--muted)}.toast{position:fixed;right:18px;bottom:18px;z-index:20;padding:11px 14px;border-radius:9px;background:#14271e;border:1px solid var(--line2);box-shadow:var(--shadow);font-size:10px;display:none}.toast.show{display:block}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    @media(max-width:850px){.checkout-grid{grid-template-columns:1fr}.side-panel{position:static;grid-row:1}.side-panel .support-box{margin-bottom:18px}.page-intro{padding-top:30px}.summary-body{padding-bottom:14px}.trust-list{grid-template-columns:1fr 1fr}}
-    @media(max-width:560px){.shell{padding:0 14px}.topbar{height:65px}.brand-copy small{font-size:7px}.top-actions .secure{display:none}.back-link{font-size:9px;padding:8px 10px}.page-intro{padding:26px 0 20px}.page-intro p{font-size:11px}.panel-head{padding:17px 16px 14px}.panel-body{padding:16px}.plan-grid{gap:7px}.plan{padding:12px 9px;min-height:132px}.plan strong{font-size:22px}.plan b{font-size:9px}.plan em{font-size:8px}.method-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.summary-top,.summary-body{padding-left:16px;padding-right:16px}.support-box{margin-left:16px;margin-right:16px}.trust-list{grid-template-columns:1fr}.footer{flex-direction:column}.selection-note{font-size:9px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07110e">
+<meta name="description" content="DEV TOOLBOX international subscription pricing and payment preparation.">
+<title>Developer Playground Checkout | DEV TOOLBOX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07110e;--panel:#0d1b13;--panel2:#102219;--line:#294333;--text:#eaf5ec;--muted:#a0b5a5;--dim:#789080;--green:#55e392;--gold:#f1c46c;--red:#ff8585}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 78% 0%,#1b60351f,transparent 36%),var(--bg);color:var(--text);font:14px/1.7 Manrope,system-ui,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.035;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,#aaffc3 4px)}
+a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}button,input{font:inherit}.shell{max-width:1180px;margin:auto;padding:0 24px}
+header{height:76px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:18px}
+.brand{font:800 15px "DM Mono";letter-spacing:.1em}.brand span{color:var(--green)}.brand small{display:block;font:9px "DM Mono";letter-spacing:.12em;color:var(--dim);margin-top:5px}
+.header-right{display:flex;gap:16px;align-items:center;font-size:11px;color:var(--muted)}.secure{font:9px "DM Mono";color:var(--green);letter-spacing:.1em}
+main{padding:35px 0 50px}.eyebrow{font:10px "DM Mono";letter-spacing:.18em;color:var(--green)}h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.055em;margin:12px 0} .intro{max-width:760px;color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:18px;align-items:start;margin-top:24px}
+.panel{background:linear-gradient(145deg,#102219f5,#09150ef5);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 55px #0005;overflow:hidden;animation:rise .45s ease both}
+.panel-head{padding:19px 21px;border-bottom:1px solid var(--line)}.panel-head h2{font-size:17px;margin:5px 0}.panel-head p{font-size:11px;color:var(--muted);margin:0}
+.panel-body{padding:20px}.step{font:9px "DM Mono";letter-spacing:.13em;color:var(--green);margin:3px 0 12px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.plan{border:1px solid #3a5745;background:#ffffff05;border-radius:12px;color:var(--text);padding:15px;text-align:left;cursor:pointer;min-height:138px;transition:transform .18s,border-color .18s}.plan:hover{transform:translateY(-2px);border-color:var(--green)}.plan[aria-pressed=true]{border-color:var(--green);background:#55e39212;box-shadow:inset 0 0 0 1px #55e39235}.plan small{display:block;color:var(--dim);font:9px "DM Mono"}.plan strong{display:block;font-size:27px;letter-spacing:-.06em;margin:12px 0 2px}.plan b{font-size:11px}.plan em{display:block;color:var(--muted);font-size:9px;font-style:normal;margin-top:6px}
+.selection{display:flex;justify-content:space-between;gap:10px;padding:12px;margin-top:12px;border:1px solid #55e39230;background:#55e3920b;border-radius:9px;font-size:11px;color:var(--muted)}.selection strong{color:var(--text)}
+.divider{display:flex;gap:10px;align-items:center;margin:24px 0 12px;color:var(--dim);font:9px "DM Mono";letter-spacing:.13em}.divider:after{content:"";height:1px;background:var(--line);flex:1}
+.currency{padding:16px;border:1px solid #55e39235;background:#55e39208;border-radius:12px}.currency p{font-size:11px;color:var(--muted);margin:5px 0 12px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field label{display:block;font-size:10px;font-weight:800;margin-bottom:6px}.field input{width:100%;padding:11px;border:1px solid #3a5745;background:#07120c;border-radius:8px;color:var(--text);outline:none}.field input:focus{border-color:var(--green);box-shadow:0 0 0 3px #55e39215}.estimate{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0002}.estimate small{display:block;color:var(--dim);font:9px "DM Mono"}.estimate strong{display:block;color:var(--green);font-size:18px;margin-top:3px}.fine{font-size:10px!important;line-height:1.7;color:var(--dim)!important}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:10px}.method{padding:13px;border:1px solid #3a5745;border-radius:11px;background:#ffffff04}.method h3{font-size:12px;margin:0 0 6px}.method p{font-size:10px;color:var(--muted);margin:0 0 9px}.method .id{font:11px "DM Mono";overflow-wrap:anywhere;color:var(--green);padding:9px;background:#0003;border-radius:7px}.method button{margin-top:8px;background:transparent;border:1px solid var(--line);border-radius:7px;padding:6px 9px;color:var(--text);font-size:9px;cursor:pointer}
+.warning{padding:12px 14px;border:1px solid #f1c46c45;background:#f1c46c0c;border-radius:9px;color:#d9c99f;font-size:10px;line-height:1.75;margin-top:12px}.warning strong{color:#f1d99e}
+.notice{padding:12px 14px;border:1px solid #ff858550;background:#ff85850b;border-radius:9px;color:#e8b5b5;font-size:10px;line-height:1.7;margin-top:12px}
+.summary{position:sticky;top:15px}.summary .panel-body{padding:20px}.summary-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}.summary-row strong{color:var(--text)}.total{display:flex;justify-content:space-between;align-items:center;padding-top:16px;font-size:11px;color:var(--muted)}.total strong{font-size:26px;color:var(--green)}
+.status{display:grid;gap:10px;margin-top:16px}.status div{display:flex;gap:9px;color:var(--muted);font-size:10px}.status i{font-style:normal;color:var(--green)}
+.links{display:flex;flex-wrap:wrap;gap:14px;padding:20px 0;border-top:1px solid var(--line);font-size:10px;color:var(--dim)}footer{border-top:1px solid var(--line);padding:17px 0 28px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:var(--dim);font:9px "DM Mono"}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.summary{position:static;grid-row:1}}
+@media(max-width:560px){.shell{padding:0 14px}header{height:66px}.header-right .secure{display:none}main{padding-top:25px}.plans{gap:7px}.plan{padding:11px 9px;min-height:128px}.plan strong{font-size:22px}.plan em{font-size:8px}.fields,.methods{grid-template-columns:1fr}.panel-body{padding:15px}.panel-head{padding:16px}.selection{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}body:before{display:none}}
+</style>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
-      <a class="brand" href="dashboard.html" aria-label="DEV TOOLBOX dashboard">
-        <span class="brand-mark">&gt;_</span>
-        <span class="brand-copy"><strong>DEV<span>TOOLBOX</span></strong><small>THE UNDERGROUND DEVELOPER NETWORK</small></span>
-      </a>
-      <div class="top-actions"><span class="secure"><i></i> SECURE CHECKOUT FLOW</span><a class="back-link" href="dashboard.html">← Back to workspace</a></div>
-    </header>
+<div class="shell">
+<header>
+  <a href="dashboard.html" aria-label="DevToolbox dashboard"><div class="brand">DEV<span>TOOLBOX</span><small>DEVELOPER ACCESS / PAYMENT CONSOLE</small></div></a>
+  <div class="header-right"><span class="secure">● MANUAL PAYMENT REVIEW</span><a href="dashboard.html">← Workspace</a></div>
+</header>
+<main>
+  <div class="eyebrow">PRODUCT GATEWAY / DT-001</div>
+  <h1>Developer Playground access.</h1>
+  <p class="intro">Select a subscription plan and review the international payment instructions. Every plan is priced in Euros (EUR). If your provider uses another currency, you must check its current conversion rate and fees before making a transfer.</p>
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head"><div class="step">01 / SELECT YOUR PLAN</div><h2>Choose your access level</h2><p>The EUR price is the authoritative subscription price for every customer and country.</p></div>
+      <div class="panel-body">
+        <div class="plans" role="group" aria-label="Choose subscription plan">
+          <button class="plan" type="button" data-plan="Starter" data-eur="7" aria-pressed="true"><small>LEVEL / 01</small><strong>€7</strong><b>Starter</b><em>Entry-level Playground access.</em></button>
+          <button class="plan" type="button" data-plan="Advanced" data-eur="18" aria-pressed="false"><small>LEVEL / 02</small><strong>€18</strong><b>Advanced</b><em>Expanded Playground access.</em></button>
+          <button class="plan" type="button" data-plan="Premium" data-eur="25" aria-pressed="false"><small>LEVEL / 03</small><strong>€25</strong><b>Premium</b><em>Highest listed access level.</em></button>
+        </div>
+        <div class="selection"><span>Selected plan: <strong id="selectedPlan">Starter</strong></span><strong id="selectedPrice">€7.00 EUR</strong></div>
 
-    <main>
-      <section class="page-intro">
-        <div class="eyebrow">PRODUCT GATEWAY / DT-001</div>
-        <h1>Unlock the Developer Playground.</h1>
-        <p>Choose your access level, complete payment using one of the supported methods, then submit your transaction details for verification. We will keep you informed at every stage.</p>
-      </section>
-
-      <div class="checkout-grid">
-        <section class="panel" aria-labelledby="checkoutTitle">
-          <div class="panel-head"><span class="step-label">STEP 01 / SELECT ACCESS</span><h2 id="checkoutTitle">Choose your Playground plan</h2><p>All prices are shown in euros (EUR). Select the plan that matches the access you intend to purchase.</p></div>
-          <div class="panel-body">
-            <div class="plan-grid" role="group" aria-label="Select a plan">
-              <button class="plan" type="button" data-plan="Starter" data-price="7" aria-pressed="true"><span class="chosen">●</span><span class="plan-tag">LEVEL / 01</span><strong>€7</strong><b>Starter</b><em>Entry-level Playground access.</em></button>
-              <button class="plan" type="button" data-plan="Advanced" data-price="18" aria-pressed="false"><span class="chosen">●</span><span class="plan-tag">LEVEL / 02</span><strong>€18</strong><b>Advanced</b><em>Expanded Playground access.</em></button>
-              <button class="plan" type="button" data-plan="Premium" data-price="25" aria-pressed="false"><span class="chosen">●</span><span class="plan-tag">LEVEL / 03</span><strong>€25</strong><b>Premium</b><em>Highest listed access level.</em></button>
-            </div>
-            <div class="selection-note"><span>Selected access: <strong id="selectedPlan">Starter</strong></span><strong id="selectedPrice">€7.00 EUR</strong></div>
-
-            <div class="divider-label">STEP 02 / CHOOSE PAYMENT METHOD</div>
-            <div class="method-grid">
-              <label class="method"><input type="radio" name="paymentMethod" value="binance" checked><img src="https://cdn.simpleicons.org/binance/F0B90B" alt="Binance logo" onerror="this.style.display='none'"><span class="method-copy"><strong>Binance Pay</strong><small>International payments</small></span></label>
-              <label class="method"><input type="radio" name="paymentMethod" value="airtel"><img src="https://cdn.simpleicons.org/airtel/ED1C24" alt="Airtel logo" onerror="this.style.display='none'"><span class="method-copy"><strong>Airtel Money</strong><small>Kenya mobile money</small></span></label>
-            </div>
-
-            <div class="instructions" id="binanceInstructions">
-              <div class="instructions-head"><strong>Pay with Binance Pay</strong><span>INTERNATIONAL</span></div>
-              <ol>
-                <li>Open the Binance app and go to <strong>Pay</strong>, then choose <strong>Send</strong> or scan the receiving QR code supplied by the administrator.</li>
-                <li>Check the recipient's displayed name carefully before confirming. Do not send funds to a recipient whose details do not match the official checkout instructions.</li>
-                <li>Use only the exact crypto amount and asset shown in the <strong>Configured Payment Quote</strong>. If no quote is displayed, stop and contact support; do not calculate or guess a conversion.</li>
-                <li>After the transfer is complete, copy the Binance transaction reference or transaction ID and enter it in the submission form below.</li>
-              </ol>
-              <div class="recipient"><span><small>BINANCE PAY ID / RECEIVING DETAILS</small><strong id="binanceRecipient">Not configured yet</strong></span><button class="copy-btn" type="button" data-copy="binanceRecipient">COPY</button></div>
-              <div id="binanceQrWrap" hidden style="margin-top:12px;text-align:center"><img id="binanceQr" alt="Official Binance Pay receiving QR code" style="width:min(220px,100%);background:#fff;padding:10px;border-radius:12px"><p style="font-size:9px;color:var(--muted);margin:8px 0 0">Verify the recipient name and payment details in Binance before confirming.</p></div>
-              <div class="recipient"><span><small>CONFIGURED PAYMENT QUOTE</small><strong id="binanceQuote">Not configured yet</strong></span></div>
-              <div class="notice"><strong>Before you send:</strong> The Binance receiving ID / QR and accepted settlement asset have not yet been configured. Do not transfer money until the real recipient details are published here. Never share your Binance password, Pay PIN or verification codes.</div>
-            </div>
-
-            <div class="instructions" id="airtelInstructions" hidden>
-              <div class="instructions-head"><strong>Pay with Airtel Money</strong><span>KENYA</span></div>
-              <ol>
-                <li>Use the Airtel Money menu by dialing <strong>*334#</strong> or open the My Airtel app.</li>
-                <li>Choose <strong>Send Money</strong>, enter the confirmed receiving number and carefully verify the recipient name shown on your phone.</li>
-                <li>Enter the KES amount confirmed for your selected plan. Airtel Money sends Kenyan shillings; the euro list price is not itself a KES transfer amount.</li>
-                <li>Confirm the transfer and keep the Airtel Money SMS transaction ID. Enter that transaction ID in the form below.</li>
-              </ol>
-              <div class="recipient"><span><small>AIRTEL MONEY RECEIVING NUMBER</small><strong id="airtelRecipient">Not configured yet</strong></span><button class="copy-btn" type="button" data-copy="airtelRecipient">COPY</button></div>
-              <div class="recipient"><span><small>RECIPIENT / ACCOUNT NAME</small><strong id="airtelName">Not configured yet</strong></span><button class="copy-btn" type="button" data-copy="airtelName">COPY</button></div>
-              <div class="recipient"><span><small>CONFIRMED KES AMOUNT FOR THIS PLAN</small><strong id="airtelQuote">Not configured yet</strong></span></div>
-              <div class="notice"><strong>Currency confirmation required:</strong> The Airtel number, recipient name and KES prices have not yet been configured. Request the confirmed KES amount before sending. Do not guess an exchange rate or send to an unverified number.</div>
-            </div>
-
-            <div class="divider-label">STEP 03 / SUBMIT PAYMENT FOR REVIEW</div>
-            <form id="paymentForm" novalidate>
-              <div class="form-grid">
-                <div class="field"><label for="customerName">Full name</label><input id="customerName" name="customerName" autocomplete="name" placeholder="Name used for your account" required></div>
-                <div class="field"><label for="customerEmail">Account email</label><input id="customerEmail" name="customerEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
-                <div class="field"><label for="transactionId">Transaction reference / ID</label><input id="transactionId" name="transactionId" placeholder="Paste the payment transaction ID" required><small>Use the transaction ID from Binance Pay or the Airtel Money confirmation SMS.</small></div>
-                <div class="field"><label for="paidAmount">Amount sent</label><input id="paidAmount" name="paidAmount" inputmode="decimal" placeholder="e.g. 7 or KES amount" required><small id="amountHelp">Enter the amount and currency shown in your completed Binance transaction.</small></div>
-                <div class="field"><label for="paymentDate">Payment date</label><input id="paymentDate" name="paymentDate" type="date" required></div>
-                <div class="field"><label for="payerCountry">Country</label><input id="payerCountry" name="payerCountry" autocomplete="country-name" placeholder="Your country" required></div>
-                <div class="field full"><label for="paymentEvidence">Payment evidence (optional)</label><input id="paymentEvidence" name="paymentEvidence" type="file" accept="image/png,image/jpeg,image/webp,application/pdf"><small>Upload a screenshot or receipt with sensitive balances and unrelated personal information hidden. Never upload passwords, PINs, OTPs or recovery phrases.</small></div>
-                <div class="field full"><label for="customerNote">Additional note (optional)</label><textarea id="customerNote" name="customerNote" rows="3" placeholder="Add any detail that may help us identify your payment."></textarea></div>
-              </div>
-              <label class="checkline"><input type="checkbox" id="confirmAccuracy" required><span>I confirm that the details above are accurate and that I have completed the payment. I understand that access is granted only after the payment is verified.</span></label>
-              <button class="submit-btn" id="submitButton" type="submit">Submit payment for verification →</button>
-              <p class="submit-help">Your payment is not confirmed by submitting this form. Do not send a second payment just because verification is still pending.</p>
-            </form>
-            <div class="status-panel" id="statusPanel" role="status" aria-live="polite"><h3>Submission prepared</h3><p id="statusMessage">Your details are ready.</p><div class="status-id" id="submissionId"></div></div>
+        <div class="divider">02 / LOCAL CURRENCY REFERENCE</div>
+        <div class="currency">
+          <strong>Check your own exchange rate before paying</strong>
+          <p>Use the rate currently offered by your bank, wallet or payment provider. Enter it below to calculate an estimate. DevToolbox does not supply a live FX rate.</p>
+          <div class="fields">
+            <div class="field"><label for="currencyCode">Your payment currency (code)</label><input id="currencyCode" maxlength="8" placeholder="e.g. KES, USD, NGN" autocomplete="off"></div>
+            <div class="field"><label for="exchangeRate">1 EUR equals</label><input id="exchangeRate" type="number" min="0.000001" step="any" inputmode="decimal" placeholder="Enter checked rate"></div>
           </div>
-        </section>
+          <div class="estimate"><small>ESTIMATED LOCAL-CURRENCY EQUIVALENT</small><strong id="estimate">Enter a currency and rate</strong></div>
+          <p class="fine">Formula: EUR plan price × your checked rate = estimated local equivalent. This is only a customer-entered estimate, not a DevToolbox quote or guaranteed debit amount. Your provider may apply its own rate, spread, transfer fee or intermediary charge. Confirm the final amount with the provider before authorising payment.</p>
+        </div>
 
-        <aside class="panel side-panel" aria-label="Order summary and trust information">
-          <div class="summary-top"><span class="step-label">ORDER SUMMARY</span><h2>Your access request</h2></div>
-          <div class="summary-body">
-            <div class="summary-product"><span class="summary-icon">&lt;/&gt;</span><span><strong>Developer Playground</strong><small>THE UNDERGROUND DEVELOPER NETWORK</small></span></div>
-            <div class="summary-line"><span>Selected plan</span><strong id="summaryPlan">Starter</strong></div>
-            <div class="summary-line"><span>Billing currency</span><strong>EUR (€)</strong></div>
-            <div class="summary-total"><span>Plan price</span><strong id="summaryPrice">€7<small>.00</small></strong></div>
-            <div class="trust-list">
-              <div class="trust-item"><i>✓</i><span><strong>Clear payment review.</strong> Your transaction is checked before access is activated.</span></div>
-              <div class="trust-item"><i>✓</i><span><strong>Traceable submission.</strong> A Payment Submission ID is created only when the server accepts your request.</span></div>
-              <div class="trust-item"><i>✓</i><span><strong>Access entitlement.</strong> After verification, the system can issue an Access Entitlement ID for your Playground access.</span></div>
-              <div class="trust-item"><i>✓</i><span><strong>Private credentials.</strong> We will never ask for your payment PIN, password, OTP or recovery phrase.</span></div>
-            </div>
-          </div>
-          <div class="support-box"><strong>Need help before paying?</strong><p>Do not send funds while recipient details or the local KES amount are missing. Contact the platform administrator through the official support channel shown in your account.</p></div>
-        </aside>
+        <div class="divider">03 / PAYMENT METHODS</div>
+        <div class="methods">
+          <article class="method">
+            <h3><img src="https://cdn.simpleicons.org/binance/F0B90B" alt="" width="17" height="17" style="vertical-align:middle;margin-right:5px">Binance Pay</h3>
+            <p>Use the displayed ID to locate the intended recipient. Before sending, verify the recipient identity, asset and amount inside Binance. If the recipient identity or required asset/amount is unclear, stop and contact support.</p>
+            <div class="id" id="binanceId">1194887816</div>
+            <button type="button" data-copy="binanceId">Copy Binance Pay ID</button>
+          </article>
+          <article class="method">
+            <h3><img src="https://cdn.simpleicons.org/airtel/ED1C24" alt="" width="17" height="17" style="vertical-align:middle;margin-right:5px">Airtel Money</h3>
+            <p>Availability and cross-border transfer support vary by country. Verify that your provider accepts this destination and check the recipient name shown in the official payment flow before confirming.</p>
+            <div class="id" id="airtelNumber">+254 781 103 969</div>
+            <button type="button" data-copy="airtelNumber">Copy Airtel number</button>
+          </article>
+        </div>
+        <div class="warning"><strong>Recipient verification is your responsibility before authorising a transfer.</strong> The name displayed by your payment provider must match the intended recipient. Do not proceed if the number or recipient cannot be verified. DevToolbox does not request your PIN, password, OTP, private key or recovery phrase.</div>
+
+        <div class="divider">04 / PAYMENT REVIEW</div>
+        <p class="fine">After the secure submission service is implemented, the checkout will collect the transaction reference, amount and currency sent, payment date, country and minimum receipt evidence needed to identify the transfer. Submitted evidence will be checked against the actual receiving account. A screenshot or SMS is not proof of settlement.</p>
+        <div class="notice"><strong>Submissions are not enabled yet.</strong> The secure server endpoint, private receipt storage and administrator verification workflow have not been connected. This page does not accept or store payment submissions, and it does not issue access. Do not upload receipts or send money on the assumption that a browser form will create a payment record.</div>
       </div>
-    </main>
-    <footer class="footer"><span>© <span id="year"></span> <strong>POTTER TECH CREATION</strong></span><span>DEV TOOLBOX / PAYMENT GATEWAY / DT-001</span></footer>
+    </section>
+
+    <aside class="panel summary">
+      <div class="panel-head"><div class="step">ORDER SUMMARY</div><h2>Your access request</h2></div>
+      <div class="panel-body">
+        <div class="summary-row"><span>Product</span><strong>Developer Playground</strong></div>
+        <div class="summary-row"><span>Plan</span><strong id="summaryPlan">Starter</strong></div>
+        <div class="summary-row"><span>Billing currency</span><strong>EUR (€)</strong></div>
+        <div class="total"><span>Subscription price</span><strong id="summaryTotal">€7.00</strong></div>
+        <div class="status">
+          <div><i>✓</i><span>One transparent EUR plan price for every country.</span></div>
+          <div><i>✓</i><span>Customer checks their own provider's exchange rate and fees.</span></div>
+          <div><i>✓</i><span>Manual payment verification before any access activation.</span></div>
+          <div><i>✓</i><span>No payment PIN, password, OTP or recovery phrase requested.</span></div>
+        </div>
+      </div>
+    </aside>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    /*
-      CHECKOUT CONFIGURATION — fill these only with verified public receiving details.
-      Do not place secret keys, PINs, passwords or service-role credentials here.
-      A backend endpoint must validate the signed-in user, store submissions, validate files,
-      and issue Payment Submission IDs. It must never trust a browser-provided paid status.
-    */
-    window.DEV_TOOLBOX_PAYMENT_CONFIG = window.DEV_TOOLBOX_PAYMENT_CONFIG || {
-      submissionEndpoint: "", // e.g. a secured Supabase Edge Function URL
-      binancePayId: "",
-      binanceQrImageUrl: "",
-      binanceSettlementAsset: "", // e.g. USDT on a specifically verified Binance Pay route
-      binanceQuoteAmounts: { Starter: "", Advanced: "", Premium: "" },
-      binanceQrImageUrl: "", // HTTPS URL for your own Binance Pay Receive QR image
-      airtelNumber: "",
-      airtelRecipientName: "",
-      airtelKesPrices: { Starter: null, Advanced: null, Premium: null }
-    };
-
-    (() => {
-      const config = window.DEV_TOOLBOX_PAYMENT_CONFIG;
-      const plans = { Starter: 7, Advanced: 18, Premium: 25 };
-      let selectedPlan = 'Starter';
-      const $ = (id) => document.getElementById(id);
-      const money = (n) => `€${Number(n).toFixed(2)} EUR`;
-      const toast = (message) => { const el = $('toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2600); };
-      const method = () => document.querySelector('input[name="paymentMethod"]:checked')?.value || 'binance';
-      const updatePlan = (plan) => {
-        selectedPlan = plan;
-        document.querySelectorAll('.plan').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.plan === plan)));
-        $('selectedPlan').textContent = plan;
-        $('selectedPrice').textContent = money(plans[plan]);
-        $('summaryPlan').textContent = plan;
-        $('summaryPrice').innerHTML = `€${plans[plan]}<small>.00</small>`;
-        $('airtelQuote').textContent = Number.isFinite(Number(config.airtelKesPrices?.[plan])) && config.airtelKesPrices?.[plan] !== null ? `KES ${Number(config.airtelKesPrices[plan]).toLocaleString('en-KE')}` : 'Not configured yet';
-        const binanceAmount = config.binanceQuoteAmounts?.[plan];
-        $('binanceQuote').textContent = binanceAmount && config.binanceSettlementAsset ? `${binanceAmount} ${config.binanceSettlementAsset}` : 'Not configured yet';
-        updateAmountHelp();
-      };
-      const updateAmountHelp = () => {
-        const isAirtel = method() === 'airtel';
-        $('amountHelp').textContent = isAirtel
-          ? 'Enter the exact KES amount sent. Confirm the KES price with the administrator before transferring.'
-          : 'Enter the amount and currency shown in your completed Binance transaction.';
-        $('paidAmount').placeholder = isAirtel ? 'KES amount sent' : 'e.g. 7 USDT';
-      };
-      const updateMethod = () => {
-        const airtel = method() === 'airtel';
-        $('binanceInstructions').hidden = airtel;
-        $('airtelInstructions').hidden = !airtel;
-        updateAmountHelp();
-      };
-      document.querySelectorAll('.plan').forEach(btn => btn.addEventListener('click', () => updatePlan(btn.dataset.plan)));
-      document.querySelectorAll('input[name="paymentMethod"]').forEach(input => input.addEventListener('change', updateMethod));
-      $('binanceRecipient').textContent = config.binancePayId || 'Not configured yet';
-      if (config.binanceQrImageUrl && /^https:\/\//i.test(config.binanceQrImageUrl)) { $('binanceQr').src = config.binanceQrImageUrl; $('binanceQrWrap').hidden = false; }
-      $('airtelRecipient').textContent = config.airtelNumber || 'Not configured yet';
-      $('airtelName').textContent = config.airtelRecipientName || 'Not configured yet';
-      document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
-        const value = $(btn.dataset.copy).textContent.trim();
-        if (!value || value === 'Not configured yet') return toast('Receiving details have not been configured.');
-        try { await navigator.clipboard.writeText(value); toast('Copied.'); } catch { toast('Copy is unavailable on this browser.'); }
-      }));
-      $('paymentDate').value = new Date().toISOString().slice(0, 10);
-      $('year').textContent = new Date().getFullYear();
-      $('paymentForm').addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        if (!form.reportValidity()) return;
-        if (!config.submissionEndpoint) {
-          toast('Payment submission is not connected yet. Please do not submit real payment evidence on this page.');
-          $('statusPanel').classList.add('show');
-          $('statusPanel').querySelector('h3').textContent = 'Checkout setup incomplete';
-          $('statusMessage').textContent = 'This page is the checkout interface only. A secure server endpoint and verified receiving details must be configured before customer submissions can be accepted. No payment record has been sent or created.';
-          $('submissionId').textContent = 'NO SUBMISSION ID — BACKEND NOT CONNECTED';
-          return;
-        }
-        const btn = $('submitButton');
-        btn.disabled = true; btn.textContent = 'Submitting securely…';
-        try {
-          const data = new FormData(form);
-          data.append('product', 'developer-playground');
-          data.append('plan', selectedPlan);
-          data.append('planPriceEur', String(plans[selectedPlan]));
-          data.append('paymentMethod', method());
-          const response = await fetch(config.submissionEndpoint, { method: 'POST', body: data, credentials: 'include' });
-          const result = await response.json().catch(() => ({}));
-          if (!response.ok || !result.submissionId) throw new Error(result.message || 'The server did not accept this submission.');
-          $('statusPanel').classList.add('show');
-          $('statusPanel').querySelector('h3').textContent = 'Payment submitted for review';
-          $('statusMessage').textContent = result.message || 'Your payment details were received. Your status is Pending Verification. Access will be activated only after payment confirmation.';
-          $('submissionId').textContent = `PAYMENT SUBMISSION ID: ${result.submissionId}`;
-          form.reset();
-          toast('Submission received by the server.');
-        } catch (error) {
-          toast(error.message || 'Submission failed. Please try again.');
-        } finally {
-          btn.disabled = false; btn.textContent = 'Submit payment for verification →';
-        }
-      });
-      updatePlan(selectedPlan); updateMethod();
-    })();
-  </script>
-</body>
-</html>
+  <nav class="links" aria-label="Policies and documentation">
+    <a href="payment-guide.html">Payment documentation</a>
+    <a href="terms.html">Terms &amp; Conditions</a>
+    <a href="privacy-policy.html">Privacy Policy</a>
+    <a href="security-policy.html">Security Policy</a>
+    <a href="mailto:pottertech4@gmail.com">Support</a>
+  </nav>
+</main>
+<footer><span>© 2026 POTTER TECH CREATION · DEV TOOLBOX</span><span>INTERNATIONAL PRICING / EUR</span></footer>
+</div>
+<script>
+(() => {
+  const plans = {Starter:7, Advanced:18, Premium:25};
+  let selected = "Starter";
+  const $ = id => document.getElementById(id);
+  function update() {
+    const price = plans[selected];
+    $("selectedPlan").textContent = selected;
+    $("selectedPrice").textContent = `€${price.toFixed(2)} EUR`;
+    $("summaryPlan").textContent = selected;
+    $("summaryTotal").textContent = `€${price.toFixed(2)}`;
+    document.querySelectorAll(".plan").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.plan === selected)));
+    estimate();
+  }
+  function estimate() {
+    const code = $("currencyCode").value.trim().toUpperCase();
+    const rate = Number($("exchangeRate").value);
+    const value = plans[selected] * rate;
+    $("estimate").textContent = code && Number.isFinite(rate) && rate > 0
+      ? `${value.toLocaleString(undefined,{maximumFractionDigits:2})} ${code} (estimate)`
+      : "Enter a currency and rate";
+  }
+  document.querySelectorAll(".plan").forEach(button => button.addEventListener("click", () => { selected = button.dataset.plan; update(); }));
+  $("currencyCode").addEventListener("input", estimate);
+  $("exchangeRate").addEventListener("input", estimate);
+  document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", async () => {
+    const value = $(button.dataset.copy).textContent.trim();
+    try { await navigator.clipboard.writeText(value); button.textContent = "Copied"; setTimeout(() => button.textContent = button.dataset.copy === "binanceId" ? "Copy Binance Pay ID" : "Copy Airtel number", 1400); }
+    catch { button.textContent = "Copy unavailable"; }
+  }));
+  update();
+})();
+</script>
+</body></html>
