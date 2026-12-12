@@ -1,0 +1,1 @@
+Replace the existing ai-coach.js in your GitHub main branch with the included file. No HTML or CSS replacement is required; the script adds the live chat controls and styles at runtime. The Gemini API key remains server-side in Supabase and is not included here.
