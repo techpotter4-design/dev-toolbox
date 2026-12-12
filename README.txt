@@ -1,27 +1,36 @@
-DEVTOOLBOX Purchase Centre frontend preview
+DEVTOOLBOX AUTHENTICATION REDIRECT REBUILD
 
 Files:
-- payment.html
-- payment.css
-- payment.js
+- index.js: sign-in, sign-up, Google/GitHub OAuth callback, email verification,
+  and database-backed administrator routing.
+- dashboard.js: standard dashboard session/profile handling and administrator
+  redirect protection.
 
-Upload all three files to the root of the GitHub main branch.
+Important behaviour:
+- The database RPC public.payment_is_admin(p_user_id uuid) is the source of
+  truth for administrator access.
+- Admin users are redirected to admin.html.
+- Non-admin users are sent to dashboard.html.
+- The standard dashboard repeats the administrator check as a safety net.
+- Existing HTML IDs, forms, profile query and visual layout are retained.
 
-Current behavior:
-- Authenticated page shell using the existing Supabase project.
-- Package selector mirrors the active private.coin_products catalogue:
-  coins_300 = 300 coins / 3 USDT / 60 days
-  coins_700 = 700 coins / 6 USDT / 60 days
-  coins_1500 = 1,500 coins / 12 USDT / 60 days
-  premium_90d = Premium / 20 USDT / 90 days
-- Payment method selection and receiving details.
-- Receipt field validation in the browser only.
-- Referral Terms, Payment Terms and Payment Help footer anchors.
-- Submission intentionally does NOT upload a receipt, create an order, or claim success. Backend connection is pending.
-- API keys for Gemini are not included. No payment API is used.
+Installation:
+1. Replace the repository's index.js with this index.js.
+2. Replace the repository's dashboard.js with this dashboard.js.
+3. Keep the existing index.html and dashboard.html unchanged.
+4. Ensure admin.html is deployed at the same site root.
+5. Ensure Supabase Auth URL Configuration allows the deployed index.html URL
+   as a redirect URL.
+6. Clear site cache or use a hard refresh, then test Google sign-in.
 
-Important review before public launch:
-- Confirm the refund/cancellation/dispute policy.
-- Confirm that the three receiver details are still correct.
-- Confirm the referral eligibility and reward terms.
-- The page requires Supabase authentication and redirects logged-out users to index.html.
+Security:
+- Uses only the existing Supabase publishable key in browser code.
+- Admin authorization is checked through the database RPC, not local storage
+  or user-editable metadata.
+- If the role check fails, the dashboard does not proceed to load the profile.
+
+Test cases:
+A. Sign in with the configured admin Google account -> admin.html.
+B. Sign in with an ordinary account -> dashboard.html.
+C. Open dashboard.html directly as an admin -> admin.html.
+D. Open admin.html as a non-admin -> existing admin.js guard should deny access.
