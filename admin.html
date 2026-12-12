@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>Administration | DEV TOOLBOX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://unpkg.com/lucide@latest"></script><script defer src="admin.js"></script>
+</head>
+<body>
+<div class="scrim" id="scrim"></div>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="dashboard.html"><span class="brandmark">&lt;/&gt;</span><span>DEV TOOLBOX<small>ADMINISTRATION</small></span></a>
+  <div class="workspace"><span class="pulse"></span><span>CONTROL CENTRE</span><span class="live">LIVE</span></div>
+  <nav class="nav" aria-label="Administration navigation">
+    <button class="nav-item active" data-view="overview"><i data-lucide="layout-dashboard"></i>Overview</button>
+    <div class="nav-label">FINANCIAL OPERATIONS</div>
+    <button class="nav-item" data-view="wallets"><i data-lucide="wallet"></i>Coin wallets & ledger</button>
+    <button class="nav-item" data-view="coin-orders"><i data-lucide="shopping-cart"></i>Coin purchase orders<span class="nav-count" id="ordersCount">—</span></button>
+    <button class="nav-item" data-view="payments"><i data-lucide="receipt"></i>Payment submissions<span class="nav-count" id="paymentsCount">—</span></button>
+    <button class="nav-item" data-view="subscriptions"><i data-lucide="badge-check"></i>Subscriptions</button>
+    <button class="nav-item" data-view="pins"><i data-lucide="ticket"></i>PIN management</button>
+    <div class="nav-label">USER PROGRAMMES</div>
+    <button class="nav-item" data-view="rewards"><i data-lucide="award"></i>Rewards & claims<span class="nav-count" id="rewardsCount">—</span></button>
+    <button class="nav-item" data-view="entitlements"><i data-lucide="shield-check"></i>Premium entitlements</button>
+    <div class="nav-label">PLATFORM CONTROL</div>
+    <button class="nav-item" data-view="ai-coach"><i data-lucide="bot"></i>AI Coach configuration</button>
+    <button class="nav-item" data-view="audit"><i data-lucide="clipboard-list"></i>Audit activity</button>
+    <button class="nav-item" data-view="settings"><i data-lucide="settings-2"></i>Admin settings</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="admin-identity"><div class="avatar" id="adminAvatar">AD</div><div><strong id="adminEmail">Administrator</strong><small>Verified admin session</small></div></div><button class="logout" id="logoutBtn"><i data-lucide="log-out"></i>Sign out securely</button></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="top-left"><button class="icon-btn mobile-menu" id="menuBtn" aria-label="Open navigation"><i data-lucide="menu"></i></button><div class="crumb">DEV TOOLBOX <span>/</span> <b>ADMINISTRATION</b></div></div><div class="top-actions"><span class="secure"><i data-lucide="shield-check"></i> ADMIN SESSION</span><button class="icon-btn" id="themeBtn" aria-label="Switch theme"><i data-lucide="moon"></i></button><button class="icon-btn" id="refreshBtn" aria-label="Refresh dashboard"><i data-lucide="refresh-cw"></i></button><div class="top-avatar" id="topAvatar">AD</div></div></header>
+<section class="content">
+<div class="page-head"><div><div class="eyebrow">SYSTEM MANAGEMENT / <span id="sectionCode">01</span></div><h1 id="pageTitle">Administration overview</h1><p id="pageDescription">Operational visibility and control across payments, wallet activity, rewards and access.</p></div><div class="head-meta"><span class="status-dot"></span><span id="lastUpdated">Connecting to database</span></div></div>
+<div id="alert" class="alert" hidden></div>
+<section class="view active" id="view-overview">
+ <div class="metric-grid">
+  <article class="metric"><div class="metric-top"><span>Pending coin orders</span><i data-lucide="shopping-bag"></i></div><strong id="metricOrders">—</strong><small>Awaiting administrator review</small></article>
+  <article class="metric"><div class="metric-top"><span>Payment submissions</span><i data-lucide="file-check"></i></div><strong id="metricPayments">—</strong><small>Manual payment verification queue</small></article>
+  <article class="metric"><div class="metric-top"><span>Reward claims</span><i data-lucide="award"></i></div><strong id="metricRewards">—</strong><small>Pending reward decisions</small></article>
+  <article class="metric"><div class="metric-top"><span>Wallets registered</span><i data-lucide="users"></i></div><strong id="metricWallets">—</strong><small>Existing coin wallet records</small></article>
+ </div>
+ <div class="dashboard-grid"><article class="panel"><div class="panel-head"><div><h2>Operational queues</h2><p>Items requiring administrator attention</p></div><span class="tag">LIVE DATA</span></div><div id="queueList" class="queue-list"><div class="empty">Loading operational queues…</div></div></article>
+ <article class="panel"><div class="panel-head"><div><h2>Control status</h2><p>Connected platform components</p></div></div><div class="status-list"><div><span class="status-icon"><i data-lucide="database"></i></span><span><b>Supabase database</b><small>Authenticated RPC connection</small></span><em class="ok">CONNECTED</em></div><div><span class="status-icon"><i data-lucide="wallet"></i></span><span><b>Coin wallet ledger</b><small>Existing wallet infrastructure</small></span><em class="ok">AVAILABLE</em></div><div><span class="status-icon"><i data-lucide="credit-card"></i></span><span><b>Payment review</b><small>Existing submission workflow</small></span><em class="ok">AVAILABLE</em></div><div><span class="status-icon"><i data-lucide="bot"></i></span><span><b>AI Coach pricing</b><small>Tier configuration controls</small></span><em class="ok">CONFIGURABLE</em></div></div></article></div>
+ <article class="panel"><div class="panel-head"><div><h2>Administration principles</h2><p>Controls designed to protect financial integrity</p></div></div><div class="principles"><div><b>Server-authoritative actions</b><p>Approvals and pricing changes execute through protected database functions, not client-side balance edits.</p></div><div><b>Existing records retained</b><p>Wallets, purchase orders, submissions, subscriptions and rewards continue using the established database tables.</p></div><div><b>Auditable decisions</b><p>Administrative decisions are recorded in the existing payment audit log where supported by the underlying functions.</p></div></div></article>
+</section>
+<section class="view" id="view-coin-orders"><div class="panel"><div class="panel-head"><div><h2>Coin purchase orders</h2><p>Review submitted coin purchases and record a decision.</p></div><button class="btn secondary" data-refresh="orders"><i data-lucide="refresh-cw"></i>Refresh</button></div><div id="ordersTable" class="table-wrap"></div></div></section>
+<section class="view" id="view-payments"><div class="panel"><div class="panel-head"><div><h2>Payment submissions</h2><p>Review manual subscription payments and determine the subscription duration on approval.</p></div><button class="btn secondary" data-refresh="payments">Refresh</button></div><div id="paymentsTable" class="table-wrap"></div></div></section>
+<section class="view" id="view-rewards"><div class="panel"><div class="panel-head"><div><h2>Reward claims</h2><p>Approve eligible claims by issuing a secure reward PIN, or reject with a reason.</p></div><button class="btn secondary" data-refresh="rewards">Refresh</button></div><div id="rewardsTable" class="table-wrap"></div></div></section>
+<section class="view" id="view-ai-coach"><div class="panel"><div class="panel-head"><div><h2>AI Coach tier configuration</h2><p>Prices are stored centrally and read by the application. Changes do not rewrite client files.</p><span class="tag">60-MINUTE SESSION MODEL</span></div></div><div id="tierConfig" class="tier-grid"><div class="empty">Loading pricing configuration…</div></div><div class="form-note">Initial session prices: Standard 40 coins, Premium 90 coins, Pro 160 coins. Session prices are configurable independently from subscription benefits. This configuration does not yet replace the legacy 20-coin question charge in the live AI Coach endpoint.</div></div></section>
+<section class="view" id="view-wallets"><div class="panel"><div class="panel-head"><div><h2>Wallets & ledger</h2><p>Wallet and ledger data are protected. Detailed user-level adjustments require dedicated audited admin actions.</p></div></div><div class="callout">The existing wallet and ledger tables are retained. This initial dashboard build does not expose arbitrary balance editing, because that could bypass ledger consistency and idempotency controls.</div></div></section>
+<section class="view" id="view-subscriptions"><div class="panel"><div class="panel-head"><div><h2>Subscriptions</h2><p>Subscription records are created by the existing payment approval workflow.</p></div></div><div class="callout">Subscription approval is available from Payment Submissions. The existing plan identifiers and benefit mappings should be reconciled before adding manual subscription editing.</div></div></section>
+<section class="view" id="view-pins"><div class="panel"><div class="panel-head"><div><h2>PIN management</h2><p>PIN issuance is handled by the existing protected wallet function.</p></div></div><div class="callout">The dashboard uses the existing secure PIN issuance path for approved reward claims. It does not display stored PIN hashes or reveal previously issued PINs.</div></div></section>
+<section class="view" id="view-entitlements"><div class="panel"><div class="panel-head"><div><h2>Premium entitlements</h2><p>Existing coin-purchase entitlement workflow.</p></div></div><div class="callout">Premium entitlements are activated from approved premium purchase orders using the existing database function. No duplicate entitlement table is introduced.</div></div></section>
+<section class="view" id="view-audit"><div class="panel"><div class="panel-head"><div><h2>Audit activity</h2><p>Administrative actions recorded by existing payment workflows.</p></div></div><div class="callout">The current audit log is preserved. A dedicated paginated audit-read RPC can be added after confirming the full schema and administrator role policy.</div></div></section>
+<section class="view" id="view-settings"><div class="panel"><div class="panel-head"><div><h2>Admin preferences</h2><p>Local interface preferences for this browser.</p></div></div><div class="setting-row"><div><b>Appearance</b><p>Switch between light and dark interface themes.</p></div><button class="btn secondary" id="settingsTheme">Toggle theme</button></div><div class="setting-row"><div><b>Session security</b><p>Sign out of the current authenticated administrator session.</p></div><button class="btn danger" id="settingsLogout">Sign out</button></div></div></section>
+<footer>DEV TOOLBOX ADMINISTRATION <span>·</span> Financial operations and access control</footer>
+</section></main>
+<div class="modal-backdrop" id="modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><div class="eyebrow">ADMINISTRATIVE DECISION</div><h2 id="modalTitle">Review request</h2></div><button class="icon-btn" id="modalClose" aria-label="Close dialog"><i data-lucide="x"></i></button></div><div id="modalBody"></div><div class="modal-actions"><button class="btn secondary" id="modalCancel">Cancel</button><button class="btn primary" id="modalConfirm">Confirm decision</button></div></section></div>
+<div class="toast" id="toast" role="status"></div>
+</body></html>
