@@ -1,32 +1,46 @@
-# DEV TOOLBOX Admin Control Centre rebuild
+# DEV TOOLBOX Payment Centre — Updated Version
 
 ## Files
-- `admin.html`
-- `admin.css`
-- `admin.js`
+- `payment.html`
+- `payment.js`
+
+Keep the existing `payment.css` file unchanged. The rebuilt HTML preserves its class structure and adds only small page-local styles for the new delivery, order confirmation and purchase-history controls.
+
+## What changed
+- Replaces the old non-functional preview submit handler with real receipt upload and order creation.
+- Adds the required Coin PIN delivery channel and destination for coin packs: WhatsApp, Telegram, Gmail or Instagram.
+- Premium purchases do not request a PIN delivery destination because Premium is activated against the purchaser's account after approval.
+- Uploads evidence to the existing private `payment-evidence` bucket under the signed-in user's own folder.
+- Calls `wallet_create_coin_purchase_order_v3` after upload.
+- Displays a pending order reference and the saved delivery destination.
+- Adds the user's purchase history using `wallet_list_my_purchase_orders`.
+- Retains manual payment verification. No coin PIN is generated on the customer page and no automatic messaging is performed.
+
+## Supabase change applied
+Migration `coin_purchase_order_delivery_submission_v3` created:
+`public.wallet_create_coin_purchase_order_v3(text,text,text,text,numeric,text,text,text,date,text,text)`
+
+It:
+- Requires `auth.uid()`.
+- Looks up active products in `private.coin_products`; price, product type, coin amount and validity are server-sourced.
+- Validates payment method/currency, amount, payer details, date, transaction reference and receipt path ownership.
+- Requires one of `whatsapp`, `telegram`, `gmail`, `instagram` and a destination for `coin_pack` orders.
+- Inserts the delivery channel and destination into `private.coin_purchase_orders`.
+- Does not approve the order or issue a PIN.
+- Revokes execution from PUBLIC and anon and grants it to authenticated.
+
+The migration was verified: authenticated execute = true, anon execute = false, security definer = true.
+
+## Existing storage access
+The `payment-evidence` bucket is private. The existing storage policy permits authenticated users to upload only into their own UID folder. This page follows that path convention. It does not make receipts public.
 
 ## Installation
-Replace the three existing files in the root of `techpotter4-design/dev-toolbox` with these files. Keep the filenames and paths exactly as shown. Do not upload the files into a nested folder.
+Replace `payment.html` and `payment.js` in the repository root. Keep the existing `payment.css` in place. Upload the files with their exact filenames and paths.
 
-## PIN issuance workflow
-1. Customer submits a coin purchase order with delivery channel and destination.
-2. Admin independently verifies the transaction.
-3. Admin approves the order from Coin Purchase Orders.
-4. Admin opens PIN & Voucher Control and selects Generate PIN.
-5. The existing protected `wallet_admin_issue_pin` RPC re-checks the admin, approved order, customer, product type and coin amount.
-6. The PIN is shown once. Admin copies and manually sends it to the customer's destination.
-7. Customer redeems the PIN through the customer redemption flow.
-
-The dashboard does not automatically send PINs. It does not show stored PIN hashes or previously issued plaintext PINs.
-
-## Important integration notes
-- Uses the existing Supabase project URL and browser publishable key already present in the current admin script. Never put a service-role key in browser code.
-- Uses existing RPCs: `payment_is_admin`, `wallet_admin_list_coin_orders`, `wallet_admin_review_coin_order`, `payment_admin_list_submissions`, `payment_review_submission`, `wallet_admin_list_reward_claims`, `wallet_admin_reject_reward_claim`, `wallet_admin_issue_pin`, `admin_ai_coach_get_config`, and `admin_ai_coach_update_tier`.
-- Coin purchase PIN issuance calls the verified signature with the exact arguments: `p_user_id`, `p_pin_hash`, `p_pin_hint`, `p_pin_type`, `p_coin_amount`, `p_source_type`, `p_source_id`, `p_expires_at`.
-- The existing database function applies a 60-day default PIN expiry and validates that the order is approved and matches the requested user and coin amount.
-- The admin order-list RPC must return `delivery_channel`, `delivery_destination`, `pin_issued`, `pin_status`, and `pin_expires_at`. Those database changes were applied separately.
-- The customer payment page must be updated to collect delivery channel and destination and persist them to the coin purchase order. The existing payment page was previously identified as a preview and is not yet a live order submission integration.
-- The customer PIN redemption page must be connected to the existing secure redemption RPC before the end-to-end workflow is live.
-
-## Validation status
-The files are a front-end rebuild based on the currently inspected admin HTML, CSS, JS and verified database RPC signatures. They have not been browser-tested against a live admin session. Do not describe the whole payment-to-PIN process as live until the customer order submission and redemption integrations are completed and tested.
+## Important validation notes
+- Payment receiving identifiers are retained from the existing payment page. Verify that the Binance Pay ID, Airtel Money number and M-Pesa number are still correct before accepting real customer payments.
+- The customer page creates pending records only. Admin payment verification and PIN generation remain separate administrator actions.
+- The admin dashboard should be able to see the new delivery fields because its protected order-list RPC was already updated to return them.
+- Browser upload plus RPC has not been tested using a real customer session in this environment.
+- If receipt upload succeeds but order creation fails, the receipt can remain as an unused private object. A cleanup policy/job can be added later after reviewing storage retention requirements.
+- The current admin list exposes the receipt path, but a secure admin-only signed-URL viewing action may still be needed for convenient visual receipt review.

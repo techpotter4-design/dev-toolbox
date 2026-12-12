@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07111d"><meta name="description" content="DEVTOOLBOX secure manual payment and coin purchase centre.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg"><title>Purchase Centre | DEVTOOLBOX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="payment.css">
+<style>
+.field select,.field input{width:100%;min-width:0;border:1px solid #2a4257;border-radius:9px;background:#071522;color:#eaf4fb;padding:11px;font:10px "DM Sans";outline:none}
+.field select:focus,.field input:focus{border-color:#52e5dc;box-shadow:0 0 0 2px #52e5dc18}
+.field select option{background:#0b1b2a;color:#eaf4fb}
+.field-help{font-size:8px;color:#8297aa;line-height:1.5;margin-top:-3px}
+.delivery-fields{border:1px solid #52e5dc35;background:#0a1b29;border-radius:11px;padding:13px;margin:13px 0}
+.delivery-fields[hidden]{display:none}
+.delivery-fields h3{font:600 13px "Space Grotesk";margin:0 0 5px;color:#dcebf5}
+.delivery-fields>p{font-size:9px;line-height:1.5;color:#91a6b9;margin:0 0 12px}
+.order-result{border:1px solid #52e5dc55;background:#0b2530;border-radius:11px;padding:14px;margin:14px 0}
+.order-result[hidden]{display:none}
+.order-result h3{font:600 15px "Space Grotesk";margin:0 0 8px;color:#65e5dc}
+.order-result p{font-size:10px;line-height:1.6;color:#b4c8d5;margin:5px 0}
+.order-result code{font:10px "DM Mono";color:#65e5dc;overflow-wrap:anywhere}
+.submit-button.ready{background:#123c42;border-color:#52e5dc;color:#dffbfa;cursor:pointer}
+.submit-button:disabled{opacity:.55;cursor:wait}
+body.light .field select,body.light .field input{background:#f6fafc;color:#20354a;border-color:#d7e2ea}
+body.light .delivery-fields,body.light .order-result{background:#f0fafa}
+body.light .delivery-fields h3,body.light .order-result p{color:#20354a}
+.history-list{display:grid;gap:8px}
+.history-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:10px}
+.history-row b{font-size:10px;display:block}.history-row small{display:block;color:#8da1b5;font-size:8px;margin-top:4px}
+.history-row .status-pill{font-size:8px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="ambient"></div><div class="scanlines"></div>
+<aside class="sidebar" id="sidebar">
+ <a class="brand" href="dashboard.html"><span class="brand-mark">&lt;/&gt;</span><span>DEV<span class="cyan">TOOLBOX</span><small>BUILD · LEARN · GROW</small></span></a>
+ <div class="nav-label">PURCHASE CONSOLE</div>
+ <nav class="side-nav">
+  <a class="side-link active" href="#overview"><i data-lucide="layout-dashboard"></i>Purchase overview</a>
+  <a class="side-link" href="#plans"><i data-lucide="package"></i>Coin packages</a>
+  <a class="side-link" href="#payment-method"><i data-lucide="wallet"></i>Payment method</a>
+  <a class="side-link" href="#instructions"><i data-lucide="list-checks"></i>Payment instructions</a>
+  <a class="side-link" href="#submission"><i data-lucide="receipt"></i>Submit payment</a>
+  <a class="side-link" href="#my-orders"><i data-lucide="history"></i>My submissions</a>
+ </nav>
+ <div class="nav-label">POLICIES & SUPPORT</div>
+ <nav class="side-nav">
+  <a class="side-link" href="#payment-terms"><i data-lucide="file-text"></i>Payment terms</a>
+  <a class="side-link" href="#referral-terms"><i data-lucide="users"></i>Referral terms</a>
+  <a class="side-link" href="#payment-help"><i data-lucide="life-buoy"></i>Payment help</a>
+  <a class="side-link" href="terms.html"><i data-lucide="scroll-text"></i>Platform terms</a>
+  <a class="side-link" href="privacy-policy.html"><i data-lucide="shield-check"></i>Privacy policy</a>
+ </nav>
+ <div class="sidebar-bottom">
+  <div class="terminal-mini"><div class="terminal-head"><i></i><i></i><i></i><span>secure-shell</span></div><p><em>developer@devtoolbox</em>:~$ verify --before-access<span class="cursor">_</span></p></div>
+  <a class="back-link" href="dashboard.html"><i data-lucide="arrow-left"></i>Return to command centre</a>
+  <small class="version">MANUAL PAYMENT SYSTEM / V2</small>
+ </div>
+</aside>
+<div class="app-shell">
+ <header class="topbar">
+  <button class="icon-button menu-toggle" id="menuToggle" aria-label="Open menu"><i data-lucide="menu"></i></button>
+  <div class="breadcrumb">DEVTOOLBOX <b>/</b> <strong>PURCHASE CENTRE</strong></div>
+  <div class="top-actions"><span class="secure-state"><i></i> MANUAL VERIFICATION</span><span class="profile-chip"><span class="avatar" id="avatarInitials">DT</span><span id="topUsername">Developer</span></span></div>
+ </header>
+ <main class="main-content" id="overview">
+  <section class="page-hero">
+   <div class="hero-copy">
+    <div class="eyebrow"><i></i> DEVELOPER RESOURCE MANAGEMENT</div>
+    <h1>Fuel your next <span>build.</span></h1>
+    <p>Choose your coin package or Premium access, complete your transfer and submit the evidence. Every payment is manually verified before access is issued.</p>
+    <div class="hero-meta"><span><i data-lucide="shield-check"></i> Human-verified payments</span><span><i data-lucide="receipt"></i> Receipt-based records</span><span><i data-lucide="lock"></i> Protected order creation</span></div>
+   </div>
+   <div class="hero-graphic" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-chip"><i data-lucide="terminal-square"></i><b>DEV</b><small>ACCESS NODE</small></div><span class="orbit-label">AUTH / VERIFY / ACTIVATE</span></div>
+  </section>
+  <section class="notice-bar"><div class="notice-icon"><i data-lucide="info"></i></div><div><b>Payment review is mandatory</b><p>Submitting a receipt creates a pending order, not an instant credit. An administrator must verify the transaction before issuing a coin PIN or activating Premium.</p></div><span class="notice-tag">NO AUTO-ACTIVATION</span></section>
+
+  <section class="section-heading" id="plans"><div><div class="eyebrow">01 / SELECT ACCESS</div><h2>Choose your package</h2><p>Prices are stored in the product catalogue and revalidated by the database when your order is submitted.</p></div><span class="section-code">PRODUCT CATALOGUE</span></section>
+  <section class="plan-grid" aria-label="Available packages">
+   <button class="plan-card" type="button" data-product="coins_300" aria-pressed="false"><span class="plan-top"><span class="plan-icon"><i data-lucide="cpu"></i></span><span class="plan-type">STARTER PACK</span></span><strong class="coin-amount">300 <small>COINS</small></strong><span class="plan-price">$3.00 <small>USDT</small></span><span class="plan-description">A compact coin balance for development support and technical questions.</span><span class="plan-foot"><span>Valid for 60 days</span><i data-lucide="arrow-up-right"></i></span></button>
+   <button class="plan-card featured" type="button" data-product="coins_700" aria-pressed="false"><span class="popular-tag">DEVELOPER PICK</span><span class="plan-top"><span class="plan-icon"><i data-lucide="code-2"></i></span><span class="plan-type">BUILDER PACK</span></span><strong class="coin-amount">700 <small>COINS</small></strong><span class="plan-price">$6.00 <small>USDT</small></span><span class="plan-description">A larger balance for regular learning, troubleshooting and development.</span><span class="plan-foot"><span>Valid for 60 days</span><i data-lucide="arrow-up-right"></i></span></button>
+   <button class="plan-card" type="button" data-product="coins_1500" aria-pressed="false"><span class="plan-top"><span class="plan-icon"><i data-lucide="layers-3"></i></span><span class="plan-type">PRO PACK</span></span><strong class="coin-amount">1,500 <small>COINS</small></strong><span class="plan-price">$12.00 <small>USDT</small></span><span class="plan-description">An extended balance for frequent platform use and technical work.</span><span class="plan-foot"><span>Valid for 60 days</span><i data-lucide="arrow-up-right"></i></span></button>
+   <button class="plan-card premium-card" type="button" data-product="premium_90d" aria-pressed="false"><span class="plan-top"><span class="plan-icon"><i data-lucide="crown"></i></span><span class="plan-type">PREMIUM ACCESS</span></span><strong class="coin-amount premium-amount">PREMIUM <small>90 DAYS</small></strong><span class="plan-price">$20.00 <small>USDT</small></span><span class="plan-description">Premium entitlement for the approved account, active for 90 days.</span><span class="plan-foot"><span>90-day access</span><i data-lucide="arrow-up-right"></i></span></button>
+  </section>
+
+  <div class="purchase-layout">
+   <div class="main-column">
+    <section class="panel" id="payment-method">
+     <div class="panel-heading"><div><div class="eyebrow">02 / TRANSFER CHANNEL</div><h2>Select payment method</h2><p>Choose the channel you will use. Confirm the recipient details before transferring.</p></div><i data-lucide="wallet"></i></div>
+     <div class="method-grid">
+      <button class="method-card selected" type="button" data-method="binance_pay" aria-pressed="true"><span class="method-logo binance">B</span><span><b>Binance Pay</b><small>USDT transfer</small></span><i data-lucide="check-circle-2"></i></button>
+      <button class="method-card" type="button" data-method="airtel_money" aria-pressed="false"><span class="method-logo airtel">A</span><span><b>Airtel Money</b><small>Local currency transfer</small></span><i data-lucide="circle"></i></button>
+      <button class="method-card" type="button" data-method="safaricom_mpesa" aria-pressed="false"><span class="method-logo mpesa">M</span><span><b>Safaricom M-Pesa</b><small>Local currency transfer</small></span><i data-lucide="circle"></i></button>
+     </div>
+     <div class="receiver-box"><div class="receiver-head"><span class="receiver-label">PAYMENT DESTINATION</span><span class="secure-mini"><i></i> MANUAL TRANSFER</span></div><div class="receiver-detail"><div><small id="receiverTitle">BINANCE PAY ID</small><strong id="receiverValue">1194887816</strong></div><button class="copy-button" id="copyReceiver" type="button"><i data-lucide="copy"></i><span>Copy</span></button></div><p id="receiverHelp">Send the exact USDT amount shown for your selected package. Confirm the network and recipient details in Binance before authorizing the transfer.</p></div>
+    </section>
+
+    <section class="panel" id="instructions">
+     <div class="panel-heading"><div><div class="eyebrow">03 / EXECUTION CHECKLIST</div><h2>Payment instructions</h2><p>Complete the transfer first, then submit the transaction evidence.</p></div><i data-lucide="list-ordered"></i></div>
+     <ol class="instruction-list">
+      <li><span>01</span><div><b>Select your package</b><p>Check the coin amount or Premium duration and the listed price.</p></div></li>
+      <li><span>02</span><div><b>Choose your transfer method</b><p>Use only the receiving details shown above. Verify the recipient in your payment application.</p></div></li>
+      <li><span>03</span><div><b>Send the correct amount</b><p>For KES payments, check the current exchange quotation and provider fees. The page does not invent or guarantee an exchange rate.</p></div></li>
+      <li><span>04</span><div><b>Keep the transaction reference</b><p>Copy the exact transaction ID and keep the confirmation receipt.</p></div></li>
+      <li><span>05</span><div><b>Submit payment evidence and delivery details</b><p>For coin packages, provide the channel and destination where the administrator should manually send your Coin PIN.</p></div></li>
+      <li><span>06</span><div><b>Wait for manual verification</b><p>Your order remains pending until an administrator confirms successful payment.</p></div></li>
+      <li><span>07</span><div><b>Receive your access</b><p>Approved coin purchases receive a one-time PIN manually. Approved Premium purchases activate the entitlement on your account.</p></div></li>
+     </ol>
+    </section>
+
+    <section class="panel submission-panel" id="submission">
+     <div class="panel-heading"><div><div class="eyebrow">04 / SECURE SUBMISSION</div><h2>Submit payment evidence</h2><p>The database validates the product and creates the order under your signed-in account.</p></div><i data-lucide="file-check-2"></i></div>
+     <div class="selected-summary" id="selectedSummary"><i data-lucide="package"></i><span>Select a package above to populate your order summary.</span></div>
+     <div class="order-result" id="orderResult" hidden></div>
+     <form id="paymentForm" novalidate>
+      <div class="form-grid">
+       <label class="field"><span>Payment reference <b>*</b></span><input id="transactionReference" maxlength="160" placeholder="Exact provider transaction ID" autocomplete="off" required></label>
+       <label class="field"><span>Amount sent <b>*</b></span><div class="amount-field"><input id="amountSent" type="number" min="0.01" max="100000000" step="0.01" placeholder="0.00" required><select id="amountCurrency" aria-label="Currency sent"><option value="USDT">USDT</option><option value="KES">KES</option></select></div></label>
+       <label class="field"><span>Payer name <b>*</b></span><input id="payerName" maxlength="100" placeholder="Name shown on payment account" required></label>
+       <label class="field"><span>Country / region <b>*</b></span><input id="payerCountry" value="Kenya" maxlength="80" placeholder="Your country" required></label>
+       <label class="field"><span>Date payment was made <b>*</b></span><input id="paidAt" type="date" required></label>
+      </div>
+      <div class="delivery-fields" id="deliveryFields" hidden>
+       <h3>Coin PIN delivery destination</h3>
+       <p>If your coin purchase is approved, the administrator will generate your PIN and send it manually using the channel and contact details you provide here. This page never generates or sends PINs.</p>
+       <div class="form-grid">
+        <label class="field"><span>Preferred delivery channel <b>*</b></span><select id="deliveryChannel"><option value="">Select a channel</option><option value="whatsapp">WhatsApp</option><option value="telegram">Telegram</option><option value="gmail">Gmail</option><option value="instagram">Instagram</option></select></label>
+        <label class="field"><span>Delivery contact / destination <b>*</b></span><input id="deliveryDestination" maxlength="180" placeholder="Phone number, email or Instagram username"></label>
+       </div>
+       <div class="field-help">Enter the full destination including country code for WhatsApp, a valid email for Gmail, or the exact account handle for Telegram / Instagram. Double-check it before submitting.</div>
+      </div>
+      <label class="upload-zone" for="receiptFile"><i data-lucide="cloud-upload"></i><b>Attach payment receipt</b><span>PNG, JPG, WEBP or PDF · Maximum 5 MB</span><strong id="fileName">Choose a file</strong><input id="receiptFile" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf" required></label>
+      <label class="check-line"><input id="termsAccepted" type="checkbox"><span>I confirm that the payment information is accurate, the transfer has been made, and I have read the <a href="#payment-terms">Payment Terms</a>.</span></label>
+      <button class="submit-button ready" id="submitButton" type="submit"><i data-lucide="lock-keyhole"></i> Submit for administrator verification</button>
+      <p class="form-disclaimer" id="formMessage">Your receipt is uploaded to private storage. A pending order is created only after the protected database function accepts the submission.</p>
+     </form>
+    </section>
+
+    <section class="panel" id="my-orders">
+     <div class="panel-heading"><div><div class="eyebrow">05 / ACCOUNT HISTORY</div><h2>My payment submissions</h2><p>Track the review status of your previous purchase requests.</p></div><button class="copy-button" id="refreshOrders" type="button"><i data-lucide="refresh-cw"></i>Refresh</button></div>
+     <div class="history-list" id="myOrders"><div class="empty-history">Loading your purchase history…</div></div>
+    </section>
+   </div>
+
+   <aside class="right-column">
+    <section class="panel order-panel"><div class="panel-heading"><div><div class="eyebrow">ORDER SNAPSHOT</div><h2>Current selection</h2></div><i data-lucide="clipboard-list"></i></div>
+     <div class="order-empty" id="orderEmpty"><i data-lucide="shopping-bag"></i><b>No package selected</b><p>Select a package to review its price and access details.</p></div>
+     <div class="order-filled" id="orderFilled" hidden><div class="order-product" id="orderProduct">700 Coin Builder Pack</div><div class="order-line"><span>Package price</span><b id="orderPrice">$6.00 USDT</b></div><div class="order-line"><span>Validity</span><b id="orderValidity">60 days</b></div><div class="order-line"><span>Payment method</span><b id="orderMethod">Binance Pay</b></div><div class="order-total"><span>TOTAL DUE</span><strong id="orderTotal">$6.00</strong></div></div>
+     <div class="order-security"><i data-lucide="shield-check"></i><span><b>Manual verification</b><small>Payment must be confirmed by an administrator before benefits are issued.</small></span></div>
+    </section>
+    <section class="panel status-panel"><div class="panel-heading"><div><div class="eyebrow">ORDER LIFECYCLE</div><h2>What happens next?</h2></div></div><div class="timeline"><div class="timeline-item current"><i></i><span><b>Submission received</b><small>Your order is recorded as pending</small></span></div><div class="timeline-item"><i></i><span><b>Payment verification</b><small>Administrator checks transaction evidence</small></span></div><div class="timeline-item"><i></i><span><b>Decision recorded</b><small>Approved, rejected or more information requested</small></span></div><div class="timeline-item"><i></i><span><b>Access issued</b><small>PIN manually delivered or Premium activated</small></span></div></div></section>
+    <section class="panel support-panel"><div class="support-icon"><i data-lucide="headset"></i></div><h3>Need payment assistance?</h3><p>Keep your transaction reference and order ID. Never send your account password or security code to support.</p><a href="mailto:pottertech4@gmail.com">CONTACT SUPPORT <i data-lucide="arrow-up-right"></i></a></section>
+   </aside>
+  </div>
+
+  <section class="policy-grid">
+   <article class="policy-panel" id="payment-terms"><div class="eyebrow">POLICY / 01</div><h2>Payment terms</h2><ul>
+    <li>All package prices are denominated in USDT. Local-currency payments must be calculated using a current exchange quotation before transfer.</li>
+    <li>Submitting a receipt is evidence for review, not proof that a payment has been approved.</li>
+    <li>Use the exact receiving account and method displayed. Confirm the recipient details before authorizing a transfer.</li>
+    <li>Each submission must contain a genuine transaction reference, amount sent, payer details and readable receipt. Altered or duplicate evidence may be rejected.</li>
+    <li>Coin PINs are generated by an administrator only after successful payment verification and approval. The PIN is delivered manually to the destination supplied for the order.</li>
+    <li>Coin PINs are single-use and intended for the purchasing account. Coin packages have a 60-day validity period. Premium access lasts 90 days.</li>
+    <li>Do not make a second payment while an earlier order is pending. Contact support using the original transaction reference.</li>
+   </ul><p class="policy-note">Refund, cancellation and dispute handling must follow the final published platform policy.</p></article>
+   <article class="policy-panel" id="referral-terms"><div class="eyebrow">POLICY / 02</div><h2>Referral terms</h2><ul>
+    <li>Referral rewards are separate from purchased coin packages and are not guaranteed merely because an account is created.</li>
+    <li>Referrals must be genuine and attributable to the correct referral code under the active programme rules.</li>
+    <li>Self-referrals, duplicate accounts, fabricated identities, spam invitations and tracking manipulation are not eligible.</li>
+    <li>Referral claims are subject to administrator review. Approved rewards are issued through the protected reward PIN workflow.</li>
+    <li>Reward amounts and eligibility are determined by the active programme configuration, not by informal promises.</li>
+   </ul><p class="policy-note">These terms do not create an automatic cash reward or guarantee a referral payout.</p></article>
+   <article class="policy-panel help-panel" id="payment-help"><div class="eyebrow">SUPPORT / 03</div><h2>Payment help</h2>
+    <div class="help-row"><i data-lucide="circle-help"></i><div><b>My payment is pending. What should I do?</b><p>Keep the receipt and wait for review. Do not send a duplicate payment. Contact support with your transaction reference.</p></div></div>
+    <div class="help-row"><i data-lucide="image"></i><div><b>My receipt will not upload.</b><p>Use PNG, JPG, WEBP or PDF up to 5 MB. Ensure the transaction reference and amount are readable.</p></div></div>
+    <div class="help-row"><i data-lucide="key-round"></i><div><b>How do I receive a coin PIN?</b><p>After the administrator verifies and approves your payment, the PIN is generated in the admin dashboard and manually sent to your chosen delivery destination.</p></div></div>
+    <a class="help-email" href="mailto:pottertech4@gmail.com"><i data-lucide="mail"></i> pottertech4@gmail.com</a>
+   </article>
+  </section>
+  <footer class="app-footer"><b>&lt;/&gt; DEVTOOLBOX</b><nav><a href="#referral-terms">Referral Terms</a><a href="#payment-terms">Payment Terms</a><a href="#payment-help">Payment Help</a><a href="terms.html">Platform Terms</a><a href="privacy-policy.html">Privacy</a></nav><small>© <span id="year"></span> Potter Tech Creation. All rights reserved.</small></footer>
+ </main>
+</div>
+<nav class="mobile-dock"><a href="dashboard.html"><i data-lucide="house"></i><span>Home</span></a><a href="#plans" class="active"><i data-lucide="package"></i><span>Packages</span></a><a href="#submission"><i data-lucide="receipt"></i><span>Submit</span></a><button id="dockMenu"><i data-lucide="menu"></i><span>Menu</span></button></nav>
+<div class="scrim" id="scrim"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="payment.js"></script>
+</body>
+</html>
