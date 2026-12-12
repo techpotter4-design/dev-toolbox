@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111d">
+  <meta name="description" content="DEVTOOLBOX secure manual coin and Premium purchase centre for developers.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <title>Purchase Centre | DEVTOOLBOX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="payment.css">
+</head>
+<body>
+  <div class="ambient"></div><div class="scanlines"></div>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="dashboard.html"><span class="brand-mark">&lt;/&gt;</span><span>DEV<span class="cyan">TOOLBOX</span><small>BUILD · LEARN · GROW</small></span></a>
+    <div class="nav-label">PURCHASE CONSOLE</div>
+    <nav class="side-nav">
+      <a class="side-link active" href="#overview"><i data-lucide="layout-dashboard"></i>Purchase overview</a>
+      <a class="side-link" href="#plans"><i data-lucide="package"></i>Coin packages</a>
+      <a class="side-link" href="#payment-method"><i data-lucide="wallet"></i>Payment method</a>
+      <a class="side-link" href="#instructions"><i data-lucide="list-checks"></i>Payment instructions</a>
+      <a class="side-link" href="#submission"><i data-lucide="receipt"></i>Proof of payment</a>
+    </nav>
+    <div class="nav-label">POLICIES & SUPPORT</div>
+    <nav class="side-nav">
+      <a class="side-link" href="#payment-terms"><i data-lucide="file-text"></i>Payment terms</a>
+      <a class="side-link" href="#referral-terms"><i data-lucide="users"></i>Referral terms</a>
+      <a class="side-link" href="#payment-help"><i data-lucide="life-buoy"></i>Payment help</a>
+      <a class="side-link" href="terms.html"><i data-lucide="scroll-text"></i>Platform terms</a>
+      <a class="side-link" href="privacy-policy.html"><i data-lucide="shield-check"></i>Privacy policy</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="terminal-mini"><div class="terminal-head"><i></i><i></i><i></i><span>secure-shell</span></div><p><em>developer@devtoolbox</em>:~$ verify --before-access<span class="cursor">_</span></p></div>
+      <a class="back-link" href="dashboard.html"><i data-lucide="arrow-left"></i>Return to command centre</a>
+      <small class="version">MANUAL PAYMENT SYSTEM / V1</small>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="icon-button menu-toggle" id="menuToggle" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <div class="breadcrumb">DEVTOOLBOX <b>/</b> <strong>PURCHASE CENTRE</strong></div>
+      <div class="top-actions">
+        <span class="secure-state"><i></i> MANUAL VERIFICATION</span>
+        <span class="profile-chip"><span class="avatar" id="avatarInitials">DT</span><span id="topUsername">Developer</span></span>
+      </div>
+    </header>
+
+    <main class="main-content" id="overview">
+      <section class="page-hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><i></i> DEVELOPER RESOURCE MANAGEMENT</div>
+          <h1>Fuel your next <span>build.</span></h1>
+          <p>Choose a coin package for AI Coach access or activate Premium for an uninterrupted 90-day development workspace. Payments are reviewed manually before benefits are issued.</p>
+          <div class="hero-meta"><span><i data-lucide="shield-check"></i> Human-verified payments</span><span><i data-lucide="receipt"></i> Receipt-based records</span><span><i data-lucide="lock"></i> No payment gateway connection</span></div>
+        </div>
+        <div class="hero-graphic" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-chip"><i data-lucide="terminal-square"></i><b>DEV</b><small>ACCESS NODE</small></div><span class="orbit-label">AUTH / VERIFY / ACTIVATE</span></div>
+      </section>
+
+      <section class="notice-bar">
+        <div class="notice-icon"><i data-lucide="info"></i></div>
+        <div><b>Manual payment workflow</b><p>Do not submit a payment until you have selected a package and read the instructions. Access is not instant; your receipt must be reviewed first.</p></div>
+        <span class="notice-tag">NO AUTO-ACTIVATION</span>
+      </section>
+
+      <section class="section-heading" id="plans"><div><div class="eyebrow">01 / SELECT ACCESS</div><h2>Choose your package</h2><p>All displayed prices are in USDT. Check the current exchange rate and your local provider's quotation before sending local currency.</p></div><span class="section-code">PRODUCT CATALOGUE</span></section>
+      <section class="plan-grid" aria-label="Available packages">
+        <button class="plan-card" type="button" data-product="coins_300" aria-pressed="false">
+          <span class="plan-top"><span class="plan-icon"><i data-lucide="cpu"></i></span><span class="plan-type">STARTER PACK</span></span>
+          <strong class="coin-amount">300 <small>COINS</small></strong>
+          <span class="plan-price">$3.00 <small>USDT</small></span>
+          <span class="plan-description">15 standard AI Coach questions at 20 coins per successful answer.</span>
+          <span class="plan-foot"><span>Valid for 60 days</span><i data-lucide="arrow-up-right"></i></span>
+        </button>
+        <button class="plan-card featured" type="button" data-product="coins_700" aria-pressed="false">
+          <span class="popular-tag">DEVELOPER PICK</span>
+          <span class="plan-top"><span class="plan-icon"><i data-lucide="code-2"></i></span><span class="plan-type">BUILDER PACK</span></span>
+          <strong class="coin-amount">700 <small>COINS</small></strong>
+          <span class="plan-price">$6.00 <small>USDT</small></span>
+          <span class="plan-description">35 standard AI Coach questions for regular learning and debugging.</span>
+          <span class="plan-foot"><span>Valid for 60 days</span><i data-lucide="arrow-up-right"></i></span>
+        </button>
+        <button class="plan-card" type="button" data-product="coins_1500" aria-pressed="false">
+          <span class="plan-top"><span class="plan-icon"><i data-lucide="layers-3"></i></span><span class="plan-type">PRO PACK</span></span>
+          <strong class="coin-amount">1,500 <small>COINS</small></strong>
+          <span class="plan-price">$12.00 <small>USDT</small></span>
+          <span class="plan-description">75 standard AI Coach questions for extended development sessions.</span>
+          <span class="plan-foot"><span>Valid for 60 days</span><i data-lucide="arrow-up-right"></i></span>
+        </button>
+        <button class="plan-card premium-card" type="button" data-product="premium_90d" aria-pressed="false">
+          <span class="plan-top"><span class="plan-icon"><i data-lucide="crown"></i></span><span class="plan-type">PREMIUM ACCESS</span></span>
+          <strong class="coin-amount premium-amount">UNLIMITED <small>QUESTIONS</small></strong>
+          <span class="plan-price">$20.00 <small>USDT</small></span>
+          <span class="plan-description">Unlimited AI Coach questions while your Premium entitlement is active.</span>
+          <span class="plan-foot"><span>90-day access</span><i data-lucide="arrow-up-right"></i></span>
+        </button>
+      </section>
+
+      <div class="purchase-layout">
+        <div class="main-column">
+          <section class="panel" id="payment-method">
+            <div class="panel-heading"><div><div class="eyebrow">02 / TRANSFER CHANNEL</div><h2>Select payment method</h2><p>Choose the channel you will use. The receiving details will appear below.</p></div><i data-lucide="wallet"></i></div>
+            <div class="method-grid">
+              <button class="method-card selected" type="button" data-method="binance_pay" aria-pressed="true"><span class="method-logo binance">B</span><span><b>Binance Pay</b><small>USDT transfer</small></span><i data-lucide="check-circle-2"></i></button>
+              <button class="method-card" type="button" data-method="airtel_money" aria-pressed="false"><span class="method-logo airtel">A</span><span><b>Airtel Money</b><small>Local currency transfer</small></span><i data-lucide="circle"></i></button>
+              <button class="method-card" type="button" data-method="safaricom_mpesa" aria-pressed="false"><span class="method-logo mpesa">M</span><span><b>Safaricom M-Pesa</b><small>Local currency transfer</small></span><i data-lucide="circle"></i></button>
+            </div>
+            <div class="receiver-box" id="receiverBox">
+              <div class="receiver-head"><span class="receiver-label">PAYMENT DESTINATION</span><span class="secure-mini"><i></i> MANUAL TRANSFER</span></div>
+              <div class="receiver-detail"><div><small id="receiverTitle">BINANCE PAY ID</small><strong id="receiverValue">1194887816</strong></div><button class="copy-button" id="copyReceiver" type="button"><i data-lucide="copy"></i><span>Copy</span></button></div>
+              <p id="receiverHelp">Send the exact USDT amount shown for your selected package. Confirm the network and recipient details in Binance before authorizing the transfer.</p>
+            </div>
+          </section>
+
+          <section class="panel" id="instructions">
+            <div class="panel-heading"><div><div class="eyebrow">03 / EXECUTION CHECKLIST</div><h2>Payment instructions</h2><p>Follow these steps in order to reduce payment matching delays.</p></div><i data-lucide="list-ordered"></i></div>
+            <ol class="instruction-list">
+              <li><span>01</span><div><b>Choose one package</b><p>Confirm the coin quantity or Premium duration and the displayed USDT price.</p></div></li>
+              <li><span>02</span><div><b>Choose one payment channel</b><p>Use only the receiving details shown for the selected channel. Do not send to a different number or account.</p></div></li>
+              <li><span>03</span><div><b>Calculate and verify the amount</b><p>For Airtel Money or M-Pesa, check the current USDT-to-KES rate and your provider's final quoted amount. Fees may affect the amount received.</p></div></li>
+              <li><span>04</span><div><b>Complete the transfer</b><p>Keep the transaction confirmation and exact transaction reference. Never share your PIN, password or one-time security code.</p></div></li>
+              <li><span>05</span><div><b>Submit the payment evidence</b><p>Enter the transaction reference and amount sent, then attach a clear receipt or confirmation screenshot.</p></div></li>
+              <li><span>06</span><div><b>Wait for manual review</b><p>Your order remains pending until the administrator verifies the payment. Do not pay again just because review is still pending.</p></div></li>
+              <li><span>07</span><div><b>Receive your access</b><p>Approved coin purchases receive a one-time Coin PIN to redeem. Approved Premium purchases activate the 90-day entitlement.</p></div></li>
+            </ol>
+          </section>
+
+          <section class="panel submission-panel" id="submission">
+            <div class="panel-heading"><div><div class="eyebrow">04 / EVIDENCE RECORD</div><h2>Prepare your payment submission</h2><p>This is the submission preview. Secure order submission will be connected after the page review.</p></div><i data-lucide="file-check-2"></i></div>
+            <div class="selected-summary" id="selectedSummary"><i data-lucide="package"></i><span>Select a package above to populate your order summary.</span></div>
+            <form id="paymentForm" novalidate>
+              <div class="form-grid">
+                <label class="field"><span>Payment reference <b>*</b></span><input id="transactionReference" name="transactionReference" maxlength="120" placeholder="Enter the exact provider transaction ID" autocomplete="off" required></label>
+                <label class="field"><span>Amount sent <b>*</b></span><div class="amount-field"><input id="amountSent" name="amountSent" type="number" min="0.01" step="0.01" placeholder="0.00" required><select id="amountCurrency" aria-label="Currency sent"><option value="USDT">USDT</option><option value="KES">KES</option></select></div></label>
+                <label class="field"><span>Payer name <b>*</b></span><input id="payerName" name="payerName" maxlength="100" placeholder="Name shown on payment account" required></label>
+                <label class="field"><span>Country / region</span><input id="payerCountry" name="payerCountry" value="Kenya" maxlength="80" placeholder="Your country"></label>
+              </div>
+              <label class="upload-zone" for="receiptFile"><i data-lucide="cloud-upload"></i><b>Attach payment receipt</b><span>PNG, JPG, WEBP or PDF · Maximum 5 MB</span><strong id="fileName">Choose a file</strong><input id="receiptFile" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf"></label>
+              <label class="check-line"><input id="termsAccepted" type="checkbox"><span>I confirm that the transaction details are accurate and I have read the <a href="#payment-terms">Payment Terms</a>.</span></label>
+              <button class="submit-button" id="submitButton" type="submit"><i data-lucide="lock-keyhole"></i> Submission connection pending</button>
+              <p class="form-disclaimer" id="formMessage">This preview does not upload your receipt, create an order or confirm payment. We will connect the secure submission API after the layout is approved.</p>
+            </form>
+          </section>
+        </div>
+
+        <aside class="right-column">
+          <section class="panel order-panel">
+            <div class="panel-heading"><div><div class="eyebrow">ORDER SNAPSHOT</div><h2>Current selection</h2></div><i data-lucide="clipboard-list"></i></div>
+            <div class="order-empty" id="orderEmpty"><i data-lucide="shopping-bag"></i><b>No package selected</b><p>Select a package to review its price and access details.</p></div>
+            <div class="order-filled" id="orderFilled" hidden><div class="order-product" id="orderProduct">700 Coins</div><div class="order-line"><span>Package price</span><b id="orderPrice">$6.00 USDT</b></div><div class="order-line"><span>Validity</span><b id="orderValidity">60 days</b></div><div class="order-line"><span>Payment method</span><b id="orderMethod">Binance Pay</b></div><div class="order-total"><span>TOTAL DUE</span><strong id="orderTotal">$6.00</strong></div></div>
+            <div class="order-security"><i data-lucide="shield-check"></i><span><b>Review before access</b><small>Submitted evidence is checked by an administrator. No automatic unlock is promised.</small></span></div>
+          </section>
+          <section class="panel status-panel"><div class="panel-heading"><div><div class="eyebrow">ORDER LIFECYCLE</div><h2>What happens next?</h2></div></div><div class="timeline"><div class="timeline-item current"><i></i><span><b>Draft</b><small>Choose package and prepare details</small></span></div><div class="timeline-item"><i></i><span><b>Pending review</b><small>Waiting for administrator verification</small></span></div><div class="timeline-item"><i></i><span><b>Approved / needs attention</b><small>Review result is recorded</small></span></div><div class="timeline-item"><i></i><span><b>Access issued</b><small>Coin PIN or Premium activation</small></span></div></div></section>
+          <section class="panel support-panel"><div class="support-icon"><i data-lucide="headset"></i></div><h3>Need payment assistance?</h3><p>Before sending money, check the instructions and payment help below. Include your order details when contacting support.</p><a href="mailto:pottertech4@gmail.com">CONTACT SUPPORT <i data-lucide="arrow-up-right"></i></a></section>
+        </aside>
+      </div>
+
+      <section class="policy-grid">
+        <article class="policy-panel" id="payment-terms"><div class="eyebrow">POLICY / 01</div><h2>Payment terms</h2>
+          <ul>
+            <li>All package prices on this page are denominated in USDT. Local-currency payments must be calculated using a current exchange-rate quotation before transfer.</li>
+            <li>Payments are manual. A submitted receipt is evidence for review, not proof that an order has already been approved.</li>
+            <li>Use the exact receiving account and payment method displayed on this page. The payer is responsible for confirming recipient details before authorizing a transfer.</li>
+            <li>Each submission must contain a genuine transaction reference, the amount sent, payer details and a readable receipt. Reused or altered evidence may be rejected.</li>
+            <li>Access is issued only after successful manual verification. Coin PINs are single-use and must be redeemed by the intended account. Coin packs have a 60-day validity period; Premium access lasts 90 days.</li>
+            <li>Do not submit a second payment while the first order is pending. Contact support with the original transaction reference if you need help.</li>
+            <li>Any discrepancy, duplicate reference, incomplete payment or unreadable evidence may require clarification before a decision is made.</li>
+          </ul>
+          <p class="policy-note">These on-page terms are an operational draft for the manual purchase flow. Publish them only after confirming the final refund, cancellation and dispute policy.</p>
+        </article>
+        <article class="policy-panel" id="referral-terms"><div class="eyebrow">POLICY / 02</div><h2>Referral terms</h2>
+          <ul>
+            <li>Referral rewards are separate from purchased coin packages and are not guaranteed simply because someone creates an account.</li>
+            <li>Referrals must be genuine, attributable to the correct referral code and eligible under the programme rules in force at the time of review.</li>
+            <li>Self-referrals, duplicate accounts, fabricated identities, spam invitations and attempts to manipulate referral tracking are not eligible.</li>
+            <li>Referral claims are subject to administrator review. A reward is not credited until an approved Reward PIN is issued and redeemed.</li>
+            <li>Do not promise a reward amount or payment date to an invitee unless it is expressly displayed in the active referral programme.</li>
+            <li>DEVTOOLBOX may request reasonable evidence or reject claims that cannot be verified. Suspected abuse may result in the claim being declined.</li>
+          </ul>
+          <p class="policy-note">Referral eligibility and reward values must match the active programme configuration. The terms here do not create an automatic cash reward.</p>
+        </article>
+        <article class="policy-panel help-panel" id="payment-help"><div class="eyebrow">SUPPORT / 03</div><h2>Payment help</h2>
+          <div class="help-row"><i data-lucide="circle-help"></i><div><b>My payment is pending. What should I do?</b><p>Keep your transaction receipt and wait for review. Do not send a duplicate payment. Contact support with the transaction reference if you need an update.</p></div></div>
+          <div class="help-row"><i data-lucide="image"></i><div><b>My receipt will not upload.</b><p>Use a PNG, JPG, WEBP or PDF file no larger than 5 MB. Ensure the transaction reference and amount are readable.</p></div></div>
+          <div class="help-row"><i data-lucide="calculator"></i><div><b>How much should I send in KES?</b><p>Convert the displayed USDT price using a current exchange rate, then confirm the final amount and any charges with your payment provider. This page does not provide a live exchange quote.</p></div></div>
+          <div class="help-row"><i data-lucide="key-round"></i><div><b>My payment was approved. Where is my access?</b><p>Approved coin purchases receive a Coin PIN. Redeem it from the designated dashboard wallet area. Premium is activated against the approved account.</p></div></div>
+          <a class="help-email" href="mailto:pottertech4@gmail.com"><i data-lucide="mail"></i> pottertech4@gmail.com</a>
+        </article>
+      </section>
+
+      <footer class="app-footer">
+        <b>&lt;/&gt; DEVTOOLBOX</b>
+        <nav><a href="#referral-terms">Referral Terms</a><a href="#payment-terms">Payment Terms</a><a href="#payment-help">Payment Help</a><a href="terms.html">Platform Terms</a><a href="privacy-policy.html">Privacy</a><a href="security-policy.html">Security</a></nav>
+        <small>© <span id="year"></span> Potter Tech Creation. All rights reserved.</small>
+      </footer>
+    </main>
+  </div>
+  <nav class="mobile-dock"><a href="dashboard.html"><i data-lucide="house"></i><span>Home</span></a><a href="#plans" class="active"><i data-lucide="package"></i><span>Packages</span></a><a href="#submission"><i data-lucide="receipt"></i><span>Submit</span></a><button id="dockMenu"><i data-lucide="menu"></i><span>Menu</span></button></nav>
+  <div class="scrim" id="scrim"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="payment.js"></script>
+</body>
+</html>
