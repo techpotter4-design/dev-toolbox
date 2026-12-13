@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d14">
+  <meta name="description" content="DEV TOOLBOX — professional developer and cybersecurity workspace.">
+  <title>DEV TOOLBOX | Command Center</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+    <aside class="drawer" id="drawer" aria-label="Main navigation">
+      <a class="brand" href="dashboard.html" aria-label="DEV TOOLBOX home">
+        <span class="brand-symbol"><span>DT</span><i></i></span>
+        <span class="brand-copy"><strong>DEV TOOLBOX</strong><small>SECURITY WORKSPACE</small></span>
+      </a>
+
+      <div class="drawer-section">
+        <p class="nav-caption">WORKSPACE</p>
+        <a class="drawer-link active" href="dashboard.html"><span class="nav-icon">⌂</span><span>Command center</span><kbd>01</kbd></a>
+        <a class="drawer-link" href="#tool-library"><span class="nav-icon">▦</span><span>Tool library</span><kbd>02</kbd></a>
+        <a class="drawer-link" href="challenges.html"><span class="nav-icon">⌁</span><span>Challenges</span><kbd>03</kbd></a>
+        <a class="drawer-link" href="wallet.html"><span class="nav-icon">◈</span><span>Coin wallet</span><kbd>04</kbd></a>
+      </div>
+
+      <div class="drawer-section">
+        <p class="nav-caption">ACCOUNT</p>
+        <a class="drawer-link" href="profile.html"><span class="nav-icon">◎</span><span>My profile</span></a>
+        <a class="drawer-link" href="settings.html"><span class="nav-icon">⚙</span><span>Settings</span></a>
+        <a class="drawer-link" href="buy.html"><span class="nav-icon">＋</span><span>Get coins</span></a>
+      </div>
+
+      <div class="drawer-section">
+        <p class="nav-caption">PLATFORM</p>
+        <a class="drawer-link" href="terms.html"><span class="nav-icon">▤</span><span>Terms of service</span></a>
+        <a class="drawer-link" href="privacy-policy.html"><span class="nav-icon">⌑</span><span>Privacy policy</span></a>
+        <a class="drawer-link" href="policies.html"><span class="nav-icon">≡</span><span>Platform policies</span></a>
+      </div>
+
+      <div class="drawer-bottom">
+        <div class="connection-card">
+          <span class="connection-led"></span>
+          <span><strong>SESSION GATEWAY</strong><small id="connectionText">Checking session…</small></span>
+        </div>
+        <button class="drawer-signout" id="signOutButton"><span>↗</span> Sign out</button>
+        <div class="drawer-version">DEV TOOLBOX <span>·</span> WORKSPACE</div>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-trigger" id="menuButton" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+          <div class="breadcrumb"><span>DEV TOOLBOX</span><b>/</b><strong>COMMAND CENTER</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="system-pill"><i></i> SECURE SESSION</span>
+          <button class="icon-button theme-trigger" id="themeButton" aria-label="Switch theme" title="Switch theme">◐</button>
+          <a class="profile-trigger" href="profile.html" aria-label="Open profile">
+            <span class="avatar" id="headerAvatar"><span id="avatarInitials">U</span></span>
+            <span class="profile-trigger-copy"><strong id="headerName">Account</strong><small>MY PROFILE</small></span>
+            <span class="chevron">⌄</span>
+          </a>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="welcome-section">
+          <div class="welcome-copy">
+            <div class="overline"><span class="overline-mark"></span> DEVELOPER OPERATIONS / PERSONAL WORKSPACE</div>
+            <h1>Command <em>center.</em></h1>
+            <p class="welcome-description">Your environment for practical development, security learning, diagnostics and technical problem solving.</p>
+            <div class="identity-line"><span class="identity-label">AUTHENTICATED IDENTITY</span><strong id="userEmail">Verifying account…</strong></div>
+          </div>
+          <div class="terminal-window" aria-label="Decorative terminal illustration">
+            <div class="terminal-top"><span class="terminal-dots"><i></i><i></i><i></i></span><span>operator@devtoolbox: ~</span><span class="terminal-lock">▣</span></div>
+            <div class="terminal-body">
+              <p><span class="terminal-muted">┌──(</span><b>operator㉿devtoolbox</b><span class="terminal-muted">)-[~]</span></p>
+              <p><span class="terminal-muted">└─$</span> <span class="terminal-command">initialize --workspace</span></p>
+              <p class="terminal-output">[+] Identity gateway checked</p>
+              <p class="terminal-output">[+] Workspace interface loaded</p>
+              <p class="terminal-output">[i] Feature modules open independently</p>
+              <p class="terminal-prompt"><span class="terminal-muted">└─$</span> <i></i></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="search-row" aria-label="Global search">
+          <div class="global-search">
+            <span class="search-symbol">⌕</span>
+            <input id="globalSearch" type="search" autocomplete="off" placeholder="Search tools, features, commands or technical topics…" aria-label="Search tools, features and topics">
+            <kbd>SEARCH</kbd>
+            <button id="clearSearch" class="clear-search" type="button" aria-label="Clear search" hidden>×</button>
+          </div>
+          <a class="assistant-shortcut" href="anonymous.html"><span class="assistant-mark">A</span><span><strong>Anonymous</strong><small>AI TECHNICAL ASSISTANT</small></span><b>↗</b></a>
+        </section>
+        <div class="search-results" id="searchResults" hidden aria-live="polite"></div>
+
+        <section class="overview-section">
+          <div class="section-heading">
+            <div><span class="section-index">01 / OVERVIEW</span><h2>Workspace overview</h2><p>A quick view of your account and the platform workspace.</p></div>
+            <span class="date-stamp" id="dateStamp">LOCAL SESSION</span>
+          </div>
+
+          <div class="overview-grid">
+            <article class="overview-card identity-card">
+              <div class="card-topline"><span>ACCOUNT IDENTITY</span><span class="status-indicator"><i></i> AUTH SESSION</span></div>
+              <div class="identity-main">
+                <div class="large-avatar" id="largeAvatar"><span id="largeAvatarInitials">U</span></div>
+                <div class="identity-details"><strong id="accountName">Signed-in user</strong><span id="accountEmail">Loading account details…</span><small>Authenticated DEV TOOLBOX account</small></div>
+              </div>
+              <div class="card-footer"><span>PROFILE &amp; PERSONAL DETAILS</span><a href="profile.html">Open profile <b>↗</b></a></div>
+            </article>
+
+            <article class="overview-card wallet-card">
+              <div class="card-topline"><span>COIN WALLET</span><span class="card-symbol">◈</span></div>
+              <div class="wallet-value">WALLET <strong>CONTROL</strong></div>
+              <p>Your coin balance, PIN redemption and transaction history are managed in the wallet module.</p>
+              <a class="card-action" href="wallet.html">Open coin wallet <b>→</b></a>
+            </article>
+
+            <article class="overview-card challenge-card">
+              <div class="card-topline"><span>DAILY PRACTICE</span><span class="card-symbol">⌁</span></div>
+              <div class="challenge-title">Build your<br><strong>technical edge.</strong></div>
+              <p>Visit the challenge center for daily practice, levels, badges and leaderboard activity.</p>
+              <a class="card-action" href="challenges.html">Open challenges <b>→</b></a>
+            </article>
+          </div>
+        </section>
+
+        <section class="tools-section" id="tool-library">
+          <div class="section-heading tools-heading">
+            <div><span class="section-index">02 / TOOL DIRECTORY</span><h2>Technical tool library</h2><p>Each tool opens in its own dedicated module. Access checks and coin charges belong to the relevant service.</p></div>
+            <a class="text-link" href="#tool-library">DIRECTORY <span>↘</span></a>
+          </div>
+
+          <div class="tool-filter-row">
+            <div class="filter-tabs" role="group" aria-label="Filter tools">
+              <button class="filter-tab active" data-filter="all" type="button">All tools <span>07</span></button>
+              <button class="filter-tab" data-filter="diagnostics" type="button">Diagnostics</button>
+              <button class="filter-tab" data-filter="security" type="button">Security &amp; network</button>
+              <button class="filter-tab" data-filter="development" type="button">Development</button>
+              <button class="filter-tab" data-filter="reference" type="button">Reference</button>
+            </div>
+            <span class="directory-note"><i></i> SEPARATE MODULE ARCHITECTURE</span>
+          </div>
+
+          <div class="tool-grid" id="toolGrid">
+            <a class="tool-card" href="tool-speed.html" data-category="diagnostics" data-search="speed tester internet network connection ping latency download upload">
+              <div class="tool-card-head"><span class="tool-glyph">↯</span><span class="tool-number">TOOL / 01</span><span class="tool-arrow">↗</span></div>
+              <h3>Speed Tester</h3><p>Inspect connection performance, latency and network response characteristics.</p>
+              <div class="tool-card-foot"><span>DIAGNOSTICS</span><span>OPEN MODULE →</span></div>
+            </a>
+            <a class="tool-card" href="tool-bughunt.html" data-category="development" data-search="bug hunt code debugging identify logic errors code review">
+              <div class="tool-card-head"><span class="tool-glyph">{ }</span><span class="tool-number">TOOL / 02</span><span class="tool-arrow">↗</span></div>
+              <h3>Bug Hunt</h3><p>Investigate code, identify defects and sharpen structured debugging skills.</p>
+              <div class="tool-card-foot"><span>DEVELOPMENT</span><span>OPEN MODULE →</span></div>
+            </a>
+            <a class="tool-card" href="tool-errors.html" data-category="diagnostics" data-search="error explainer stack trace exception troubleshooting">
+              <div class="tool-card-head"><span class="tool-glyph">!</span><span class="tool-number">TOOL / 03</span><span class="tool-arrow">↗</span></div>
+              <h3>Error Explainer</h3><p>Understand technical errors, likely causes and practical troubleshooting paths.</p>
+              <div class="tool-card-foot"><span>DIAGNOSTICS</span><span>OPEN MODULE →</span></div>
+            </a>
+            <a class="tool-card" href="tool-regex.html" data-category="development" data-search="regex dojo regular expressions pattern matching tester">
+              <div class="tool-card-head"><span class="tool-glyph">.*</span><span class="tool-number">TOOL / 04</span><span class="tool-arrow">↗</span></div>
+              <h3>Regex Dojo</h3><p>Construct, test and understand regular-expression patterns.</p>
+              <div class="tool-card-foot"><span>DEVELOPMENT</span><span>OPEN MODULE →</span></div>
+            </a>
+            <a class="tool-card" href="tool-network.html" data-category="security" data-search="network lab ip addressing subnetting routing diagnostics cybersecurity">
+              <div class="tool-card-head"><span class="tool-glyph">⌘</span><span class="tool-number">TOOL / 05</span><span class="tool-arrow">↗</span></div>
+              <h3>Network Lab</h3><p>Practice networking concepts, addressing, routing and guided diagnostics.</p>
+              <div class="tool-card-foot"><span>SECURITY &amp; NETWORK</span><span>OPEN MODULE →</span></div>
+            </a>
+            <a class="tool-card" href="tool-git.html" data-category="development" data-search="git practice arena version control branches commits merge">
+              <div class="tool-card-head"><span class="tool-glyph">⑂</span><span class="tool-number">TOOL / 06</span><span class="tool-arrow">↗</span></div>
+              <h3>Git Practice Arena</h3><p>Strengthen version-control skills through practical Git workflows.</p>
+              <div class="tool-card-foot"><span>DEVELOPMENT</span><span>OPEN MODULE →</span></div>
+            </a>
+            <a class="tool-card" href="tool-cheatsheet.html" data-category="reference" data-search="cheat sheet quick reference git commands regex linux terminal">
+              <div class="tool-card-head"><span class="tool-glyph">≡</span><span class="tool-number">TOOL / 07</span><span class="tool-arrow">↗</span></div>
+              <h3>Cheat Sheet</h3><p>Quick-reference notes for commands, syntax and commonly used workflows.</p>
+              <div class="tool-card-foot"><span>REFERENCE</span><span>OPEN MODULE →</span></div>
+            </a>
+          </div>
+          <div class="no-results" id="noResults" hidden>No tools match this search. Try another keyword.</div>
+        </section>
+
+        <section class="bottom-panels">
+          <article class="platform-panel">
+            <div class="panel-heading"><span class="section-index">03 / PLATFORM</span><span class="panel-code">DTX / CORE</span></div>
+            <h2>One workspace.<br><em>Independent modules.</em></h2>
+            <p>DEV TOOLBOX brings developer utilities, guided practice and technical learning into one mobile-first workspace. Every major feature is maintained in its own page and service.</p>
+            <div class="platform-points"><span><i></i> Dedicated feature pages</span><span><i></i> Account-based access</span><span><i></i> Server-verified wallet operations</span></div>
+          </article>
+          <article class="assistant-panel">
+            <div class="assistant-panel-top"><span class="assistant-mark large">A</span><span class="assistant-label">AI SUPPORT / ANONYMOUS</span></div>
+            <h2>Need a technical<br>second opinion?</h2>
+            <p>Ask Anonymous for technical explanations, troubleshooting guidance and help understanding development concepts.</p>
+            <a href="anonymous.html" class="assistant-link">Launch Anonymous <b>↗</b></a>
+          </article>
+        </section>
+
+        <footer class="app-footer">
+          <span>© <span id="year"></span> DEV TOOLBOX</span>
+          <span class="footer-center">BUILD <i>·</i> LEARN <i>·</i> SECURE</span>
+          <a href="settings.html">WORKSPACE SETTINGS ↗</a>
+        </footer>
+      </div>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <a class="bottom-link active" href="dashboard.html" aria-current="page"><span class="bottom-icon">⌂</span><small>Home</small></a>
+      <a class="bottom-link" href="#tool-library"><span class="bottom-icon">▦</span><small>Tools</small></a>
+      <a class="bottom-link" href="challenges.html"><span class="bottom-icon">⌁</span><small>Practice</small></a>
+      <a class="bottom-link" href="wallet.html"><span class="bottom-icon">◈</span><small>Coins</small></a>
+      <a class="bottom-link" href="profile.html"><span class="bottom-icon">◎</span><small>Profile</small></a>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
