@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111d">
+  <title>Buy Coins | DEV TOOLBOX</title>
+  <link rel="stylesheet" href="wallet.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="wallet.js"></script>
+</head>
+<body data-page="buy">
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="dashboard.html"><span class="brand-mark">DT</span><span>DEV <b>TOOLBOX</b><small>COIN CHECKOUT</small></span></a>
+      <div class="top-actions"><a class="text-link" href="wallet.html">← Wallet</a></div>
+    </header>
+    <main class="page buy-page">
+      <section class="page-heading"><div><p class="eyebrow">WALLET / ADD COINS</p><h1>Choose a coin pack</h1><p class="muted">Select a pack, pay using one of the supported methods, then submit your transaction proof for verification.</p></div></section>
+      <section class="pack-grid" id="packGrid"><div class="empty-state">Loading coin packs…</div></section>
+      <section class="section-block payment-block">
+        <div class="section-heading"><div><p class="eyebrow">PAYMENT INSTRUCTIONS</p><h2>Choose how to pay</h2><p class="muted">Use the official receiving details below. Replace the setup placeholders in wallet.js with your verified account details before publishing.</p></div></div>
+        <div class="payment-methods">
+          <button type="button" class="method-card selected" data-method="mpesa"><span class="method-tag">MOBILE MONEY</span><b>M-Pesa</b><span class="method-detail" id="mpesaDetails">Receiving number not configured</span></button>
+          <button type="button" class="method-card" data-method="airtel"><span class="method-tag">MOBILE MONEY</span><b>Airtel Money</b><span class="method-detail" id="airtelDetails">Receiving number not configured</span></button>
+          <button type="button" class="method-card" data-method="binance"><span class="method-tag">CRYPTO PAYMENT</span><b>Binance Pay</b><span class="method-detail" id="binanceDetails">Binance Pay ID not configured</span></button>
+        </div>
+        <div class="payment-warning"><b>Important:</b> Pay the exact amount for the selected pack. Do not submit a payment you have not completed. Your coins are added only after an administrator confirms the transaction and issues a PIN.</div>
+      </section>
+      <section class="section-block proof-block">
+        <div class="section-heading"><div><p class="eyebrow">PAYMENT VERIFICATION</p><h2>Submit payment proof</h2><p class="muted">Your submission will be saved as pending for administrator review.</p></div></div>
+        <form id="purchaseForm" class="form-grid">
+          <label class="field full"><span>Selected coin pack</span><select id="selectedPack" required><option value="">Choose a pack above</option></select></label>
+          <label class="field"><span>Transaction ID / reference</span><input id="transactionId" required maxlength="120" placeholder="Enter transaction reference"></label>
+          <label class="field"><span>Number paid from <small>(mobile money only)</small></span><input id="paidFromNumber" maxlength="32" placeholder="+254…"></label>
+          <label class="field"><span>Payment screenshot</span><input id="paymentScreenshot" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required><small>JPG, PNG, WebP or PDF. Maximum 5 MB.</small></label>
+          <label class="field"><span>How should we deliver your PIN?</span><select id="pinDelivery" required><option value="sms">SMS</option><option value="email">Email</option></select></label>
+          <label class="field full"><span>Email or phone for PIN delivery</span><input id="deliveryContact" placeholder="Your registered email or phone number" maxlength="160"><small>This is a delivery preference. Make sure it matches a contact method you can access.</small></label>
+          <div class="field full"><label class="consent"><input type="checkbox" id="paymentConfirm" required><span>I confirm that I have completed this payment and that the details submitted are accurate.</span></label></div>
+          <div class="field full"><button class="button button-primary button-wide" id="submitPaymentBtn" type="submit">Submit payment for review</button><p class="form-message" id="purchaseMessage" role="status"></p></div>
+        </form>
+      </section>
+      <div class="security-note"><span class="security-icon">✓</span><div><b>Secure payment review</b><p>Submitting this form does not instantly credit coins. The administrator verifies the transaction, approves or rejects the request, and issues a one-time PIN for redemption in your wallet.</p></div></div>
+    </main>
+    <footer class="footer"><span>© <span id="year"></span> DEV TOOLBOX</span><nav><a href="terms.html">Terms</a><a href="privacy-policy.html">Privacy</a><a href="policies.html">Policies</a><a href="security.html">Security</a></nav></footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
