@@ -3,9 +3,9 @@
 
   // Replace only these three receiving details with your verified payment account details.
   const PAYMENT_DETAILS = {
-    mpesa: "REPLACE_WITH_YOUR_SAFARICOM_MPESA_NUMBER",
-    airtel: "REPLACE_WITH_YOUR_AIRTEL_MONEY_NUMBER",
-    binance: "REPLACE_WITH_YOUR_BINANCE_PAY_ID"
+    mpesa: "254714 543 685",
+    airtel: "254781 103 969",
+    binance: "1194887816"
   };
 
   const SUPABASE_URL = "https://xrkqcvhjbpwlimchkodo.supabase.co";
