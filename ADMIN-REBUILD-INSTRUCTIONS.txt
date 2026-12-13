@@ -1,0 +1,52 @@
+DEVTOOLBOX ADMIN WORKSPACE REBUILD
+=================================
+
+FILES TO UPLOAD
+---------------
+Upload these THREE files into the repository's ROOT folder (the same folder as index.html):
+- admin.html
+- admin.css
+- admin.js
+
+Do not put them inside a subfolder. These files replace the previous admin dashboard files only. Do not replace wallet.html, wallet.js, wallet.css, buy.html, or other application files for this admin redesign.
+
+OPEN THE DASHBOARD
+------------------
+After the hosting provider finishes deploying, open:
+/admin.html
+
+Sign in with the existing administrator account:
+techpotter4@gmail.com
+
+DATABASE FIX
+------------
+The live Supabase database function public.wallet_admin_list_coin_orders_v2() has already been corrected.
+Root cause: auth.users.email is character varying while the function's declared user_email output is text. The function now explicitly casts the email expression to text.
+The updated RPC was tested under the registered administrator identity and returned successfully.
+Do NOT run another SQL change for this same error.
+
+WHAT CHANGED
+------------
+- Desktop: full sidebar navigation and wide admin workspace.
+- Tablet: compact navigation rail and adaptive cards.
+- Mobile: fixed bottom navigation and stacked order cards.
+- Overview metrics, recent payment activity, order search/filter, CSV export, private receipt preview, payment review, 30-day PIN issuing, and tool catalogue snapshot.
+- Existing Supabase project, admin identity, RPC names, storage bucket and payment flow are preserved.
+
+SECURITY
+--------
+- The frontend uses the project's publishable key only.
+- Never add a Supabase service-role or secret key to browser files.
+- Receipt links are signed for a limited time.
+- Approval does not credit coins; the customer must redeem the issued PIN.
+- PINs are displayed once. Copy and deliver them securely.
+
+TEST AFTER UPLOAD
+-----------------
+1. Sign in as the administrator.
+2. Confirm the red function-return error is gone.
+3. Confirm the overview metrics and tool catalogue load.
+4. If there are payment orders, test receipt preview and review actions carefully.
+5. Issue a PIN only for a genuinely verified, approved payment.
+
+If a new error appears, capture the full error message and screenshot. Do not modify database tables or policies to work around a frontend error.

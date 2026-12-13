@@ -4,55 +4,79 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#07111f">
-  <title>DevToolbox · Admin Console</title>
-  <link rel="stylesheet" href="wallet.css">
+  <meta name="description" content="DevToolbox secure administration workspace">
+  <title>DevToolbox · Admin Workspace</title>
   <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="admin.js"></script>
 </head>
 <body class="admin-page">
-  <div class="admin-shell">
-    <aside class="admin-sidebar">
-      <a class="admin-brand" href="index.html"><span class="brand-mark">D</span><span><b>DEVTOOLBOX</b><small>ADMIN CONSOLE</small></span></a>
-      <nav class="admin-nav">
-        <a class="active" href="#overview">Overview</a>
-        <a href="#orders">Payment orders</a>
-        <a href="#tools">Tool catalogue</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="index.html"><span class="brand-mark">D</span><span class="brand-copy"><b>DEVTOOLBOX</b><small>ADMIN WORKSPACE</small></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a class="nav-link active" href="#overview" data-nav="overview" title="Overview" aria-label="Overview"><span class="nav-icon">◫</span><span>Overview</span></a>
+        <a class="nav-link" href="#orders" data-nav="orders" title="Payment orders" aria-label="Payment orders"><span class="nav-icon">▤</span><span>Payment orders</span><span class="nav-count" id="navOrderCount">—</span></a>
+        <a class="nav-link" href="#tools" data-nav="tools" title="Tool catalogue" aria-label="Tool catalogue"><span class="nav-icon">⌘</span><span>Tool catalogue</span></a>
       </nav>
-      <div class="admin-sidebar-bottom"><span class="admin-status-dot"></span> Secure administrator session</div>
+      <div class="sidebar-bottom">
+        <div class="secure-card"><span class="secure-icon">✓</span><div><b>Secure session</b><small>Administrator access</small></div></div>
+        <button id="sidebarLogout" class="sidebar-logout"><span>↪</span> Sign out</button>
+        <small class="sidebar-version">POTTER TECH CREATION · 2026</small>
+      </div>
     </aside>
 
-    <main class="admin-main">
-      <header class="admin-topbar">
-        <div><p class="admin-kicker">CONTROL CENTRE</p><h1>Admin dashboard</h1><p class="admin-subtitle">Manage customer payments, approvals and access PINs.</p></div>
-        <div class="admin-top-actions"><span id="adminEmail" class="admin-email">Checking session…</span><button id="refreshBtn" class="admin-btn secondary">↻ Refresh</button><button id="logoutBtn" class="admin-btn ghost">Sign out</button></div>
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">D</span><div><b>DEVTOOLBOX</b><small>ADMIN WORKSPACE</small></div></div>
+        <div class="breadcrumb"><span>Workspace</span><i>/</i><b id="breadcrumbCurrent">Overview</b></div>
+        <div class="topbar-right"><span class="live-indicator"><i></i> SYSTEM ONLINE</span><span class="top-avatar">A</span><span id="adminEmail" class="admin-email">Checking session…</span><button id="topLogout" class="top-logout">Sign out</button></div>
       </header>
 
-      <section id="accessError" class="admin-alert hidden" role="alert"></section>
-      <section id="overview" class="admin-metrics">
-        <article class="admin-metric"><span>Total orders</span><strong id="metricTotal">—</strong><small>All submitted purchases</small></article>
-        <article class="admin-metric pending"><span>Awaiting review</span><strong id="metricPending">—</strong><small>Pending + more information</small></article>
-        <article class="admin-metric approved"><span>Approved</span><strong id="metricApproved">—</strong><small>Payments verified</small></article>
-        <article class="admin-metric rejected"><span>Rejected</span><strong id="metricRejected">—</strong><small>Not approved</small></article>
-      </section>
+      <div class="content-wrap">
+        <section id="overview" class="page-section">
+          <div class="page-heading"><div><p class="eyebrow">CONTROL CENTRE</p><h1>Admin overview</h1><p class="page-subtitle">Monitor payments, verify purchases and manage developer-tool access.</p></div><button id="refreshBtn" class="button button-primary"><span>↻</span> Refresh data</button></div>
+          <section id="accessError" class="alert hidden" role="alert"></section>
+          <div class="metrics-grid">
+            <article class="metric-card"><div class="metric-top"><span>Total orders</span><span class="metric-icon blue">▤</span></div><strong id="metricTotal">—</strong><small>All submitted purchases</small></article>
+            <article class="metric-card"><div class="metric-top"><span>Awaiting review</span><span class="metric-icon amber">◷</span></div><strong id="metricPending">—</strong><small>Pending and information requests</small></article>
+            <article class="metric-card"><div class="metric-top"><span>Approved</span><span class="metric-icon green">✓</span></div><strong id="metricApproved">—</strong><small>Payments verified</small></article>
+            <article class="metric-card"><div class="metric-top"><span>Rejected</span><span class="metric-icon red">×</span></div><strong id="metricRejected">—</strong><small>Payments not approved</small></article>
+          </div>
+          <section class="panel overview-panel">
+            <div class="panel-heading"><div><p class="eyebrow">WORK QUEUE</p><h2>Recent payment activity</h2><p>Review customer submissions and issue access PINs after verification.</p></div><a class="text-link" href="#orders" data-nav="orders">View all orders <span>→</span></a></div>
+            <div id="recentOrders" class="recent-list"><div class="loading-state">Loading payment activity…</div></div>
+          </section>
+          <section class="panel quick-panel"><div class="panel-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>Workspace shortcuts</h2></div></div><div class="quick-grid"><a href="#orders" data-nav="orders" class="quick-link"><span class="quick-icon">▤</span><span><b>Payment management</b><small>Review and verify customer orders</small></span><i>→</i></a><a href="#tools" data-nav="tools" class="quick-link"><span class="quick-icon purple">⌘</span><span><b>Tool catalogue</b><small>View available developer tools</small></span><i>→</i></a></div></section>
+        </section>
 
-      <section class="admin-panel" id="orders">
-        <div class="admin-panel-head"><div><p class="admin-kicker">PAYMENT MANAGEMENT</p><h2>Customer payment orders</h2><p>Review evidence before approving. Approval alone does not credit coins; issue a PIN after verification.</p></div><div class="admin-controls"><input id="orderSearch" type="search" placeholder="Search email, reference or order ID"><select id="statusFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="more_info_required">More info required</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div></div>
-        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Customer</th><th>Purchase</th><th>Payment</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead><tbody id="orderRows"><tr><td colspan="6" class="admin-empty">Loading payment orders…</td></tr></tbody></table></div>
-        <div id="orderCount" class="admin-table-foot">Loading…</div>
-      </section>
+        <section id="orders" class="page-section section-spaced">
+          <div class="page-heading"><div><p class="eyebrow">FINANCIAL OPERATIONS</p><h1>Payment orders</h1><p class="page-subtitle">Inspect payment evidence and verify each customer purchase.</p></div><button id="exportBtn" class="button button-secondary">⇩ Export CSV</button></div>
+          <section class="panel">
+            <div class="panel-heading orders-heading"><div><h2>Customer submissions</h2><p>Approval does not credit coins. Issue a PIN after confirming the payment.</p></div><div class="order-filters"><label class="search-box"><span>⌕</span><input id="orderSearch" type="search" placeholder="Search customer, reference or order"></label><select id="statusFilter" aria-label="Filter by status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="more_info_required">More information</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div></div>
+            <div id="orderRows" class="admin-order-list"><div class="loading-state">Loading payment orders…</div></div>
+            <div id="orderCount" class="panel-foot">Loading…</div>
+          </section>
+        </section>
 
-      <section class="admin-panel" id="tools">
-        <div class="admin-panel-head"><div><p class="admin-kicker">CATALOGUE SNAPSHOT</p><h2>Developer tools</h2><p>Current tools available in the marketplace. Catalogue editing is not enabled in this console yet.</p></div></div>
-        <div id="toolRows" class="admin-tool-grid"><div class="admin-empty">Loading tools…</div></div>
-      </section>
-      <footer class="admin-footer">DevToolbox · Potter Tech Creation · Admin actions are recorded in the database audit log.</footer>
+        <section id="tools" class="page-section section-spaced">
+          <div class="page-heading"><div><p class="eyebrow">PLATFORM CONFIGURATION</p><h1>Tool catalogue</h1><p class="page-subtitle">A live snapshot of developer tools currently listed in the marketplace.</p></div></div>
+          <section class="panel"><div class="panel-heading"><div><h2>Marketplace tools</h2><p>Catalogue editing is not enabled in this admin release.</p></div><span id="toolCount" class="subtle-pill">Loading…</span></div><div id="toolRows" class="tool-grid"><div class="loading-state">Loading catalogue…</div></div></section>
+        </section>
+        <footer class="app-footer"><span>© 2026 DevToolbox · Potter Tech Creation</span><span>Administrator activity is recorded in the audit log.</span></footer>
+      </div>
     </main>
   </div>
 
-  <div id="pinModal" class="admin-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
-    <div class="admin-modal-card"><button id="closePinModal" class="admin-modal-close" aria-label="Close">×</button><p class="admin-kicker">ONE-TIME SECRET</p><h2 id="pinTitle">Access PIN generated</h2><p>Copy and deliver this PIN to the customer using their selected delivery contact. It will not be shown again.</p><div id="generatedPin" class="generated-pin">—</div><div id="pinExpiry" class="admin-pin-expiry"></div><button id="copyPinBtn" class="admin-btn primary full">Copy PIN</button><p class="admin-warning">Keep this PIN private. Do not send it to anyone other than the verified customer.</p></div>
-  </div>
-  <div id="adminToast" class="admin-toast" role="status" aria-live="polite"></div>
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a class="mobile-nav-link active" href="#overview" data-nav="overview"><span>◫</span><small>Home</small></a>
+    <a class="mobile-nav-link" href="#orders" data-nav="orders"><span>▤</span><small>Payments</small><b id="mobileOrderCount" class="mobile-badge hidden">0</b></a>
+    <a class="mobile-nav-link" href="#tools" data-nav="tools"><span>⌘</span><small>Tools</small></a>
+    <button id="mobileMore" class="mobile-nav-link" type="button"><span>⋯</span><small>More</small></button>
+  </nav>
+
+  <div id="pinModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pinTitle"><div class="modal-card"><button id="closePinModal" class="modal-close" aria-label="Close">×</button><span class="modal-symbol">✓</span><p class="eyebrow">ONE-TIME ACCESS CREDENTIAL</p><h2 id="pinTitle">Access PIN generated</h2><p class="modal-copy">Copy this PIN and deliver it securely to the verified customer. It will not be shown again.</p><div id="generatedPin" class="generated-pin">—</div><p id="pinExpiry" class="pin-expiry"></p><button id="copyPinBtn" class="button button-primary button-wide">Copy access PIN</button><small class="security-note">Keep this credential private and share it only with the verified customer.</small></div></div>
+  <div id="adminToast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
