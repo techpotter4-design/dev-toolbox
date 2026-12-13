@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426">
+  <title>Referrals | DevToolbox</title>
+  <link rel="stylesheet" href="referral.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="referral.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html"><span class="brand-mark">DT</span><span>DevToolbox<small>MEMBER SPACE</small></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a href="dashboard.html"><span>⌂</span> Overview</a>
+        <a href="wallet.html"><span>◈</span> My wallet</a>
+        <a class="active" href="referral.html"><span>♧</span> Referrals</a>
+        <a href="settings.html"><span>⚙</span> Settings</a>
+      </nav>
+      <div class="sidebar-bottom"><span class="secure-dot"></span> Secure member area</div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><div class="eyebrow">MEMBER REWARDS</div><h1>Referral dashboard</h1></div>
+        <button class="avatar" id="avatar" aria-label="Account">DT</button>
+      </header>
+
+      <section class="welcome-panel">
+        <div>
+          <div class="eyebrow light">GROW THE COMMUNITY</div>
+          <h2>Invite developers.<br>Earn <span>20 coins</span>.</h2>
+          <p>Share your unique referral code. When someone applies it successfully, you receive 20 coins in your DevToolbox wallet.</p>
+        </div>
+        <div class="reward-art" aria-hidden="true"><div class="coin">20<span>COINS</span></div><div class="orbit"></div></div>
+      </section>
+
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+      <section class="stats-grid">
+        <article class="stat-card"><div class="stat-icon">♧</div><div class="stat-caption">Successful referrals</div><strong id="referral-count">—</strong><small>People who applied your code</small></article>
+        <article class="stat-card"><div class="stat-icon coin-icon">◈</div><div class="stat-caption">Coins earned</div><strong id="coins-earned">—</strong><small>Referral rewards credited</small></article>
+        <article class="stat-card"><div class="stat-icon code-icon">⌗</div><div class="stat-caption">Reward per referral</div><strong>20</strong><small>Coins for each valid referral</small></article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel code-panel">
+          <div class="panel-heading"><div><div class="eyebrow">YOUR INVITE CODE</div><h3>Share your unique ID</h3></div><span class="live-pill">ACTIVE</span></div>
+          <p class="muted">This code belongs to your account. Share it with a developer who wants to join DevToolbox.</p>
+          <div class="code-display"><strong id="my-code">Loading…</strong><button id="copy-code" class="icon-button" title="Copy referral code">Copy</button></div>
+          <div class="share-row"><button class="button primary" id="share-code">Share invite</button><button class="button secondary" id="copy-link">Copy invite link</button></div>
+          <p class="helper">Your code is personal. Never share your password or sign-in verification codes.</p>
+        </article>
+
+        <article class="panel apply-panel">
+          <div class="eyebrow">HAVE A FRIEND'S CODE?</div>
+          <h3>Apply a referral code</h3>
+          <p class="muted">Paste the unique code shared by the person who invited you. If accepted, they receive 20 coins.</p>
+          <form id="apply-form">
+            <label for="referral-input">Referral code</label>
+            <input id="referral-input" name="referral_code" maxlength="10" minlength="10" autocomplete="off" autocapitalize="characters" placeholder="e.g. 8A2C91D4F0" required>
+            <button class="button primary full" id="apply-button" type="submit">Apply referral code</button>
+          </form>
+          <p class="helper">Only one referral code can be applied to each account. You cannot apply your own code.</p>
+        </article>
+      </section>
+
+      <section class="panel activity-panel">
+        <div class="panel-heading"><div><div class="eyebrow">REWARD HISTORY</div><h3>Your referral activity</h3></div><span class="muted" id="activity-count">0 records</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Reward</th></tr></thead><tbody id="activity-body"><tr><td colspan="3" class="empty">Your successful referrals will appear here.</td></tr></tbody></table></div>
+      </section>
+
+      <section class="panel policy-panel">
+        <div class="eyebrow">PROGRAM INFORMATION</div><h3>Terms, privacy & security</h3>
+        <details open><summary>Referral terms and conditions</summary>
+          <ul>
+            <li>Each account has one unique referral code. A code can be applied once per account.</li>
+            <li>When another signed-in member successfully applies your code, 20 coins are credited to your wallet.</li>
+            <li>You cannot apply your own code. Referral rewards are not cash and cannot be transferred or withdrawn.</li>
+            <li>Creating duplicate accounts, automated sign-ups, misleading invitations or other attempts to manipulate rewards are prohibited.</li>
+            <li>DevToolbox may withhold or reverse rewards linked to abuse, fraud, duplicate accounts or system errors, and may suspend accounts involved.</li>
+            <li>The referral program may be changed or paused. Changes will be reflected on this page.</li>
+          </ul>
+        </details>
+        <details><summary>Privacy policy</summary>
+          <p>To operate referrals, DevToolbox stores the referring account, the referred account, the referral code used, the reward amount and the date the code was applied. Your referral dashboard shows totals and dates, not another member's private email address or account details. Referral information is used for reward accounting, fraud prevention and support. It is not displayed publicly.</p>
+        </details>
+        <details><summary>Security and account protection</summary>
+          <ul>
+            <li>Referral rewards are processed by secure Supabase database functions tied to your signed-in account.</li>
+            <li>Never share your password, one-time verification code, wallet PIN or payment credentials to claim a referral reward.</li>
+            <li>DevToolbox will never ask for your M-Pesa PIN, bank PIN, card PIN or banking password.</li>
+            <li>Only use the official DevToolbox app and sign out on shared devices.</li>
+            <li>Report suspicious referral activity to the DevToolbox support team.</li>
+          </ul>
+        </details>
+        <p class="policy-foot">By applying a referral code or participating in the program, you agree to these referral terms and acknowledge the privacy and security information above.</p>
+      </section>
+
+      <footer>© 2026 Potter Tech Creation · DevToolbox <span>Referral rewards are subject to program terms.</span></footer>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Main navigation">
+    <a href="dashboard.html"><span>⌂</span>Home</a>
+    <a href="wallet.html"><span>◈</span>Wallet</a>
+    <a class="active" href="referral.html"><span>♧</span>Refer</a>
+    <a href="settings.html"><span>⚙</span>Settings</a>
+  </nav>
+</body>
+</html>
