@@ -1,34 +1,24 @@
-DEVTOOLBOX REFERRAL DASHBOARD
-================================
+DEV TOOLBOX SETTINGS RELEASE
 
-Files:
-- referral.html
-- referral.css
-- referral.js
+Upload settings.html, settings.css and settings.js to the ROOT of the
+dev-toolbox repository, beside dashboard.html and wallet.html.
 
-Upload all three files to the ROOT of the same GitHub repository as dashboard.html,
-wallet.html and auth.html. Do not put them in a subfolder.
+The existing dashboard and referral pages already link to settings.html.
+The new settings page links directly to referral.html and includes mobile
+bottom navigation for Home, Wallet, Referrals and Settings.
 
-Open:
-https://YOUR-APP-DOMAIN/referral.html
+After Cloudflare deploys, open /settings.html while signed in.
 
-Database:
-The referral tables and RPC functions have already been created in the connected
-DevToolbox Supabase project. Do not run the SQL migration a second time.
+Profile editing uses the existing public.profiles table and owner-only RLS.
+The referral dashboard remains the existing referral.html + referral.js and
+uses referral_get_dashboard/referral_apply_code. No referral tables, reward
+amounts, referral functions or customer records were changed.
 
-Referral reward:
-- The account whose code is applied receives 20 coins.
-- The member applying a code does not receive coins.
-- One referral code can be applied per account.
-- Self-referrals are blocked.
-- The referral code is immutable.
-- Referral reward credit and ledger entry happen in one database transaction.
+Database adjustment:
+- Authenticated users have column-level UPDATE access to username,
+  display_name, whatsapp and avatar_path on public.profiles.
+- Existing owner-only SELECT and UPDATE RLS policies remain in place.
+- referral_code is not granted UPDATE permission and remains protected.
 
-IMPORTANT:
-The invite link opens referral.html?code=CODE and pre-fills the code field for
-signed-in members. If the recipient is not signed in, they should sign in/create
-an account, then open the invite link again and press Apply. The manual paste
-flow is fully implemented on referral.html.
-
-If your existing navigation uses a different dashboard or settings filename,
-update the four navigation href values in referral.html to match your app.
+Email changes may require confirmation depending on Supabase Auth settings.
+No service-role key is used in the browser.

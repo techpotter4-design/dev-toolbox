@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d14"><meta name="description" content="Manage your DEV TOOLBOX profile, security, preferences and referral rewards.">
+<title>Settings | DEV TOOLBOX</title>
+<link rel="stylesheet" href="settings.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="settings.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+<a class="brand" href="dashboard.html"><b>DT</b><span>DEV TOOLBOX<small>MEMBER WORKSPACE</small></span></a>
+<p class="nav-label">WORKSPACE</p>
+<nav>
+<a href="dashboard.html">⌂ <span>Command centre</span></a>
+<a href="wallet.html">◈ <span>Coin wallet</span></a>
+<a href="referral.html">♧ <span>Referrals</span></a>
+<a class="active" href="settings.html">⚙ <span>Settings</span></a>
+</nav>
+<p class="nav-label">INFORMATION</p>
+<nav>
+<a href="terms.html">▤ <span>Terms of service</span></a>
+<a href="privacy-policy.html">⌑ <span>Privacy policy</span></a>
+<a href="policies.html">≡ <span>Platform policies</span></a>
+</nav>
+<div class="sidebar-foot"><i></i> Private account workspace</div>
+</aside>
+<main>
+<header class="topbar">
+<div><div class="eyebrow">ACCOUNT CONTROL / PERSONAL WORKSPACE</div><h1>Settings</h1><p>Manage your identity, account security and workspace preferences.</p></div>
+<div class="top-actions"><a href="dashboard.html" class="back">← Dashboard</a><button id="themeToggle" class="theme-btn" aria-label="Toggle theme">◐</button></div>
+</header>
+<div class="layout">
+<nav class="section-nav" aria-label="Settings sections">
+<a href="#profile">◎ Profile</a><a href="#security">⌑ Security</a><a href="#referrals">♧ Referrals</a><a href="#preferences">◐ Preferences</a><a href="#support">? Help & policies</a>
+</nav>
+<div class="content">
+<section id="profile" class="section-head"><div><small>01 / PERSONAL IDENTITY</small><h2>Profile information</h2><p>Keep your account details accurate. Your referral code is protected and cannot be edited here.</p></div><span class="status">● PRIVATE PROFILE</span></section>
+<div id="profileNotice" class="notice" role="status" aria-live="polite"></div>
+<form id="profileForm" class="panel">
+<div class="panel-head"><div><small>PUBLIC-FACING IDENTITY</small><h3>Your details</h3></div><span>PROFILE</span></div>
+<div class="fields">
+<label>Username <em>*</em><input id="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required><small>3–24 characters: letters, numbers and underscores.</small></label>
+<label>Display name<input id="displayName" maxlength="60" placeholder="How should we address you?"><small>Name shown around your workspace.</small></label>
+<label class="wide">WhatsApp number<input id="whatsapp" type="tel" inputmode="tel" placeholder="+254712345678"><small>International format, e.g. +254712345678. Optional.</small></label>
+<label class="wide">Account email<input id="accountEmail" type="email" disabled><small>Change your sign-in email in Security & sign-in below.</small></label>
+</div>
+<div class="actions"><span>Your changes apply only to your own profile.</span><button class="btn primary" id="saveProfile">Save profile changes ↗</button></div>
+</form>
+
+<section id="security" class="section-head"><div><small>02 / ACCOUNT PROTECTION</small><h2>Security & sign-in</h2><p>Update your credentials and keep your account protected.</p></div></section>
+<div class="security-grid">
+<form class="panel" id="passwordForm"><div class="panel-head"><div><small>PASSWORD MANAGEMENT</small><h3>Change password</h3></div><span>01</span></div>
+<label>New password<input id="newPassword" type="password" minlength="12" autocomplete="new-password" placeholder="At least 12 characters" required></label>
+<label>Confirm new password<input id="confirmPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Repeat new password" required></label>
+<p class="hint">Use a unique password with at least 12 characters.</p><button class="btn secondary" id="changePassword">Update password</button><div id="passwordNotice" class="inline-notice" role="status"></div></form>
+<form class="panel" id="emailForm"><div class="panel-head"><div><small>EMAIL ADDRESS</small><h3>Change sign-in email</h3></div><span>02</span></div>
+<label>New email address<input id="newEmail" type="email" autocomplete="email" placeholder="new-address@example.com" required></label>
+<p class="hint">A confirmation link may be sent to verify the new address. The email changes only after verification.</p><button class="btn secondary" id="changeEmail">Request email change</button><div id="emailNotice" class="inline-notice" role="status"></div></form>
+</div>
+
+<section id="referrals" class="section-head"><div><small>03 / COMMUNITY REWARDS</small><h2>Referral programme</h2><p>Invite developers and earn rewards when they successfully apply your code.</p></div><span class="reward">+20 COINS</span></section>
+<article class="panel referral-card"><div class="ref-icon">♧</div><div class="ref-copy"><small>INVITE • BUILD • EARN</small><h3>Your referral dashboard</h3><p>View your unique referral code, copy your invite link, apply another member’s code and track rewards.</p><div class="ref-meta"><span>● 20 coins per successful referral</span><span>One code per account</span></div></div><a class="btn primary" href="referral.html">Open referrals ↗</a></article>
+
+<section id="preferences" class="section-head"><div><small>04 / WORKSPACE EXPERIENCE</small><h2>Preferences</h2><p>Adjust the appearance of your workspace on this device.</p></div></section>
+<article class="panel preference"><div class="pref-icon">◐</div><div class="pref-copy"><h3>Appearance</h3><p>Switch between dark and light themes. This preference is saved on this device.</p></div><label class="switch-wrap"><span id="themeLabel">Dark mode</span><input id="themeSwitch" type="checkbox" aria-label="Enable light theme"><i></i></label></article>
+
+<section id="support" class="section-head"><div><small>05 / TRUST & SUPPORT</small><h2>Help & policies</h2><p>Review the rules and safeguards that apply to your account.</p></div></section>
+<div class="policy-grid">
+<a class="panel policy-link" href="terms.html"><b>▤</b><span><strong>Terms of service</strong><small>Platform use and account responsibilities</small></span><i>↗</i></a>
+<a class="panel policy-link" href="privacy-policy.html"><b>⌑</b><span><strong>Privacy policy</strong><small>How account and referral data is handled</small></span><i>↗</i></a>
+<a class="panel policy-link" href="policies.html"><b>≡</b><span><strong>Platform policies</strong><small>Community and acceptable-use rules</small></span><i>↗</i></a>
+<a class="panel policy-link" href="security.html"><b>✓</b><span><strong>Security information</strong><small>Account safety and responsible use</small></span><i>↗</i></a>
+</div>
+<div class="signout"><div><strong>Sign out of this device</strong><p>End your current DEV TOOLBOX session. You can sign in again at any time.</p></div><button id="signOut" class="btn danger">Sign out ↗</button></div>
+<footer>© <span id="year"></span> DEV TOOLBOX <span>ACCOUNT SETTINGS / SECURE MEMBER AREA</span></footer>
+</div></div>
+</main>
+</div>
+<nav class="mobile-nav" aria-label="Primary navigation"><a href="dashboard.html">⌂<small>Home</small></a><a href="wallet.html">◈<small>Wallet</small></a><a href="referral.html">♧<small>Referrals</small></a><a class="active" href="settings.html">⚙<small>Settings</small></a></nav>
+</body></html>
