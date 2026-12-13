@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="Anonymous — the DEV TOOLBOX technical AI workspace.">
+  <title>Anonymous | DEV TOOLBOX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="anonymous.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script defer src="anonymous.js"></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="sidebar-scrim" id="sidebarScrim"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Conversation sidebar">
+      <div class="sidebar-top">
+        <a class="brand" href="dashboard.html" aria-label="DEV TOOLBOX home">
+          <span class="brand-icon">A</span>
+          <span class="brand-name">Anonymous<small>BY DEV TOOLBOX</small></span>
+        </a>
+        <button class="icon-btn sidebar-close" id="closeSidebar" aria-label="Close sidebar">×</button>
+      </div>
+      <button class="new-chat" id="newChat"><span>＋</span> New chat <kbd>⌘ K</kbd></button>
+      <label class="history-search"><span>⌕</span><input id="historySearch" type="search" placeholder="Search conversations" autocomplete="off"></label>
+      <div class="history-heading"><span>RECENT</span><span id="historyCount">0</span></div>
+      <div class="conversation-list" id="conversationList">
+        <div class="history-empty">Your conversations will appear here.</div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="plan-card">
+          <div class="plan-top"><span>COIN WALLET</span><span class="wallet-dot"></span></div>
+          <div class="wallet-line"><strong id="walletBalance">—</strong><span>COINS</span></div>
+          <a href="wallet.html">Manage wallet <b>↗</b></a>
+        </div>
+        <a class="sidebar-link" href="dashboard.html"><span>⌂</span> Main dashboard</a>
+        <a class="sidebar-link" href="settings.html"><span>⚙</span> Account settings</a>
+        <div class="account-row">
+          <div class="account-avatar" id="accountAvatar">U</div>
+          <div class="account-copy"><strong id="accountName">Loading account</strong><small id="accountEmail">Checking session…</small></div>
+          <button class="icon-btn signout-btn" id="signOut" title="Sign out" aria-label="Sign out">↗</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu" id="openSidebar" aria-label="Open conversations">☰</button>
+          <div class="model-select-wrap">
+            <button class="model-select" id="modelButton" aria-haspopup="true" aria-expanded="false">
+              <span class="model-mark">A</span><strong>Anonymous</strong><span class="model-caret">⌄</span>
+            </button>
+            <span class="model-caption">GEMINI TECHNICAL ASSISTANT</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="connection-status" id="connectionStatus"><i></i> CONNECTING</span>
+          <button class="export-btn" id="exportChat" type="button" title="Save a private cloud copy of this conversation">Export chat</button>
+          <button class="icon-btn theme-btn" id="themeToggle" aria-label="Switch theme" title="Switch theme">◐</button>
+          <a class="top-wallet" href="wallet.html"><span>◈</span><strong id="topWalletBalance">—</strong><small>COINS</small></a>
+        </div>
+      </header>
+
+      <section class="chat-scroll" id="chatScroll">
+        <div class="welcome" id="welcome">
+          <div class="welcome-symbol">A</div>
+          <p class="eyebrow">YOUR TECHNICAL THINKING PARTNER</p>
+          <h1>What are we<br><em>working on?</em></h1>
+          <p class="welcome-copy">Build with clarity. Debug with evidence. Learn the systems behind the code.</p>
+          <div class="suggestion-grid">
+            <button class="suggestion" data-prompt="Help me understand how Supabase authentication and row-level security work together."><span class="suggestion-icon">⌘</span><span><strong>Understand a system</strong><small>Break down a technical concept</small></span><b>↗</b></button>
+            <button class="suggestion" data-prompt="I have a bug to investigate. Help me create a step-by-step debugging plan."><span class="suggestion-icon">⌕</span><span><strong>Debug a problem</strong><small>Find causes, not just symptoms</small></span><b>↗</b></button>
+            <button class="suggestion" data-prompt="Help me plan a clean, maintainable web application architecture."><span class="suggestion-icon">{ }</span><span><strong>Build something</strong><small>Plan the architecture and code</small></span><b>↗</b></button>
+            <button class="suggestion" data-prompt="Review my technical approach critically. Identify security, reliability and maintainability risks."><span class="suggestion-icon">⌁</span><span><strong>Review my approach</strong><small>Stress-test the decisions</small></span><b>↗</b></button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="typing-row" id="typingRow" hidden><span class="typing-dots"><i></i><i></i><i></i></span><span>Anonymous is thinking</span></div>
+      </section>
+
+      <section class="composer-area">
+        <div class="mode-row" role="group" aria-label="Assistant mode">
+          <span class="mode-label">MODE</span>
+          <button class="mode-chip active" data-mode="learn" type="button">Learn</button>
+          <button class="mode-chip" data-mode="debug" type="button">Debug</button>
+          <button class="mode-chip" data-mode="build" type="button">Build</button>
+          <button class="mode-chip" data-mode="review" type="button">Review</button>
+        </div>
+        <form class="composer" id="composer">
+          <textarea id="messageInput" rows="1" maxlength="8000" placeholder="Message Anonymous…" aria-label="Message Anonymous" required></textarea>
+          <div class="composer-bottom">
+            <div class="composer-tools"><span class="composer-hint">Enter to send · Shift + Enter for a new line</span></div>
+            <div class="send-tools"><span class="charge-note">20 coins per question</span><button class="send-btn" id="sendButton" type="submit" aria-label="Send message"><span>↑</span></button></div>
+          </div>
+        </form>
+        <p class="disclaimer">Anonymous can make mistakes. Verify important information before acting. <a href="privacy-policy.html">Privacy</a></p>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
