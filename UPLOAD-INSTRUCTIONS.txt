@@ -1,0 +1,28 @@
+DEV TOOLBOX — EXECUTIVE WALLET UPGRADE
+
+Files:
+- wallet.html
+- buy.html
+- wallet.js
+- wallet.css
+
+Manual upload:
+1. Open your GitHub repository: techpotter4-design/dev-toolbox
+2. Open each matching file.
+3. Choose Edit (pencil), replace the complete contents with the matching file here, and commit.
+4. Upload all four files together before testing.
+
+Preserved backend calls:
+- wallet_get_my_balance
+- wallet_list_my_active_unlocks
+- wallet_list_my_transactions
+- wallet_list_coin_products
+- wallet_redeem_pin
+- wallet_unlock_tool
+- wallet_create_coin_purchase_order_v4
+
+Important checks before production:
+- Confirm M-Pesa, Airtel Money and Binance receiving details in wallet.js.
+- Confirm the private payment-evidence Storage bucket exists and its policies permit an authenticated user to upload only into their own user-id folder.
+- Confirm the SQL RPC signatures above match your current Supabase database.
+- This update does not change Supabase, approve payments, or credit coins automatically.
