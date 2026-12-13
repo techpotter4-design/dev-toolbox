@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10130f">
+  <meta name="description" content="DEV TOOLBOX network diagnostics: download, upload, latency, jitter and loaded latency.">
+  <title>Network Diagnostics | DEV TOOLBOX</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tool-speed.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="tool-speed.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div><div class="ambient ambient-b" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="dashboard.html"><span class="brand-mark">&lt;/&gt;</span><span class="brand-copy">DEV<span>TOOLBOX</span><small>NETWORK DIAGNOSTICS</small></span></a>
+    <div class="top-actions"><span class="secure-state"><i></i><span id="sessionLabel">CHECKING SESSION</span></span><a class="back-link" href="dashboard.html">← Workspace</a></div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="intro">
+      <div><div class="eyebrow"><span></span> TOOL 01 / CONNECTIVITY INTELLIGENCE</div><h1>Network <em>diagnostics.</em></h1><p>Measure real-world connection performance against Cloudflare’s global edge network. Results are estimates from this browser and device—not an ISP certification.</p></div>
+      <div class="tool-stamp"><span>MODULE</span><strong>NET<span>/</span>01</strong><small>LIVE MEASUREMENT</small></div>
+    </section>
+
+    <section class="access-panel" id="accessPanel" aria-live="polite">
+      <div class="access-icon">◈</div><div class="access-copy"><span class="eyebrow">WEEKLY TOOL ACCESS</span><h2 id="accessTitle">Verifying your access…</h2><p id="accessDescription">Checking your authenticated account and current entitlement.</p></div>
+      <div class="access-action"><div class="price"><strong>100</strong><span>COINS / 7 DAYS</span></div><button id="unlockButton" class="button button-primary" type="button" disabled>Checking… <b>↗</b></button></div>
+    </section>
+
+    <section class="test-layout" id="testLayout" hidden>
+      <div class="measurement-panel">
+        <div class="panel-heading"><div><span class="section-code">01 / LIVE TEST</span><h2>Connection performance</h2></div><span class="live-indicator" id="testState"><i></i> READY</span></div>
+        <div class="speed-hero">
+          <div class="speed-ring" id="speedRing"><div class="ring-inner"><span class="ring-label" id="ringLabel">READY</span><strong id="primarySpeed">—</strong><small id="primaryUnit">Mbps</small></div></div>
+          <div class="speed-caption"><span id="phaseLabel">READY TO MEASURE</span><p id="phaseDescription">Start a test to measure download, upload and connection responsiveness.</p></div>
+        </div>
+        <div class="primary-metrics">
+          <article class="metric-card"><div class="metric-label"><span class="metric-icon down">↓</span> DOWNLOAD</div><div class="metric-value"><strong id="downloadValue">—</strong><span>Mbps</span></div><small>Receiving data</small></article>
+          <article class="metric-card"><div class="metric-label"><span class="metric-icon up">↑</span> UPLOAD</div><div class="metric-value"><strong id="uploadValue">—</strong><span>Mbps</span></div><small>Sending data</small></article>
+        </div>
+        <div class="secondary-metrics">
+          <article><span>UNLOADED LATENCY</span><strong id="latencyValue">— <small>ms</small></strong></article>
+          <article><span>UNLOADED JITTER</span><strong id="jitterValue">— <small>ms</small></strong></article>
+          <article><span>DOWNLOADED LATENCY</span><strong id="downLoadedValue">— <small>ms</small></strong></article>
+          <article><span>UPLOADED LATENCY</span><strong id="upLoadedValue">— <small>ms</small></strong></article>
+        </div>
+        <div class="test-controls"><button id="startButton" class="button button-primary" type="button" disabled>Start speed test <b>↗</b></button><button id="restartButton" class="button button-quiet" type="button" hidden>Run again ↻</button><span id="testDuration">A full test may take up to a minute.</span></div>
+        <p class="test-error" id="testError" role="status" hidden></p>
+      </div>
+
+      <aside class="detail-column">
+        <section class="detail-panel"><div class="panel-heading compact"><div><span class="section-code">02 / ENVIRONMENT</span><h3>Device snapshot</h3></div><span class="mini-symbol">⌘</span></div><dl class="device-list"><div><dt>Connection</dt><dd id="connectionType">Not reported</dd></div><div><dt>Effective type</dt><dd id="effectiveType">Not reported</dd></div><div><dt>Downlink hint</dt><dd id="downlinkHint">Not reported</dd></div><div><dt>Browser</dt><dd id="browserName">Detecting…</dd></div><div><dt>Platform</dt><dd id="platformName">Detecting…</dd></div></dl><p class="micro-note">Browser connection hints are optional and may be unavailable or approximate.</p></section>
+        <section class="detail-panel"><div class="panel-heading compact"><div><span class="section-code">03 / INTERPRETATION</span><h3>What these metrics mean</h3></div></div><div class="metric-explain"><b>Latency</b><p>Round-trip response time to the measurement edge. Lower is generally more responsive.</p></div><div class="metric-explain"><b>Jitter</b><p>Variation between latency samples. Lower variation is usually better for calls and gaming.</p></div><div class="metric-explain"><b>Loaded latency</b><p>Response time while data is transferring. A large rise can indicate queueing or bufferbloat.</p></div></section>
+      </aside>
+    </section>
+
+    <section class="method-note"><span class="note-mark">i</span><p><strong>Measurement and privacy.</strong> The test sends measurement traffic to Cloudflare’s edge infrastructure. Cloudflare states that completed test measurements are collected to calculate aggregated connection-quality insights. DEV TOOLBOX does not save your speed-test results to its database. Avoid running a test while large downloads, uploads, VPNs or other network-heavy activity are active if you want a cleaner baseline.</p></section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-brand">DEV<span>TOOLBOX</span><small>BUILD · LEARN · SECURE</small></div><nav aria-label="Legal links"><a href="terms.html">Terms &amp; Conditions</a><a href="privacy-policy.html">Privacy Policy</a><a href="policies.html">Platform &amp; Security Policy</a></nav><span class="copyright">© <span id="year"></span> DEV TOOLBOX</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
