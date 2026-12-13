@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18">
+<title>Regex Tester | DEV TOOLBOX</title><link rel="stylesheet" href="tool-regex.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="access-screen" class="access-screen"><div class="access-card"><div class="brand-mark">DT</div><p class="eyebrow">DEV TOOLBOX · DEVELOPER UTILITIES</p><h1>Regex Tester</h1><p id="access-message">Checking your account and access…</p><div id="access-actions"></div></div></div>
+<main id="app" class="app-shell" hidden>
+<header class="topbar"><a class="brand" href="dashboard.html"><span class="brand-mark small">DT</span><span>DEV TOOLBOX</span></a><div class="top-actions"><span class="status-pill"><i></i> Local testing</span><a class="back-link" href="dashboard.html">← Dashboard</a></div></header>
+<section class="hero"><div><p class="eyebrow">TEXT ANALYSIS / PATTERN ENGINE</p><h1>Regex <span>Workbench</span></h1><p class="hero-copy">Build, test, inspect, and understand regular expressions. Your test text stays in this browser; this tool does not upload it.</p></div><div class="hero-chip"><span>100</span><small>coins / 7 days</small></div></section>
+<section class="workspace">
+<div class="panel pattern-panel"><div class="panel-heading"><div><p class="eyebrow">01 / EXPRESSION</p><h2>Pattern editor</h2></div><button id="clear-pattern" class="button button-quiet" type="button">Clear</button></div>
+<div class="pattern-row"><span class="slash">/</span><input id="pattern" spellcheck="false" autocomplete="off" placeholder="Enter your regular expression"><span class="slash">/</span><input id="flags" class="flags-input" spellcheck="false" maxlength="8" value="gm" aria-label="Regex flags"></div>
+<div class="flag-help">Flags: g global · i ignore case · m multiline · s dotAll · u unicode · y sticky · d indices</div>
+<div class="toolbar"><label class="select-label">Quick pattern<select id="presets"><option value="">Choose an example…</option><option value="\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b|gi">Email address</option><option value="https?:\\/\\/[\\w.-]+(?:\\/[\\w./?%&=-]*)?|gi">URL</option><option value="\\b\\d{4}-\\d{2}-\\d{2}\\b|g">Date (YYYY-MM-DD)</option><option value="\\b\\d{3}[-.]?\\d{3}[-.]?\\d{4}\\b|g">10-digit phone</option><option value="\\b\\w+\\b|g">Words</option><option value="^\\s*#.*$|gm">Markdown headings</option></select></label><button id="run" class="button button-primary" type="button">Run test ↗</button></div>
+<div id="error" class="error-box" role="alert" hidden></div></div>
+<div class="panel"><div class="panel-heading"><div><p class="eyebrow">02 / INPUT</p><h2>Test string</h2></div><span class="subtle">Browser-side only</span></div><textarea id="test-text" spellcheck="false" placeholder="Paste or type the text you want to test…">Contact us at hello@example.com or support@devtoolbox.dev.
+Visit https://example.com/docs for documentation.
+Order date: 2026-12-14.</textarea><div class="input-meta"><span id="char-count">0 characters</span><button id="clear-text" class="text-button" type="button">Clear text</button></div></div>
+<div class="results-grid"><section class="panel"><div class="panel-heading"><div><p class="eyebrow">03 / MATCHES</p><h2>Live results</h2></div><span id="match-count" class="count-badge">0 matches</span></div><div id="highlighted" class="highlighted">Run a pattern to see matches highlighted here.</div><div id="matches" class="match-list"><p class="empty-state">No results yet. Enter a pattern and run the test.</p></div></section>
+<section class="panel"><div class="panel-heading"><div><p class="eyebrow">04 / INSPECT</p><h2>Match inspector</h2></div></div><div id="inspector" class="inspector"><p class="empty-state">Match details and capture groups will appear here.</p></div><div class="explain-divider"></div><p class="eyebrow">PATTERN BREAKDOWN</p><div id="breakdown" class="breakdown"><p class="empty-state">Enter a pattern to get a basic token breakdown.</p></div></section></div>
+</section><footer><span>DEV TOOLBOX · REGEX WORKBENCH</span><span>Runs locally in your browser · No source text upload</span></footer>
+</main><script src="tool-regex.js"></script>
+</body></html>
