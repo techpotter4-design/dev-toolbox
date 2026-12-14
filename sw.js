@@ -5,7 +5,12 @@
 'use strict';
 const CACHE_NAME = 'devtoolbox-public-shell-v1';
 const OFFLINE_URL = '/offline.html';
-const PRECACHE = [OFFLINE_URL, '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
+const PRECACHE = [
+  '/offline.html',
+  '/favicon.svg',
+  '/icon-192.png',
+  '/icon-512.png'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE)));
