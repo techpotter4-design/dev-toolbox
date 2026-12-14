@@ -951,13 +951,23 @@ function normalizeWallet(raw) {
     $('unlock-coins').textContent = coins; $('unlock-status').textContent = status; $('unlock-expiry').textContent = exp; $('unlock-account').textContent = w.accountStatus;
     $('unlock-note').textContent = Backend.has('unlockTool') ? 'Unlocking uses your wallet through the DEV TOOLBOX platform.' : 'Wallet and unlock are provided by the DEV TOOLBOX backend, which is not connected on this page yet.';
   }
-  async function refreshWallet() {
-    if (!Backend.has('getWallet')) { renderWallet(); return; }
-    state.wallet = normalizeWallet(
-    await Backend.hook().getWallet()
-);
-    try { state.wallet = normalizeWallet(await Backend.hook().getWallet()); renderWallet(); log('ok', 'Wallet and access status updated.'); } catch (e) { notify('warn', 'Could not load wallet details.'); log('warn', 'Wallet request failed: ' + e.message); }
+async function refreshWallet() {
+  if (!Backend.has('getWallet')) {
+    renderWallet();
+    return;
   }
+
+  try {
+    const response = await Backend.hook().getWallet();
+    state.wallet = normalizeWallet(response);
+
+    renderWallet();
+    log('ok', 'Wallet and access status updated.');
+  } catch (e) {
+    notify('warn', 'Could not load wallet details.');
+    log('warn', 'Wallet request failed: ' + e.message);
+  }
+                                   }
   function openUnlock() { renderWallet(); $('modal-unlock').showModal(); }
   async function doUnlock() {
     if (!Backend.has('unlockTool')) { notify('warn', 'Unlock is not connected yet. Please try again once the platform backend is available.'); return; }
