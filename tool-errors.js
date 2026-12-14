@@ -868,7 +868,7 @@
   }
 
   /* ================= 8. HISTORY (storage adapter, swap for Supabase later) ================= */
-  const HistoryStore = {
+ const HistoryStore = {
     async list() { return A(store.get(KEYS.history, []), 100).map((r) => { try { return normalizeReportKeepId(r); } catch (e) { return null; } }).filter(Boolean); },
     async upsert(rep) {
       const all = await this.list(), i = all.findIndex((r) => r.id === rep.id); if (i >= 0) all[i] = rep; else all.unshift(rep); if (all.length > 100) all.length = 100;
@@ -909,11 +909,13 @@
       if (!(await askConfirm('Delete the report for "' + r.fileName + '"? This cannot be undone.', 'Delete'))) return;
       await HistoryStore.remove(r.id); state.history = await HistoryStore.list(); updateHistoryCount(); renderHistory(); renderSaved(); renderDashboard(); notify('ok', 'Report deleted.');
     }
-  }
+   }
+  
+
 
   /* ================= 9. IMPORT / EXPORT ================= */
   function exportJson(r) { download('code-errors-' + safeName(r.fileName) + '.json', JSON.stringify({ format: 'devtoolbox-code-errors-report', version: 1, exportedAt: new Date().toISOString(), report: r }, null, 2), 'application/json'); notify('ok', 'Report exported as JSON.'); }
-  async function importFile(file) {
+  asyn function importFile(file) {
     if (!file) return; if (file.size > 5242880) { notify('err', 'That file is larger than 5 MB.'); return; }
     try {
       const data = JSON.parse(await file.text()), r = normalizeReport(data && data.format ? data.report : data); await persistReport(r); renderReport(r); renderHistory(); showView('analyze'); notify('ok', 'Imported report for ' + r.fileName + '.'); log('ok', 'Imported report ' + file.name + '.');
