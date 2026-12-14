@@ -813,3 +813,333 @@ function bindEditorEvents() {
     }
   );
 }
+
+// ============================================
+// PART 3 — ANALYSIS ENGINE + REPORT RENDERING
+// ============================================
+
+function detectPossibleSecrets(source, consoleText) {
+  const patterns = [
+    /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/i,
+    /\b(?:sk_live_|sk_test_|gh[pousr]_|xox[baprs]-)[A-Za-z0-9_-]{12,}/,
+    /\bAIza[0-9A-Za-z_-]{30,}/,
+    /\b(?:api[_-]?key|secret|access[_-]?token|password)\s*[:=]\s*["'][^"']{8,}["']/i
+  ];
+
+  return patterns.some(pattern =>
+    pattern.test(source) || pattern.test(consoleText)
+  );
+}
+
+function runLocalAnalysis(source) {
+  const lines = source.split("\n");
+  const findings = [];
+  const add = (severity, title, detail, line) => {
+    findings.push({ severity, title, detail, line });
+  };
+
+  let openBraces = 0;
+  let openParens = 0;
+  let openBrackets = 0;
+
+  lines.forEach((line, index) => {
+    const n = index + 1;
+    const trimmed = line.trim();
+
+    if (/TODO|FIXME|XXX/i.test(line)) {
+      add("info", "Unfinished work",
+        "This line contains a TODO, FIXME or XXX marker.", n);
+    }
+
+    if (/console\.log\s*\(/.test(line)) {
+      add("info", "Console logging",
+        "Consider removing or controlling debug output before production.", n);
+    }
+
+    if (/\bdebugger\s*;?/.test(line)) {
+      add("medium", "Debugger statement",
+        "A debugger statement can pause execution when developer tools are open.", n);
+    }
+
+    if (/\beval\s*\(/.test(line)) {
+      add("high", "Use of eval()",
+        "eval() executes dynamically supplied code and can create security risks.", n);
+    }
+
+    if (/\bdocument\.write\s*\(/.test(line)) {
+      add("medium", "document.write() detected",
+        "This API can overwrite document content and is usually unsuitable for modern applications.", n);
+    }
+
+    if (/\bvar\s+[A-Za-z_$]/.test(line)) {
+      add("info", "var declaration",
+        "Consider let or const for clearer block-scoped variable behavior.", n);
+    }
+
+    if (/==(?!=)/.test(line)) {
+      add("low", "Loose equality",
+        "Check whether strict equality (===) is more appropriate here.", n);
+    }
+
+    if (/\.innerHTML\s*=/.test(line)) {
+      add("medium", "HTML injection surface",
+        "Avoid inserting untrusted content with innerHTML. Prefer textContent when displaying plain text.", n);
+    }
+
+    if (/Math\.random\s*\(/.test(line)) {
+      add("info", "Non-cryptographic randomness",
+        "Math.random() is not suitable for security tokens or cryptographic values.", n);
+    }
+
+    if (trimmed && !trimmed.startsWith("//")) {
+      for (const char of trimmed) {
+        if (char === "{") openBraces++;
+        if (char === "}") openBraces--;
+        if (char === "(") openParens++;
+        if (char === ")") openParens--;
+        if (char === "[") openBrackets++;
+        if (char === "]") openBrackets--;
+      }
+    }
+  });
+
+  if (openBraces !== 0) {
+    add("medium", "Possible brace mismatch",
+      "The number of opening and closing braces differs. Strings and comments can affect this simple check.", null);
+  }
+
+  if (openParens !== 0) {
+    add("medium", "Possible parenthesis mismatch",
+      "The number of opening and closing parentheses differs. This is a heuristic, not a parser result.", null);
+  }
+
+  if (openBrackets !== 0) {
+    add("medium", "Possible bracket mismatch",
+      "The number of opening and closing brackets differs. Review the source manually.", null);
+  }
+
+  const functionCount =
+    (source.match(/\bfunction\s+[A-Za-z_$][\w$]*\s*\(/g) || []).length;
+
+  const arrowCount =
+    (source.match(/(?:=>)/g) || []).length;
+
+  const commentCount =
+    (source.match(/^\s*\/\//gm) || []).length;
+
+  return {
+    findings,
+    metrics: {
+      lines: lines.length,
+      characters: source.length,
+      functions: functionCount,
+      arrowFunctions: arrowCount,
+      singleLineComments: commentCount
+    }
+  };
+}
+
+function createAnalysisArea() {
+  let area = $("#analysis-results");
+  if (area) return area;
+
+  const parent =
+    $(".editor-main") ||
+    $(".editor-content") ||
+    $("#workspace");
+
+  if (!parent) return null;
+
+  area = document.createElement("section");
+  area.id = "analysis-results";
+  area.className = "analysis-results";
+  area.hidden = true;
+  parent.appendChild(area);
+  return area;
+}
+
+function addReportSection(parent, heading, content) {
+  const section = document.createElement("section");
+  section.className = "report-section";
+
+  const title = document.createElement("h3");
+  title.textContent = heading;
+  section.appendChild(title);
+
+  const body = document.createElement("div");
+  body.className = "report-section-content";
+  body.textContent = content || "No information available.";
+  section.appendChild(body);
+
+  parent.appendChild(section);
+}
+
+function addReportList(parent, heading, items, formatter) {
+  const section = document.createElement("section");
+  section.className = "report-section";
+
+  const title = document.createElement("h3");
+  title.textContent = heading;
+  section.appendChild(title);
+
+  const list = document.createElement("div");
+  list.className = "report-list";
+
+  if (!Array.isArray(items) || !items.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "No items reported.";
+    list.appendChild(empty);
+  } else {
+    items.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "report-item";
+      card.textContent = formatter(item);
+      list.appendChild(card);
+    });
+  }
+
+  section.appendChild(list);
+  parent.appendChild(section);
+}
+
+function renderAnalysisReport(analysis, localResult) {
+  const area = createAnalysisArea();
+  if (!area) {
+    notify("Analysis completed, but the report area could not be created.", "error");
+    return;
+  }
+
+  area.replaceChildren();
+  area.hidden = false;
+
+  const heading = document.createElement("h2");
+  heading.textContent = "Code Explanation Report";
+  area.appendChild(heading);
+
+  const confidence = document.createElement("p");
+  confidence.textContent = `AI confidence: ${analysis.confidence || "unknown"} | Local checks: ${localResult.findings.length}`;
+  area.appendChild(confidence);
+
+  addReportSection(area, "Overview", analysis.overview);
+  addReportSection(area, "Purpose", analysis.purpose);
+  addReportSection(area, "Beginner Explanation", analysis.beginner_explanation);
+
+  addReportList(area, "Execution Flow", analysis.execution_flow,
+    item => `Step ${item.step ?? "?"}: ${item.title || "Untitled"}\n${item.detail || ""}\nLines: ${item.line_start ?? "?"}–${item.line_end ?? "?"}`);
+
+  addReportList(area, "Functions", analysis.functions,
+    item => `${item.name || "Unnamed function"}\nPurpose: ${item.purpose || "Not specified"}\nParameters: ${item.parameters || "Unknown"}\nReturns: ${item.returns || "Unknown"}\nLine: ${item.line ?? "Unknown"}`);
+
+  addReportList(area, "Variables", analysis.variables,
+    item => `${item.name || "Unnamed variable"} — ${item.role || "Role not explained"} (line ${item.line ?? "unknown"})`);
+
+  addReportList(area, "Dependencies", analysis.dependencies,
+    item => `${item.name || "Unknown"} (${item.kind || "unknown"}) — ${item.why || ""}`);
+
+  addReportList(area, "AI Diagnostics", analysis.diagnostics,
+    item => `[${item.severity || "info"}] ${item.title || "Finding"}\n${item.detail || ""}\nLine: ${item.line ?? "unknown"}\nSuggested fix: ${item.fix || "Review manually."}`);
+
+  addReportList(area, "Local Static Checks", localResult.findings,
+    item => `[${item.severity}] ${item.title}\n${item.detail}\nLine: ${item.line ?? "unknown"}`);
+
+  addReportList(area, "Console Interpretation", analysis.console_interpretation,
+    item => `[${item.kind || "info"}] ${item.message || ""}\nMeaning: ${item.meaning || ""}\nNext step: ${item.next_step || ""}`);
+
+  addReportList(area, "Suggested Improvements", analysis.improvements,
+    item => `[${item.priority || "normal"}] ${item.suggestion || ""}\nReason: ${item.reason || ""}`);
+
+  addReportSection(area, "Complexity", analysis.complexity);
+
+  addReportList(area, "Limitations", analysis.limitations,
+    item => String(item));
+
+  addReportSection(area, "Local Metrics",
+    `Lines: ${localResult.metrics.lines}\nCharacters: ${localResult.metrics.characters}\nNamed functions: ${localResult.metrics.functions}\nArrow functions: ${localResult.metrics.arrowFunctions}\nSingle-line comments: ${localResult.metrics.singleLineComments}`);
+
+  const note = document.createElement("p");
+  note.className = "report-disclaimer";
+  note.textContent = "This report is an explanation and static review. Your code was not executed, compiled, or runtime-tested.";
+  area.appendChild(note);
+
+  area.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function sha256(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map(value => value.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function explainCode() {
+  if (App.busy) return;
+
+  const source = editor.value;
+  const consoleText = $("#console-output")?.value || "";
+
+  if (!source.trim()) {
+    notify("Add some code before requesting an explanation.", "error");
+    return;
+  }
+
+  if (source.length > MAX_SOURCE_LENGTH) {
+    notify("This file exceeds the 80,000 character limit.", "error");
+    return;
+  }
+
+  const localResult = runLocalAnalysis(source);
+
+  if (detectPossibleSecrets(source, consoleText)) {
+    notify("Possible credentials detected. Remove them before analysis.", "error");
+    return;
+  }
+
+  const consentBox = $("#cloud-consent");
+  if (!consentBox?.checked) {
+    notify("Review the cloud-sharing notice and approve this submission first.", "error");
+    return;
+  }
+
+  const approvedAt = new Date().toISOString();
+  const sourceHash = await sha256(source);
+
+  const button = $("#explain-button");
+  App.busy = true;
+  setButtonBusy(button, true, "Explaining...");
+
+  try {
+    const { data, error } = await db.functions.invoke(EDGE_FUNCTION, {
+      body: {
+        source_code: source,
+        file_name: App.currentFileName || "untitled",
+        language: App.currentLanguage || "plaintext",
+        console_output: consoleText,
+        consent: {
+          approved: true,
+          scope: "single_submission",
+          version: CONSENT_VERSION,
+          approved_at: approvedAt,
+          source_sha256: sourceHash
+        }
+      }
+    });
+
+    if (error) throw error;
+    if (!data?.success || !data?.analysis) {
+      throw new Error(data?.message || data?.error || "The explanation could not be completed.");
+    }
+
+    App.currentReport = data.analysis;
+    renderAnalysisReport(data.analysis, localResult);
+
+    notify("Explanation completed.", "success");
+  } catch (error) {
+    console.error("Code Explainer:", error);
+    notify(error.message || "Analysis failed. Try again.", "error");
+  } finally {
+    App.busy = false;
+    setButtonBusy(button, false);
+    if (consentBox) consentBox.checked = false;
+  }
+}
