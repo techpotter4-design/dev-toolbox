@@ -929,48 +929,86 @@ function normalizeAi(raw) {
   }
 
   /* ================= 8. HISTORY (storage adapter, swap for Supabase later) ================= */
- const HistoryStore = {
-    async list() { return A(store.get(KEYS.history, []), 100).map((r) => { try { return normalizeReportKeepId(r); } catch (e) { return null; } }).filter(Boolean); },
-    async upsert(rep) {
-      const all = await this.list(), i = all.findIndex((r) => r.id === rep.id); if (i >= 0) all[i] = rep; else all.unshift(rep); if (all.length > 100) all.length = 100;
-      if (!store.set(KEYS.history, all)) throw new Error('browser storage is full or unavailable'); return rep;
-    },
-    async remove(id) { store.set(KEYS.history, (await this.list()).filter((r) => r.id !== id)); },
-    async clear() { store.remove(KEYS.history); }
-  };
-  function normalizeReportKeepId(raw) { const r = normalizeReport(raw); r.id = S(raw.id, 40) || r.id; r.saved = !!raw.saved; return r; }
-  const updateHistoryCount = () => { const n = state.history.length; $('history-count').hidden = !n; $('history-count').textContent = String(n); };
-  function reportItem(r) {
-    const act = (label, a) => h('button', { class: 'btn btn-ghost btn-sm', type: 'button', dataset: { act: a, id: r.id } }, label);
-    return h('article', { class: 'report-item' }, h('div', { class: 'r-score ' + scoreBand(r.score) }, r.score == null ? '—' : String(r.score)),
-      h('div', { class: 'r-main' }, h('strong', { title: r.fileName }, r.fileName), h('div', { class: 'r-meta' }, h('span', null, fmtDate(r.createdAt)), h('span', null, r.languageLabel), h('span', { class: 'pill' }, statusLabel(r.status)),
-        h('span', null, r.counts.errors + ' errors, ' + r.counts.warnings + ' warnings'), r.saved ? h('span', { class: 'pill' }, 'Saved') : null)),
-      h('div', { class: 'r-actions' }, act('View', 'view'), act('Export', 'export'), act(r.saved ? 'Unsave' : 'Save', 'save'), act('Delete', 'delete')));
-  }
-  const renderReportList = (box, list) => box.replaceChildren(...list.map(reportItem));
-  function renderHistory() {
-    const q = $('history-search').value.trim().toLowerCase(), st = $('history-filter-status').value, lg = $('history-filter-lang').value, sort = $('history-sort').value;
-    let list = state.history.filter((r) => (!q || (r.fileName + ' ' + r.languageLabel).toLowerCase().includes(q)) && (st === 'all' || r.status === st) && (lg === 'all' || r.language === lg));
-    list = list.slice().sort((a, b) => sort === 'old' ? new Date(a.createdAt) - new Date(b.createdAt) : sort === 'score' ? (a.score == null ? 101 : a.score) - (b.score == null ? 101 : b.score) : new Date(b.createdAt) - new Date(a.createdAt));
-    renderReportList($('history-list'), list); $('history-empty').hidden = list.length > 0; $('history-empty').textContent = state.history.length ? 'No reports match your search or filters.' : 'No reports yet. Run an analysis to see it here.';
-  }
-  function renderSaved() { const list = state.history.filter((r) => r.saved); renderReportList($('reports-list'), list); $('reports-empty').hidden = list.length > 0; }
-  async function toggleSaved(r) {
-    r.saved = !r.saved; const inHist = state.history.find((x) => x.id === r.id);
-    if (inHist) { inHist.saved = r.saved; await persistReport(state.settings.storeCode ? inHist : { ...inHist, code: '' }); } else await persistReport(r);
-    if (state.report && state.report.id === r.id) { state.report.saved = r.saved; updateSaveButton(); }
-    renderHistory(); renderSaved(); renderDashboard(); notify('ok', r.saved ? 'Report saved.' : 'Report removed from saved.');
-  }
-  async function onReportAction(e) {
-    const b = e.target.closest('button[data-act]'); if (!b) return; const r = state.history.find((x) => x.id === b.dataset.id); if (!r) return;
-    if (b.dataset.act === 'view') { renderReport(r); showView('analyze'); }
-    else if (b.dataset.act === 'export') exportJson(r);
-    else if (b.dataset.act === 'save') await toggleSaved(r);
-    else if (b.dataset.act === 'delete') {
-      if (!(await askConfirm('Delete the report for "' + r.fileName + '"? This cannot be undone.', 'Delete'))) return;
-      await HistoryStore.remove(r.id); state.history = await HistoryStore.list(); updateHistoryCount(); renderHistory(); renderSaved(); renderDashboard(); notify('ok', 'Report deleted.');
+ 
+const HistoryStore = {
+  async list() {
+    const local = A(store.get(KEYS.history, []), 100)
+      .map(r => {
+        try { return normalizeReportKeepId(r); }
+        catch (e) { return null; }
+      }).filter(Boolean);
+
+    let remote = [];
+
+    if (Backend.has('historyList')) {
+      try {
+        remote = A(
+          await Backend.hook().historyList(), 100
+        ).map(r => {
+          try { return normalizeReportKeepId(r); }
+          catch (e) { return null; }
+        }).filter(Boolean);
+      } catch (e) {
+        log('warn', 'Cloud history unavailable: ' + e.message);
+      }
     }
-   }
+
+    const merged = new Map(remote.map(r => [r.id, r]));
+
+    for (const item of local) {
+      const cloud = merged.get(item.id);
+      merged.set(item.id, cloud
+        ? { ...cloud, ...item, code: item.code || '' }
+        : item);
+    }
+
+    return Array.from(merged.values())
+      .sort((a, b) =>
+        new Date(b.createdAt) - new Date(a.createdAt)
+      ).slice(0, 100);
+  },
+
+  async upsert(rep) {
+    const all = A(store.get(KEYS.history, []), 100);
+    const index = all.findIndex(r => r.id === rep.id);
+
+    if (index >= 0) all[index] = rep;
+    else all.unshift(rep);
+
+    if (all.length > 100) all.length = 100;
+
+    if (!store.set(KEYS.history, all)) {
+      throw new Error('Browser storage is unavailable.');
+    }
+
+    if (Backend.has('historyUpsert')) {
+      await Backend.hook().historyUpsert(rep);
+    }
+
+    return rep;
+  },
+
+  async remove(id) {
+    store.set(
+      KEYS.history,
+      A(store.get(KEYS.history, []), 100)
+        .filter(r => r.id !== id)
+    );
+
+    if (Backend.has('historyRemove')) {
+      await Backend.hook().historyRemove(id);
+    }
+  },
+
+  async clear() {
+    store.remove(KEYS.history);
+
+    if (Backend.has('historyClear')) {
+      await Backend.hook().historyClear();
+    }
+  }
+};
+            
   
 
 
