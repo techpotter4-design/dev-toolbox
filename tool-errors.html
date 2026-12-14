@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101318">
+  <title>Code Explainer | DEV TOOLBOX</title>
+  <link rel="stylesheet" href="tool-errors.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<div id="access-gate" class="gate">
+  <div class="gate-card">
+    <div class="gate-logo">DT<span>/</span></div>
+
+    <p class="eyebrow">DEV TOOLBOX · CODE INTELLIGENCE</p>
+
+    <h1>Code <em>Explainer</em></h1>
+
+    <p id="gate-message">
+      Verifying your secure workspace…
+    </p>
+
+    <div class="gate-actions">
+      <a href="index.html">Sign in</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<div id="workspace" class="vscode-shell" hidden>
+
+  <!-- APPLICATION TITLE BAR -->
+
+  <header class="titlebar">
+
+    <div class="title-brand">
+      <span class="app-icon">DT</span>
+      <b>DEV TOOLBOX</b>
+      <span class="title-divider">/</span>
+      <span>Code Explainer</span>
+    </div>
+
+    <div class="title-center">
+      <span class="lock-dot"></span>
+      PRIVATE WORKSPACE
+      <span class="title-divider">·</span>
+      CLOUD AI IS OPT-IN
+    </div>
+
+    <div class="title-actions">
+      <button id="history-open" title="Analysis history">◷</button>
+      <a href="dashboard.html" title="Back to dashboard">⌂</a>
+    </div>
+
+  </header>
+
+  <!-- MENU BAR -->
+
+  <div class="menubar">
+
+    <button data-menu="File">File</button>
+    <button data-menu="Edit">Edit</button>
+    <button data-menu="Selection">Selection</button>
+    <button data-menu="View">View</button>
+    <button data-menu="Go">Go</button>
+    <button data-menu="Run">Run</button>
+    <button data-menu="Terminal">Terminal</button>
+    <button data-menu="Help">Help</button>
+
+    <div class="menubar-right">
+      <span id="user-label">Signed in</span>
+      <button id="signout">Sign out</button>
+    </div>
+
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+
+  <div class="main-layout">
+
+    <!-- ACTIVITY BAR -->
+
+    <nav class="activity-bar" aria-label="Workspace views">
+
+      <button class="activity active"
+        data-view="explorer" title="Explorer">
+        ▤
+        <small>Explorer</small>
+      </button>
+
+      <button class="activity"
+        data-view="search" title="Search">
+        ⌕
+        <small>Search</small>
+      </button>
+
+      <button class="activity"
+        data-view="source" title="Source Control">
+        ⑂
+        <small>Source</small>
+      </button>
+
+      <button class="activity"
+        data-view="run" title="Run and Debug">
+        ▷
+        <small>Run</small>
+      </button>
+
+      <button class="activity"
+        data-view="extensions" title="Extensions">
+        ▦
+        <small>Extensions</small>
+      </button>
+
+      <div class="activity-spacer"></div>
+
+      <button class="activity"
+        data-view="account" title="Account">
+        ◎
+        <small>Account</small>
+      </button>
+
+    </nav>
+
+    <!-- EXPLORER SIDEBAR -->
+
+    <aside class="side-panel">
+
+      <div class="side-title">
+        <span id="side-title">EXPLORER</span>
+        <button id="side-more" title="More actions">···</button>
+      </div>
+
+      <div id="side-content">
+
+        <div class="explorer-heading">
+          DEV TOOLBOX
+          <span>⌄</span>
+        </div>
+
+        <div class="file-tree">
+
+          <button class="tree-file selected"
+            data-file="sample.js">
+            <span class="file-icon js">JS</span>
+            sample.js
+          </button>
+
+          <button class="tree-file"
+            data-file="console.log">
+            <span class="file-icon log">›_</span>
+            console.log
+          </button>
+
+          <button class="tree-file"
+            data-file="README.md">
+            <span class="file-icon md">M</span>
+            README.md
+          </button>
+
+        </div>
+
+        <div class="side-section">
+          <span>OUTLINE</span>
+          <span>⌄</span>
+        </div>
+
+        <div id="outline" class="outline-list">
+          <span class="muted-side">
+            Symbols appear after analysis.
+          </span>
+        </div>
+
+        <div class="side-section">
+          <span>TIMELINE</span>
+          <span>⌄</span>
+        </div>
+
+        <p class="muted-side timeline-note">
+          Local editing session
+        </p>
+
+      </div>
+
+    </aside>
+
+    <!-- EDITOR REGION -->
+
+    <main class="editor-region">
+
+      <div class="tabs">
+
+        <button class="editor-tab active" data-tab="code">
+          <span class="file-icon js">JS</span>
+          <span id="active-file">sample.js</span>
+          <i></i>
+        </button>
+
+        <button class="editor-tab" data-tab="analysis">
+          ✧ Analysis
+        </button>
+
+        <button class="tab-spacer"></button>
+
+        <button id="split-editor"
+          title="Toggle editor layout">
+          ▣
+        </button>
+
+      </div>
+
+      <div class="breadcrumbs">
+        <span>workspace</span>
+        <b>›</b>
+        <span id="crumb-file">sample.js</span>
+        <b>›</b>
+        <span id="crumb-symbol">editor</span>
+
+        <span class="crumb-right" id="language-label">
+          JAVASCRIPT
+        </span>
+      </div>
+
+      <!-- SOURCE EDITOR -->
+
+      <section id="code-view" class="code-view">
+
+        <div class="editor-toolbar">
+
+          <div>
+            <span class="editor-label">SOURCE EDITOR</span>
+            <span class="editor-sub">
+              Edit or paste your code below
+            </span>
+          </div>
+
+          <div class="editor-buttons">
+            <button id="upload-file">＋ Open file</button>
+            <button id="sample-reset">Reset sample</button>
+            <button id="clear-code">Clear</button>
+          </div>
+
+        </div>
+
+        <div class="editor-input-wrap">
+
+          <pre id="line-numbers" aria-hidden="true">1</pre>
+
+          <textarea
+            id="source-code"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            aria-label="Source code editor"></textarea>
+
+        </div>
+
+        <div class="editor-foot">
+          <span id="cursor-position">Ln 1, Col 1</span>
+          <span id="code-stats">0 lines · 0 characters</span>
+          <span id="encoding-label">UTF-8</span>
+          <span id="file-language">JavaScript</span>
+        </div>
+
+        <input
+          id="file-picker"
+          type="file"
+          hidden
+          accept=".js,.jsx,.ts,.tsx,.py,.html,.htm,.css,.scss,.sql,.json,.java,.c,.cpp,.h,.cs,.php,.go,.rs,.rb,.sh,.md,.txt,.log">
+
+      </section>
+
+      <!-- ANALYSIS REPORT -->
+
+      <section id="analysis-view" class="analysis-view" hidden>
+
+        <div class="analysis-toolbar">
+          <div>
+            <span class="editor-label">
+              CODE INTELLIGENCE REPORT
+            </span>
+
+            <span class="editor-sub">
+              Evidence-based explanation of the submitted source
+            </span>
+          </div>
+
+          <button id="export-report">
+            Export report ↗
+          </button>
+        </div>
+
+        <div id="report-content" class="report-content">
+
+          <div class="report-empty">
+            <div>✧</div>
+            <h2>No analysis yet</h2>
+            <p>
+              Load code, review it, then run the explainer
+              to generate a structured report.
+            </p>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- BOTTOM PANEL -->
+
+      <div class="panel-resizer"></div>
+
+      <section class="bottom-panel">
+
+        <div class="panel-tabs">
+
+          <button class="panel-tab active"
+            data-panel="terminal">
+            TERMINAL
+          </button>
+
+          <button class="panel-tab"
+            data-panel="problems">
+            PROBLEMS
+            <span id="problem-count">0</span>
+          </button>
+
+          <button class="panel-tab"
+            data-panel="output">
+            OUTPUT
+          </button>
+
+          <button class="panel-tab"
+            data-panel="debug">
+            DEBUG CONSOLE
+          </button>
+
+          <span class="panel-spacer"></span>
+
+          <button id="panel-toggle"
+            title="Hide panel">
+            ⌄
+          </button>
+
+        </div>
+
+        <!-- TERMINAL -->
+
+        <div class="panel-content" id="panel-terminal">
+
+          <div class="terminal-toolbar">
+            <span>USER TERMINAL · EXPLAIN MODE</span>
+            <button id="clear-terminal">Clear terminal</button>
+          </div>
+
+          <div class="terminal-lines" id="terminal-lines">
+
+            <p>
+              <i>●</i>
+              This is an educational console.
+              It does not execute shell commands.
+            </p>
+
+            <p class="terminal-prompt">
+              operator@devtoolbox:~$
+              <span>
+                Paste runtime output or an error into
+                the Console Output box to have it interpreted.
+              </span>
+            </p>
+
+          </div>
+
+          <label class="console-label" for="console-output">
+            CONSOLE OUTPUT / ERROR LOG
+          </label>
+
+          <textarea
+            id="console-output"
+            placeholder="Paste a stack trace, compiler error, warning, or terminal output here…"></textarea>
+
+        </div>
+
+        <!-- PROBLEMS -->
+
+        <div class="panel-content"
+          id="panel-problems" hidden>
+
+          <div class="panel-placeholder">
+            No diagnostics yet. Run Code Explainer
+            to inspect the source and populate findings.
+          </div>
+
+        </div>
+
+        <!-- OUTPUT -->
+
+        <div class="panel-content"
+          id="panel-output" hidden>
+
+          <div class="panel-placeholder">
+            Analysis events and service responses
+            will appear here. Source code is not
+            stored in this output panel.
+          </div>
+
+        </div>
+
+        <!-- DEBUG CONSOLE -->
+
+        <div class="panel-content"
+          id="panel-debug" hidden>
+
+          <div class="panel-placeholder">
+            Debug Console learning guide: inspect values,
+            call stacks, watch expressions and execution
+            state in a real debugger. This workspace explains
+            supplied code; it does not execute or attach
+            a debugger.
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- STATUS BAR -->
+
+      <div class="statusbar">
+
+        <span class="status-left">
+          <b>◇</b>
+          DEV TOOLBOX
+          <span id="status-branch">workspace</span>
+          <span id="status-problems">
+            0 errors · 0 warnings
+          </span>
+        </span>
+
+        <span class="status-right">
+          <span id="status-line">Ln 1, Col 1</span>
+          <span>Spaces: 2</span>
+          <span>UTF-8</span>
+          <span id="status-language">JavaScript</span>
+
+          <span class="status-cloud">
+            ●
+            <span id="status-cloud-text">CONNECTED</span>
+          </span>
+        </span>
+
+      </div>
+
+    </main>
+
+    <!-- CODE EXPLAINER INSIGHT PANEL -->
+
+    <aside class="insight-panel">
+
+      <div class="insight-head">
+        <span>CODE EXPLAINER</span>
+        <span class="ai-pulse">✧ AI</span>
+      </div>
+
+      <div class="access-mini">
+        <div>
+          <small>ARENA ACCESS</small>
+          <b id="access-state">Checking…</b>
+        </div>
+        <span id="expiry-state">—</span>
+      </div>
+
+      <div class="wallet-mini">
+        <span>WALLET BALANCE</span>
+        <b id="wallet-balance">—</b>
+      </div>
+
+      <button id="unlock-button"
+        class="unlock-button" hidden>
+        Unlock · 100 coins / 7 days
+      </button>
+
+      <div class="insight-section">
+
+        <label>ANALYSIS MODE</label>
+
+        <select id="analysis-mode">
+          <option value="full">Full code walkthrough</option>
+          <option value="beginner">Beginner-friendly explanation</option>
+          <option value="debug">Find likely bugs and risks</option>
+          <option value="architecture">Architecture and dependencies</option>
+          <option value="console">Explain console output</option>
+        </select>
+
+      </div>
+
+      <div class="insight-section">
+
+        <label>LANGUAGE</label>
+
+        <select id="language">
+          <option value="auto">Auto detect</option>
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
+          <option value="python">Python</option>
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+          <option value="sql">SQL</option>
+          <option value="json">JSON</option>
+          <option value="java">Java</option>
+          <option value="cpp">C / C++</option>
+          <option value="csharp">C#</option>
+          <option value="php">PHP</option>
+          <option value="go">Go</option>
+          <option value="rust">Rust</option>
+          <option value="bash">Shell</option>
+          <option value="other">Other</option>
+        </select>
+
+      </div>
+
+      <div class="insight-section">
+
+        <label>ANALYSIS CONTEXT</label>
+
+        <textarea
+          id="context-note"
+          placeholder="What should the explainer pay special attention to? (optional)"></textarea>
+
+      </div>
+
+      <div class="privacy-note">
+        <b>Privacy control</b>
+        <p>
+          Code stays in this browser unless you explicitly
+          approve a one-time cloud AI submission.
+          The source is not saved to history.
+        </p>
+      </div>
+
+      <label class="consent-row">
+        <input type="checkbox" id="cloud-consent">
+        <span>
+          I reviewed this code and allow this single
+          submission to be sent to the DEV TOOLBOX AI
+          service for analysis.
+        </span>
+      </label>
+
+      <button id="explain-button" class="explain-button">
+        ✧ Explain this code
+      </button>
+
+      <p class="consent-caption">
+        Consent applies to one submission only.
+        Potential secrets are blocked before transmission.
+      </p>
+
+      <div class="insight-actions">
+        <button id="history-button">◷ History</button>
+        <button id="save-report" disabled>Save report</button>
+      </div>
+
+      <div class="insight-section">
+
+        <label>QUICK REFERENCE</label>
+
+        <button class="reference-link" data-guide="workbench">
+          Workbench interface guide <b>↗</b>
+        </button>
+
+        <button class="reference-link" data-guide="consoles">
+          Terminal & consoles guide <b>↗</b>
+        </button>
+
+        <button class="reference-link" data-guide="debug">
+          Debugging interface guide <b>↗</b>
+        </button>
+
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- HISTORY DRAWER -->
+
+  <div class="history-drawer" id="history-drawer" hidden>
+
+    <div class="history-head">
+
+      <div>
+        <small>PRIVATE CLOUD STORAGE</small>
+        <h2>Analysis history</h2>
+      </div>
+
+      <button id="history-close">×</button>
+
+    </div>
+
+    <p class="history-privacy">
+      Only analysis reports and file labels are stored.
+      Source code and console logs are not saved.
+    </p>
+
+    <div id="history-list" class="history-list"></div>
+
+  </div>
+
+  <!-- GUIDE MODAL -->
+
+  <div class="modal-backdrop" id="guide-modal" hidden>
+
+    <article class="guide-modal">
+
+      <button id="guide-close">×</button>
+
+      <div id="guide-content"></div>
+
+    </article>
+
+  </div>
+
+  <!-- NOTIFICATIONS -->
+
+  <div class="toast" id="toast"
+    role="status" aria-live="polite">
+  </div>
+
+</div>
+
+<script src="tool-errors.js"></script>
+
+</body>
+</html>
