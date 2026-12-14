@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1020"><meta name="description" content="A searchable, private developer cheat sheet library.">
+  <title>Cheat Sheets · DevToolsBox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cheat-sheets.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="cheat-sheets.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">D</span><span>DEVTOOLS<span class="muted-brand">BOX</span><small>KNOWLEDGE WORKSPACE</small></span></a>
+      <div class="side-label">LIBRARY</div>
+      <button class="nav-item active" data-filter="all"><span>▦</span> All cheat sheets <b id="allCount">0</b></button>
+      <button class="nav-item" data-filter="favorites"><span>☆</span> Favorites <b id="favCount">0</b></button>
+      <div class="side-label category-label">CATEGORIES</div>
+      <div id="categoryNav" class="category-nav"><span class="side-hint">Your categories appear here.</span></div>
+      <div class="sidebar-bottom"><span class="status-dot"></span><span id="connectionText">Connecting to secure library…</span></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><div class="eyebrow">DEVELOPER KNOWLEDGE BASE</div><h1>Cheat Sheets</h1><p class="subhead">Your practical references. Organized, searchable, and synced to your account.</p></div><button id="newSheet" class="primary-btn">＋ <span>New cheat sheet</span></button></header>
+      <section class="toolbar"><label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="Search titles, code, tags…" autocomplete="off"><kbd> / </kbd></label><select id="languageFilter" aria-label="Filter by language"><option value="">All languages</option><option>JavaScript</option><option>TypeScript</option><option>HTML</option><option>CSS</option><option>Python</option><option>SQL</option><option>Bash</option><option>Git</option><option>Networking</option><option>General</option></select><select id="sortSelect" aria-label="Sort cheat sheets"><option value="updated">Recently updated</option><option value="title">Title A–Z</option><option value="created">Recently created</option></select></section>
+      <section class="summary-row"><div><strong id="resultCount">0</strong><span> references</span></div><span class="private-note">⌑ Private to your account</span></section>
+      <section id="sheetGrid" class="sheet-grid"><div class="loading-card">Loading your library…</div></section>
+      <section id="emptyState" class="empty-state hidden"><div class="empty-icon">⌘</div><h2 id="emptyTitle">Build your reference library</h2><p id="emptyText">Save commands, syntax patterns, configuration notes and troubleshooting steps in one searchable place.</p><button class="primary-btn" id="emptyCreate">Create your first cheat sheet</button></section>
+      <footer>DEVTOOLSBOX <span>·</span> CHEAT SHEETS <span>·</span> PRIVATE CLOUD SYNC</footer>
+    </main>
+  </div>
+  <dialog id="sheetDialog" class="editor-dialog"><form id="sheetForm" method="dialog">
+    <div class="dialog-head"><div><div class="eyebrow">REFERENCE EDITOR</div><h2 id="dialogTitle">New cheat sheet</h2></div><button type="button" class="icon-btn" id="closeDialog" aria-label="Close">×</button></div>
+    <input type="hidden" id="sheetId">
+    <div class="form-grid"><label class="field full">Title<input id="titleInput" maxlength="120" required placeholder="e.g. Git everyday commands"></label>
+      <label class="field">Category<input id="categoryInput" maxlength="60" list="categoryOptions" placeholder="e.g. Version control"><datalist id="categoryOptions"><option>Programming</option><option>Web development</option><option>Database</option><option>Networking</option><option>Cybersecurity</option><option>DevOps</option><option>General</option></datalist></label>
+      <label class="field">Language / technology<select id="languageInput"><option>General</option><option>JavaScript</option><option>TypeScript</option><option>HTML</option><option>CSS</option><option>Python</option><option>SQL</option><option>Bash</option><option>Git</option><option>Networking</option><option>Linux</option><option>PHP</option><option>Java</option><option>C</option><option>C++</option></select></label>
+      <label class="field full">Tags <span class="optional">· comma separated</span><input id="tagsInput" maxlength="300" placeholder="git, terminal, workflow"></label>
+      <label class="field full">Notes and code<textarea id="contentInput" rows="12" maxlength="30000" required placeholder="$ git status&#10;# Show working tree status&#10;&#10;Add commands, examples, explanations…"></textarea><span class="field-foot">Up to 30,000 characters. Your content is saved to your private account.</span></label>
+      <label class="favorite-check"><input id="favoriteInput" type="checkbox"> Mark as favorite</label>
+    </div>
+    <div class="dialog-actions"><button type="button" class="text-btn danger hidden" id="deleteSheet">Delete</button><span class="grow"></span><button type="button" class="secondary-btn" id="cancelDialog">Cancel</button><button type="submit" class="primary-btn" id="saveSheet">Save reference</button></div>
+  </form></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body></html>
