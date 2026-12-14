@@ -335,3 +335,481 @@ db.auth.onAuthStateChange(
     }
   }
 );
+/* =========================================================
+   PART 2 — PAID ACCESS AND EDITOR CONTROLS
+   ========================================================= */
+
+/* ---------- UNLOCK TOOL ---------- */
+
+async function unlockTool() {
+  if (App.busy) return;
+
+  const button = $("#unlock-button");
+
+  if (App.walletBalance < TOOL_PRICE) {
+    notify(
+      `Insufficient coins. You need ${TOOL_PRICE} coins.`,
+      "error"
+    );
+    return;
+  }
+
+  const confirmed = window.confirm(
+    `Unlock Code Explainer for ${TOOL_DURATION_DAYS} days?\n\n` +
+    `Cost: ${TOOL_PRICE} coins\n` +
+    `Your balance: ${App.walletBalance} coins`
+  );
+
+  if (!confirmed) return;
+
+  App.busy = true;
+  setButtonBusy(button, true, "Unlocking…");
+
+  try {
+    const { data, error } = await db.rpc(
+      "wallet_unlock_tool",
+      { p_tool_id: TOOL_ID }
+    );
+
+    if (error) throw error;
+
+    if (!data?.success) {
+      if (data?.insufficient_coins) {
+        notify(
+          `You need ${data.required} coins. Your balance is ${data.balance}.`,
+          "error"
+        );
+        await loadWalletBalance();
+        return;
+      }
+
+      throw new Error(
+        data?.message || "Tool unlock was unsuccessful."
+      );
+    }
+
+    await refreshAccount();
+
+    if (!App.unlocked) {
+      throw new Error(
+        "Payment was processed but access could not be verified. Contact support."
+      );
+    }
+
+    notify(
+      data.already_unlocked
+        ? "Your existing access is active."
+        : "Code Explainer unlocked successfully!",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Unlock error:", error);
+    notify(error.message, "error");
+  } finally {
+    App.busy = false;
+    setButtonBusy(button, false);
+  }
+}
+
+/* ---------- EDITOR ELEMENTS ---------- */
+
+const editor = $("#source-code");
+const lineNumbers = $("#line-numbers");
+
+const DEFAULT_SAMPLE = `// DEV TOOLBOX — CODE EXPLAINER
+// Replace this sample with your own code.
+
+function calculateAverage(numbers) {
+  let total = 0;
+
+  for (let i = 0; i < numbers.length; i++) {
+    total += numbers[i];
+  }
+
+  return total / numbers.length;
+}
+
+const scores = [80, 90, 75, 95];
+
+console.log(
+  "Average score:",
+  calculateAverage(scores)
+);
+`;
+
+/* ---------- EDITOR STATISTICS ---------- */
+
+function getEditorLines() {
+  return (editor?.value || "").split("\n");
+}
+
+function updateLineNumbers() {
+  if (!editor || !lineNumbers) return;
+
+  const lines = getEditorLines();
+
+  lineNumbers.textContent = lines
+    .map((_, index) => index + 1)
+    .join("\n");
+
+  setText(
+    "#code-stats",
+    `${lines.length} lines · ${editor.value.length} characters`
+  );
+
+  lineNumbers.scrollTop = editor.scrollTop;
+}
+
+function updateCursorPosition() {
+  if (!editor) return;
+
+  const position = editor.selectionStart;
+  const beforeCursor =
+    editor.value.slice(0, position);
+
+  const lines = beforeCursor.split("\n");
+
+  const line = lines.length;
+  const column = lines[lines.length - 1].length + 1;
+
+  const label = `Ln ${line}, Col ${column}`;
+
+  setText("#cursor-position", label);
+  setText("#status-line", label);
+}
+
+function updateEditor() {
+  updateLineNumbers();
+  updateCursorPosition();
+}
+
+/* ---------- LANGUAGE DETECTION ---------- */
+
+const EXTENSION_LANGUAGES = {
+  js: "javascript",
+  jsx: "javascript",
+  ts: "typescript",
+  tsx: "typescript",
+  py: "python",
+  html: "html",
+  htm: "html",
+  css: "css",
+  scss: "css",
+  sql: "sql",
+  json: "json",
+  java: "java",
+  c: "cpp",
+  cpp: "cpp",
+  h: "cpp",
+  cs: "csharp",
+  php: "php",
+  go: "go",
+  rs: "rust",
+  rb: "other",
+  sh: "bash",
+  md: "other",
+  txt: "other",
+  log: "other"
+};
+
+function detectLanguage(fileName, source = "") {
+  const extension =
+    fileName.split(".").pop().toLowerCase();
+
+  if (EXTENSION_LANGUAGES[extension]) {
+    return EXTENSION_LANGUAGES[extension];
+  }
+
+  if (/^\s*<(!DOCTYPE|html|head|body)/i.test(source)) {
+    return "html";
+  }
+
+  if (/\b(def|import|elif|print)\b/.test(source)) {
+    return "python";
+  }
+
+  if (/\b(function|const|let|=>)\b/.test(source)) {
+    return "javascript";
+  }
+
+  return "other";
+}
+
+function updateLanguage(language) {
+  App.currentLanguage = language;
+
+  const select = $("#language");
+
+  if (select) {
+    select.value = language;
+  }
+
+  const label = language.toUpperCase();
+
+  setText("#language-label", label);
+  setText("#file-language", label);
+  setText("#status-language", label);
+}
+
+/* ---------- LOAD SAMPLE ---------- */
+
+function loadSample() {
+  if (!editor) return;
+
+  editor.value = DEFAULT_SAMPLE;
+
+  App.currentFileName = "sample.js";
+
+  setText("#active-file", "sample.js");
+  setText("#crumb-file", "sample.js");
+
+  updateLanguage("javascript");
+  updateEditor();
+
+  notify("Sample code loaded.", "success");
+}
+
+/* ---------- OPEN LOCAL FILE ---------- */
+
+async function openLocalFile(file) {
+  if (!file) return;
+
+  if (file.size > 1024 * 1024) {
+    notify("File is too large. Maximum size is 1 MB.", "error");
+    return;
+  }
+
+  try {
+    const source = await file.text();
+
+    editor.value = source;
+    App.currentFileName = file.name;
+
+    setText("#active-file", file.name);
+    setText("#crumb-file", file.name);
+
+    updateLanguage(
+      detectLanguage(file.name, source)
+    );
+
+    updateEditor();
+
+    notify(
+      `${file.name} loaded successfully.`,
+      "success"
+    );
+
+  } catch (error) {
+    console.error(error);
+    notify("Unable to read this file.", "error");
+  }
+}
+
+/* ---------- FILE TREE ---------- */
+
+function selectFile(name) {
+  $$(".tree-file").forEach(button => {
+    button.classList.toggle(
+      "selected",
+      button.dataset.file === name
+    );
+  });
+
+  if (name === "sample.js") {
+    loadSample();
+  } else {
+    notify(
+      "Use Open file to load your own source file.",
+      "info"
+    );
+  }
+}
+
+/* ---------- EDITOR TABS ---------- */
+
+function switchEditorTab(tab) {
+  const codeView = $("#code-view");
+  const analysisView = $("#analysis-view");
+
+  const showAnalysis = tab === "analysis";
+
+  codeView.hidden = showAnalysis;
+  analysisView.hidden = !showAnalysis;
+
+  $$(".editor-tab").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.tab === tab
+    );
+  });
+}
+
+/* ---------- BOTTOM PANEL ---------- */
+
+function switchPanel(name) {
+  const panels = [
+    "terminal",
+    "problems",
+    "output",
+    "debug"
+  ];
+
+  panels.forEach(panel => {
+    const element = $(`#panel-${panel}`);
+
+    if (element) {
+      element.hidden = panel !== name;
+    }
+  });
+
+  $$(".panel-tab").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.panel === name
+    );
+  });
+}
+
+/* ---------- TERMINAL OUTPUT ---------- */
+
+function appendTerminal(message, type = "info") {
+  const terminal = $("#terminal-lines");
+
+  if (!terminal) return;
+
+  const line = document.createElement("p");
+
+  line.className = `terminal-message ${type}`;
+  line.textContent = message;
+
+  terminal.appendChild(line);
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+function clearTerminal() {
+  const terminal = $("#terminal-lines");
+
+  if (!terminal) return;
+
+  terminal.replaceChildren();
+
+  appendTerminal(
+    "Console cleared. This panel does not execute shell commands."
+  );
+}
+
+/* ---------- EDITOR EVENT LISTENERS ---------- */
+
+function bindEditorEvents() {
+  if (!editor) return;
+
+  editor.addEventListener("input", updateEditor);
+
+  editor.addEventListener("scroll", () => {
+    if (lineNumbers) {
+      lineNumbers.scrollTop = editor.scrollTop;
+    }
+  });
+
+  editor.addEventListener(
+    "click",
+    updateCursorPosition
+  );
+
+  editor.addEventListener(
+    "keyup",
+    updateCursorPosition
+  );
+
+  editor.addEventListener(
+    "select",
+    updateCursorPosition
+  );
+
+  $("#upload-file")?.addEventListener(
+    "click",
+    () => $("#file-picker")?.click()
+  );
+
+  $("#file-picker")?.addEventListener(
+    "change",
+    event => {
+      const file = event.target.files?.[0];
+
+      if (file) openLocalFile(file);
+
+      event.target.value = "";
+    }
+  );
+
+  $("#sample-reset")?.addEventListener(
+    "click",
+    loadSample
+  );
+
+  $("#clear-code")?.addEventListener(
+    "click",
+    () => {
+      if (!window.confirm("Clear the editor?")) return;
+
+      editor.value = "";
+      updateEditor();
+    }
+  );
+
+  $$(".tree-file").forEach(button => {
+    button.addEventListener("click", () => {
+      selectFile(button.dataset.file);
+    });
+  });
+
+  $$(".editor-tab").forEach(button => {
+    button.addEventListener("click", () => {
+      switchEditorTab(button.dataset.tab);
+    });
+  });
+
+  $$(".panel-tab").forEach(button => {
+    button.addEventListener("click", () => {
+      switchPanel(button.dataset.panel);
+    });
+  });
+
+  $("#clear-terminal")?.addEventListener(
+    "click",
+    clearTerminal
+  );
+
+  $("#panel-toggle")?.addEventListener(
+    "click",
+    () => {
+      const panel = $(".bottom-panel");
+
+      if (panel) {
+        panel.classList.toggle("collapsed");
+      }
+    }
+  );
+
+  $("#split-editor")?.addEventListener(
+    "click",
+    () => {
+      $(".editor-region")?.classList.toggle("split-mode");
+    }
+  );
+
+  $("#console-output")?.addEventListener(
+    "input",
+    event => {
+      const value = event.target.value;
+
+      setText(
+        "#status-problems",
+        value.trim()
+          ? "Console output supplied"
+          : "0 errors · 0 warnings"
+      );
+    }
+  );
+}
