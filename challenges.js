@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const URL="https://xrkqcvhjbpwlimchkodo.supabase.co",KEY="sb_publishable_0EA48XrrGnfPE1Fh4N4w4vQ_wquyKdi2";
+const URL="https://xrkqcvhjbpwlimchkodo.supabase.co",KEY="sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2";
 const $=id=>document.getElementById(id);let db,state=null,selected=null,answered=false;
 function gate(msg,links=true){$("app").hidden=true;$("gate").hidden=false;$("gate-message").textContent=msg;const a=$("gate-actions");a.replaceChildren();if(links){for(const [t,u] of [["Sign in","login.html"],["Dashboard","dashboard.html"]]){const x=document.createElement("a");x.textContent=t;x.href=u;a.append(x)}}}
 async function refreshBalance(){try{const {data,error}=await db.rpc("wallet_get_my_balance");if(error)throw error;const n=Number(data?.balance_available);$("balance").textContent=Number.isFinite(n)?n.toLocaleString()+" coins":"Unavailable";}catch(e){console.warn("Wallet balance could not be loaded:",e);$("balance").textContent="Unavailable";}}
