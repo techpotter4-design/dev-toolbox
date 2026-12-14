@@ -66,12 +66,41 @@
   };
   const AiService = {
     isConnected() { return Backend.has('analyzeWithAI'); },
-    async request(payload, ticket) {
-      if (!ticket || ticket.used || ticket.hash !== hashStr(payload.code)) throw new Error('Consent is missing, already used, or the code changed.');
-      ticket.used = true; // consent is single use
-      const raw = await Backend.hook().analyzeWithAI(Object.freeze({ ...payload }));
-      return normalizeAi(raw);
-    }
+    
+async request(payload, ticket) {
+  if (!ticket || ticket.used ||
+      ticket.hash !== hashStr(payload.code)) {
+    throw new Error(
+      'Consent is missing, already used, or the code changed.'
+    );
+  }
+
+  ticket.used = true;
+
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(payload.code)
+  );
+
+  const sourceHash = Array.from(new Uint8Array(digest))
+    .map(v => v.toString(16).padStart(2, '0'))
+    .join('');
+
+  const consent = {
+    approved: true,
+    scope: 'single_submission',
+    version: 'code-explainer-cloud-v1',
+    approved_at: new Date(ticket.grantedAt).toISOString(),
+    source_sha256: sourceHash
+  };
+
+  const raw = await Backend.hook().analyzeWithAI(
+    Object.freeze({ ...payload, consent })
+  );
+
+  return normalizeAi(raw);
+}
+    
   };
   function normalizeAi(raw) {
     if (!raw || typeof raw !== 'object') throw new Error('The AI service returned an unexpected response.');
