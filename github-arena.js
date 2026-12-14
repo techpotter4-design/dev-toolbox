@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const URL="https://xrkqcvhjbpwlimchkodo.supabase.co",KEY="sb_publishable_0EA48XrrGnfPE1FhNw4vQ_wquyKdi2",TOOL="9d6d0d5b-77aa-4f8c-aec5-1f2c71e6b7a4", $=id=>document.getElementById(id);
+const URL="https://xrkqcvhjbpwlimchkodo.supabase.co",KEY="sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2",TOOL="9d6d0d5b-77aa-4f8c-aec5-1f2c71e6b7a4", $=id=>document.getElementById(id);
 let db,items=[],selected=null,track="All",level="all",unlocked=false;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function gate(msg){$("app").hidden=true;$("gate").hidden=false;$("gate-message").textContent=msg;for(const [t,u] of [["Sign in","login.html"],["Dashboard","dashboard.html"]]){const a=document.createElement("a");a.href=u;a.textContent=t;$("gate-actions").append(a)}}
