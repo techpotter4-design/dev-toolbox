@@ -30,3 +30,14 @@ IMPORTANT DEPLOYMENT CHECK
 Supabase changed Data API exposure defaults in 2026. If the new table is not exposed to the Data API in your project settings, enable public.cheat_sheets under the project's Data API / exposed schemas settings. This is separate from SQL grants and RLS. Do not expose private schemas and never put a service_role/secret key in browser files.
 
 The app does not create an authentication/login UI; it expects the existing DevToolsBox login session. It does not alter wallet, payments, or tool unlocks.
+
+
+PAID ACCESS UPDATE
+------------------
+Cheat Sheets now uses the existing DevToolsBox wallet and tool-unlock system.
+Price: 100 coins. Duration: 7 days from successful unlock.
+The feature is registered in public.tools with ID:
+a46c1b4d-7f32-4e95-9d4b-6e82a1c5f903
+The browser calls wallet_unlock_tool and wallet_list_my_active_unlocks.
+Database RLS also blocks all cheat_sheets reads/writes without an active unlock.
+The access expiry is checked server-side; hiding the interface is not the security boundary.

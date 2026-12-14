@@ -22,12 +22,24 @@
       <div class="sidebar-bottom"><span class="status-dot"></span><span id="connectionText">Connecting to secure library…</span></div>
     </aside>
     <main class="main">
+      <section id="accessGate" class="access-gate hidden" aria-live="polite">
+        <div class="gate-icon">⌑</div>
+        <div class="eyebrow">PREMIUM WORKSPACE</div>
+        <h1>Cheat Sheets access</h1>
+        <p id="gateMessage">Unlock the private developer reference library to continue.</p>
+        <div class="gate-price"><strong>100</strong><span>COINS</span><i>·</i><strong>7</strong><span>DAYS</span></div>
+        <p class="gate-balance" id="gateBalance">Checking your wallet…</p>
+        <button id="unlockAccess" class="primary-btn">Unlock Cheat Sheets</button>
+        <p class="gate-foot">Access starts when you unlock and expires automatically after seven days. Your remaining wallet balance is not a subscription.</p>
+      </section>
+      <div id="libraryContent" class="hidden">
       <header class="topbar"><div><div class="eyebrow">DEVELOPER KNOWLEDGE BASE</div><h1>Cheat Sheets</h1><p class="subhead">Your practical references. Organized, searchable, and synced to your account.</p></div><button id="newSheet" class="primary-btn">＋ <span>New cheat sheet</span></button></header>
       <section class="toolbar"><label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="Search titles, code, tags…" autocomplete="off"><kbd> / </kbd></label><select id="languageFilter" aria-label="Filter by language"><option value="">All languages</option><option>JavaScript</option><option>TypeScript</option><option>HTML</option><option>CSS</option><option>Python</option><option>SQL</option><option>Bash</option><option>Git</option><option>Networking</option><option>General</option></select><select id="sortSelect" aria-label="Sort cheat sheets"><option value="updated">Recently updated</option><option value="title">Title A–Z</option><option value="created">Recently created</option></select></section>
       <section class="summary-row"><div><strong id="resultCount">0</strong><span> references</span></div><span class="private-note">⌑ Private to your account</span></section>
       <section id="sheetGrid" class="sheet-grid"><div class="loading-card">Loading your library…</div></section>
       <section id="emptyState" class="empty-state hidden"><div class="empty-icon">⌘</div><h2 id="emptyTitle">Build your reference library</h2><p id="emptyText">Save commands, syntax patterns, configuration notes and troubleshooting steps in one searchable place.</p><button class="primary-btn" id="emptyCreate">Create your first cheat sheet</button></section>
       <footer>DEVTOOLSBOX <span>·</span> CHEAT SHEETS <span>·</span> PRIVATE CLOUD SYNC</footer>
+      </div>
     </main>
   </div>
   <dialog id="sheetDialog" class="editor-dialog"><form id="sheetForm" method="dialog">
