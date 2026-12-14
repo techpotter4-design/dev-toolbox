@@ -1,121 +1,45 @@
 (() => {
   "use strict";
-  const SUPABASE_URL = "https://xrkqcvhjbpwlimchkodo.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2";
-  if (!window.supabase?.createClient) { document.getElementById("accessError").textContent = "Supabase could not load. Check your connection and reload."; document.getElementById("accessError").classList.remove("hidden"); return; }
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const $ = id => document.getElementById(id);
-  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const when = value => value ? new Date(value).toLocaleString([], {dateStyle:"medium",timeStyle:"short"}) : "—";
-  const coins = value => Number(value || 0).toLocaleString();
-  const money = (amount,currency) => { try { return new Intl.NumberFormat(undefined,{style:"currency",currency}).format(Number(amount||0)); } catch { return `${currency||""} ${amount||0}`; } };
-  let orders = [], toastTimer;
-  function toast(message){const el=$("adminToast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3000);}
-  function showError(message){const el=$("accessError");el.textContent=message;el.classList.remove("hidden");}
-  function hideError(){$("accessError").classList.add("hidden");}
-  async function requireAdmin(){
-    const {data:{session},error}=await supabase.auth.getSession(); if(error)throw error;
-    if(!session){location.replace("index.html");return null;}
-    $("adminEmail").textContent=session.user.email||"Administrator";
-    const {data,error:adminError}=await supabase.rpc("payment_is_admin",{p_user_id:session.user.id});
-    if(adminError)throw adminError;
-    if(data!==true)throw new Error("Administrator access denied. Sign in using the authorised administrator account.");
-    return session.user;
-  }
-  async function loadDashboard(){
-    hideError(); $("refreshBtn").disabled=true; $("refreshBtn").innerHTML="↻ Loading…";
-    try{
-      const user=await requireAdmin(); if(!user)return;
-      const [orderResult,toolResult]=await Promise.all([
-        supabase.rpc("wallet_admin_list_coin_orders_v2"),
-        supabase.from("tools").select("id,name,description,coin_price,duration_days,is_active").order("sort_order")
-      ]);
-      if(orderResult.error)throw new Error(`Payment orders: ${orderResult.error.message}`);
-      if(toolResult.error)throw new Error(`Tool catalogue: ${toolResult.error.message}`);
-      orders=Array.isArray(orderResult.data)?orderResult.data:[];
-      renderMetrics(); renderOrders(); renderRecent(); renderTools(toolResult.data||[]);
-    } finally { $("refreshBtn").disabled=false; $("refreshBtn").innerHTML="↻ Refresh data"; }
-  }
-  function renderMetrics(){
-    $("metricTotal").textContent=coins(orders.length);
-    $("metricPending").textContent=coins(orders.filter(o=>["pending","more_info_required"].includes(o.status)).length);
-    $("metricApproved").textContent=coins(orders.filter(o=>o.status==="approved").length);
-    $("metricRejected").textContent=coins(orders.filter(o=>o.status==="rejected").length);
-    const pending=orders.filter(o=>["pending","more_info_required"].includes(o.status)).length;
-    $("navOrderCount").textContent=coins(pending); $("mobileOrderCount").textContent=coins(pending); $("mobileOrderCount").classList.toggle("hidden",!pending);
-  }
-  function statusPill(status){return `<span class="status-pill status-${esc(status)}">${esc(String(status||"unknown").replaceAll("_"," "))}</span>`;}
-  function orderCard(o){
-    const canReview=["pending","more_info_required"].includes(o.status), canIssue=o.status==="approved"&&o.pin_status!=="issued";
-    return `<article class="order-card">
-      <div class="order-customer"><b>${esc(o.user_email||"Customer")}</b><small>${esc(o.user_id)}</small><small>Delivery: ${esc(o.delivery_contact||"Not supplied")} · ${esc(o.pin_delivery||"—")}</small></div>
-      <div class="order-purchase"><b>${esc(o.product_name||"Coin purchase")}</b><small>${coins(o.coins_amount)} coins · ${money(o.price_amount,o.currency)}</small><small>Order #${esc(String(o.id||"").slice(0,8))}</small></div>
-      <div class="order-payment"><b>${esc((o.payment_method||"Payment").toUpperCase())}</b><small>Reference: ${esc(o.payment_reference||"—")}</small><small>Paid from: ${esc(o.paid_from_number||"—")}</small><small>PIN: ${esc(o.pin_status||"not issued")}</small></div>
-      ${statusPill(o.status)}
-      <div class="order-actions">${o.proof_path?`<button class="action-btn proof" data-proof="${esc(o.id)}">View receipt</button>`:""}${canReview?`<button class="action-btn approve" data-review="approved" data-id="${esc(o.id)}">Approve</button><button class="action-btn reject" data-review="rejected" data-id="${esc(o.id)}">Reject</button><button class="action-btn" data-review="more_info_required" data-id="${esc(o.id)}">Need info</button>`:""}${canIssue?`<button class="action-btn pin" data-issue-pin="${esc(o.id)}">Issue PIN</button>`:""}${o.admin_note?`<small class="admin-note">Note: ${esc(o.admin_note)}</small>`:""}</div>
-    </article>`;
-  }
-  function renderOrders(){
-    const term=$("orderSearch").value.trim().toLowerCase(), status=$("statusFilter").value;
-    const list=orders.filter(o=>(status==="all"||o.status===status)&&(!term||[o.user_email,o.payment_reference,o.id,o.product_name,o.delivery_contact].join(" ").toLowerCase().includes(term)));
-    $("orderCount").textContent=`Showing ${list.length} of ${orders.length} payment order(s)`;
-    $("orderRows").innerHTML=list.length?list.map(orderCard).join(""):'<div class="empty-state">No payment orders match your search or filter.</div>';
-  }
-  function renderRecent(){
-    const list=[...orders].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,5);
-    $("recentOrders").innerHTML=list.length?list.map(o=>`<div class="recent-item"><div class="recent-customer"><b>${esc(o.user_email||"Customer")}</b><small>${esc(o.payment_reference||"No payment reference")}</small></div><div class="recent-purchase"><b>${esc(o.product_name||"Coin purchase")}</b><small>${coins(o.coins_amount)} coins · ${money(o.price_amount,o.currency)}</small></div>${statusPill(o.status)}<span class="recent-date">${when(o.created_at)}</span></div>`).join(""):'<div class="empty-state">No payment activity has been submitted yet.</div>';
-  }
-  function renderTools(tools){
-    $("toolCount").textContent=`${tools.length} tools`;
-    $("toolRows").innerHTML=tools.length?tools.map(t=>`<article class="tool-card"><div class="tool-card-top"><h3>${esc(t.name)}</h3><span class="tool-state ${t.is_active?"":"inactive"}">${t.is_active?"ACTIVE":"INACTIVE"}</span></div><p>${esc(t.description||"Developer utility")}</p><small>${coins(t.coin_price)} coins · ${coins(t.duration_days)} days access</small></article>`).join(""):'<div class="empty-state">No developer tools have been added to the catalogue.</div>';
-  }
-  async function reviewOrder(orderId,decision){
-    const label={approved:"approve this payment",rejected:"reject this payment",more_info_required:"request more information"}[decision];
-    if(!confirm(`Are you sure you want to ${label}?`))return;
-    const note=prompt("Optional administrator note:","");
-    const buttons=[...document.querySelectorAll(`[data-id="${CSS.escape(orderId)}"]`)];buttons.forEach(b=>b.disabled=true);
-    try{const {data,error}=await supabase.rpc("wallet_admin_review_coin_order",{p_order_id:orderId,p_decision:decision,p_admin_note:note||null});if(error)throw error;if(!data?.success)throw new Error(data?.message||"The order could not be updated.");toast(`Payment ${decision.replaceAll("_"," ")}.`);await loadDashboard();}
-    catch(error){toast(error.message||"Payment review failed.");buttons.forEach(b=>b.disabled=false);}
-  }
-  async function issuePin(orderId){
-    if(!confirm("Issue a 30-day access PIN for this approved purchase? The PIN will only be shown once."))return;
-    const button=document.querySelector(`[data-issue-pin="${CSS.escape(orderId)}"]`);if(button){button.disabled=true;button.textContent="Creating…";}
-    try{const {data,error}=await supabase.rpc("wallet_admin_issue_pin",{p_order_id:orderId,p_valid_days:30});if(error)throw error;if(!data?.success||!data?.pin)throw new Error(data?.message||"PIN generation failed.");$("generatedPin").textContent=data.pin;$("pinExpiry").textContent=`Expires ${when(data.expires_at)} · deliver manually to the verified customer.`;$("pinModal").classList.remove("hidden");await loadDashboard();}
-    catch(error){toast(error.message||"Could not issue the PIN.");if(button){button.disabled=false;button.textContent="Issue PIN";}}
-  }
-  async function viewProof(orderId){
-    const order=orders.find(o=>o.id===orderId);if(!order?.proof_path)return;
-    try{const {data,error}=await supabase.storage.from("payment-evidence").createSignedUrl(order.proof_path,900);if(error)throw error;if(!data?.signedUrl)throw new Error("A temporary receipt link could not be created.");window.open(data.signedUrl,"_blank","noopener,noreferrer");}
-    catch(error){toast(error.message||"Unable to open payment evidence.");}
-  }
-  function exportOrders(){
-    const term=$("orderSearch").value.trim().toLowerCase(),status=$("statusFilter").value;
-    const rows=orders.filter(o=>(status==="all"||o.status===status)&&(!term||[o.user_email,o.payment_reference,o.id,o.product_name,o.delivery_contact].join(" ").toLowerCase().includes(term)));
-    const fields=["id","user_email","product_name","coins_amount","price_amount","currency","payment_method","payment_reference","paid_from_number","status","pin_status","created_at"];
-    const quote=v=>`"${String(v??"").replaceAll('"','""')}"`;
-    const csv=[fields.join(","),...rows.map(row=>fields.map(field=>quote(row[field])).join(","))].join("\n");
-    const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="devtoolbox-payment-orders.csv";a.click();URL.revokeObjectURL(url);
-  }
-  async function signOut(){await supabase.auth.signOut();location.replace("index.html");}
-  function setActiveSection(id){
-    const name={overview:"Overview",orders:"Payment orders",tools:"Tool catalogue"}[id]||"Overview";
-    $("breadcrumbCurrent").textContent=name;
-    document.querySelectorAll("[data-nav]").forEach(link=>link.classList.toggle("active",link.dataset.nav===id));
-  }
-  document.addEventListener("click",event=>{
-    const nav=event.target.closest("[data-nav]");if(nav){const id=nav.dataset.nav;setActiveSection(id);}
-    const review=event.target.closest("[data-review]");if(review){reviewOrder(review.dataset.id,review.dataset.review);return;}
-    const pin=event.target.closest("[data-issue-pin]");if(pin){issuePin(pin.dataset.issuePin);return;}
-    const proof=event.target.closest("[data-proof]");if(proof){viewProof(proof.dataset.proof);return;}
-  });
-  const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(visible)setActiveSection(visible.target.id);},{rootMargin:"-20% 0px -60% 0px",threshold:[0,.2,.5]});
-  document.querySelectorAll(".page-section").forEach(section=>observer.observe(section));
-  $("orderSearch").addEventListener("input",renderOrders);$("statusFilter").addEventListener("change",renderOrders);
-  $("refreshBtn").addEventListener("click",()=>loadDashboard().catch(e=>showError(e.message||"Unable to refresh the dashboard.")));
-  $("exportBtn").addEventListener("click",exportOrders);$("logoutBtn")?.addEventListener("click",signOut);$("topLogout").addEventListener("click",signOut);$("sidebarLogout").addEventListener("click",signOut);
-  $("mobileMore").addEventListener("click",()=>{if(confirm("Sign out of the administrator workspace?"))signOut();});
-  $("closePinModal").addEventListener("click",()=>$ ("pinModal").classList.add("hidden"));
-  $("pinModal").addEventListener("click",e=>{if(e.target===$("pinModal"))$("pinModal").classList.add("hidden");});
-  $("copyPinBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("generatedPin").textContent);toast("PIN copied. Deliver it securely.");}catch{toast("Copy unavailable. Select and copy the PIN manually.");}});
-  loadDashboard().catch(error=>showError(error.message||"Unable to load the administrator workspace."));
+  const SUPABASE_URL="https://xrkqcvhjbpwlimchkodo.supabase.co", SUPABASE_KEY="sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2";
+  const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmt=v=>Number(v||0).toLocaleString(), when=v=>v?new Date(v).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"—";
+  const money=(n,c)=>{try{return new Intl.NumberFormat(undefined,{style:"currency",currency:c}).format(Number(n||0));}catch{return `${c||""} ${n||0}`;}};
+  if(!window.supabase?.createClient){$("accessError").textContent="Supabase could not load. Reload and check your connection.";$("accessError").classList.remove("hidden");return;}
+  const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  let orders=[],users=[],tools=[],campaigns=[],stats={},toastTimer,searchTimer,userPage=0,userHasMore=false,userQuery="";
+  function toast(msg){const e=$("adminToast");e.textContent=msg;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("show"),3200);}
+  function showError(msg){$("accessError").textContent=msg;$("accessError").classList.remove("hidden");}
+  async function requireAdmin(){const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(!session){location.replace("index.html");return null;}$("adminEmail").textContent=session.user.email||"Administrator";const {data,error:e}=await supabase.rpc("payment_is_admin",{p_user_id:session.user.id});if(e)throw e;if(data!==true)throw new Error("Administrator access denied. Use the authorised administrator account.");return session.user;}
+  async function loadDashboard(){ $("accessError").classList.add("hidden");$("refreshBtn").disabled=true;$("refreshBtn").textContent="↻ Loading…";try{const user=await requireAdmin();if(!user)return;const r=await Promise.all([supabase.rpc("admin_dashboard_overview"),supabase.rpc("wallet_admin_list_coin_orders_v2"),supabase.from("tools").select("id,name,description,coin_price,duration_days,is_active").order("sort_order"),supabase.rpc("admin_list_registered_users",{p_search:null,p_limit:51,p_offset:0}),supabase.rpc("admin_list_notification_campaigns")]);const labels=["Analytics","Payment orders","Tool catalogue","Registered users","Notification history"];r.forEach((x,i)=>{if(x.error)throw new Error(`${labels[i]}: ${x.error.message}`);});stats=r[0].data||{};orders=r[1].data||[];tools=r[2].data||[];users=(r[3].data||[]).slice(0,50);userHasMore=(r[3].data||[]).length>50;userPage=0;userQuery="";campaigns=r[4].data||[];renderAll();}finally{$("refreshBtn").disabled=false;$("refreshBtn").textContent="↻ Refresh data";}}
+  function renderAll(){renderMetrics();renderCharts();renderRecent();renderOrders();renderUsers();renderRecipientOptions();renderTools();renderCampaigns();renderAnalytics();}
+  function renderMetrics(){const total=Number(stats.total_users||0),verified=Number(stats.verified_users||0),rate=total?Math.round(verified/total*100):0;$("metricUsers").textContent=fmt(total);$("metricNewUsers").textContent=fmt(stats.new_users_30d);$("metricPending").textContent=fmt(stats.pending_payments);$("metricVerified").textContent=`${rate}%`;$("metricUsersNote").textContent=`${fmt(stats.new_users_7d)} new in the last 7 days`;$ ("metricNewUsersNote").textContent=`${fmt(stats.unverified_users)} email addresses unverified`;$ ("metricVerifiedNote").textContent=`${fmt(verified)} of ${fmt(total)} clients`;$ ("snapshotTools").textContent=fmt(stats.active_tools);$("snapshotApproved").textContent=fmt(stats.approved_payments);$("snapshotRejected").textContent=fmt(stats.rejected_payments);$("snapshotNotifications").textContent=fmt(stats.notifications_sent_30d);$("navUserCount").textContent=fmt(total);$("navOrderCount").textContent=fmt(stats.pending_payments);}
+  function barChart(id,series){const host=$(id),values=(series||[]).slice(-14),max=Math.max(1,...values.map(x=>Number(x.count||0)));if(!values.length){host.innerHTML='<div class="empty-state">No trend data available.</div>';return;}host.innerHTML='<div class="bar-chart">'+values.map((x,i)=>{const n=Number(x.count||0),h=Math.max(n?5:2,Math.round(n/max*100)),label=new Date(`${x.day}T00:00:00`).toLocaleDateString(undefined,{day:"numeric",month:"short"});return `<div class="bar-column" title="${esc(label)}: ${n}"><b>${n||""}</b><i style="height:${h}%"></i><small>${i%2===0?esc(label):""}</small></div>`;}).join("")+'</div><div class="chart-legend"><span><i></i> Daily total</span><b>'+fmt(values.reduce((s,x)=>s+Number(x.count||0),0))+' in period</b></div>';}
+  function renderCharts(){barChart("signupChart",stats.signup_trend);barChart("analyticsSignupChart",stats.signup_trend);barChart("paymentChart",stats.payment_trend);}
+  function pill(s){return `<span class="status-pill status-${esc(s||"unknown")}">${esc(String(s||"unknown").replaceAll("_"," "))}</span>`;}
+  function orderCard(o){const review=["pending","more_info_required"].includes(o.status),issue=o.status==="approved"&&o.pin_status!=="issued";return `<article class="order-card"><div class="order-main"><div><b>${esc(o.user_email||"Customer")}</b><small>${esc(o.product_name||"Coin purchase")} · ${fmt(o.coins_amount)} coins</small></div><div><b>${money(o.price_amount,o.currency)}</b><small>${esc((o.payment_method||"Payment").toUpperCase())} · ${when(o.created_at)}</small></div><div><b>Reference</b><small>${esc(o.payment_reference||"—")}</small></div>${pill(o.status)}</div><div class="order-actions">${o.proof_path?`<button class="action-btn" data-proof="${esc(o.id)}">View receipt</button>`:""}${review?`<button class="action-btn approve" data-review="approved" data-id="${esc(o.id)}">Approve</button><button class="action-btn reject" data-review="rejected" data-id="${esc(o.id)}">Reject</button><button class="action-btn" data-review="more_info_required" data-id="${esc(o.id)}">Need info</button>`:""}${issue?`<button class="action-btn pin" data-issue-pin="${esc(o.id)}">Issue PIN</button>`:""}${o.admin_note?`<small class="admin-note">Admin note: ${esc(o.admin_note)}</small>`:""}</div></article>`;}
+  function renderOrders(){const q=$("orderSearch").value.trim().toLowerCase(),s=$("statusFilter").value,list=orders.filter(o=>(s==="all"||o.status===s)&&(!q||[o.user_email,o.payment_reference,o.id,o.product_name].join(" ").toLowerCase().includes(q)));$("orderCount").textContent=`Showing ${list.length} of ${orders.length} payment orders`;$ ("orderRows").innerHTML=list.length?list.map(orderCard).join(""):'<div class="empty-state">No payment orders match this search.</div>';}
+  function renderRecent(){const list=[...orders].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,5);$("recentOrders").innerHTML=list.length?list.map(o=>`<div class="recent-row"><div><b>${esc(o.user_email||"Customer")}</b><small>${esc(o.product_name||"Coin purchase")} · ${fmt(o.coins_amount)} coins</small></div><div><b>${money(o.price_amount,o.currency)}</b><small>${when(o.created_at)}</small></div>${pill(o.status)}</div>`).join(""):'<div class="empty-state">No payment submissions yet.</div>';}
+  function renderUsers(){ $("userRows").innerHTML=users.length?users.map(u=>`<tr><td><b>${esc(u.display_name||u.username||"Customer")}</b><small class="sub-cell">${esc(u.username?`@${u.username}`:"Customer account")}</small></td><td>${esc(u.email||"—")}</td><td>${when(u.created_at)}</td><td>${u.email_confirmed?'<span class="verified">VERIFIED</span>':'<span class="unverified">UNVERIFIED</span>'}</td><td><button class="action-btn notify-user" data-notify-user="${esc(u.user_id)}">Notify client</button></td></tr>`).join(""):'<tr><td colspan="5" class="empty-state">No registered client accounts found.</td></tr>';$ ("userCount").textContent=`${users.length} client account(s) returned · administrator accounts excluded`;}
+  async function loadUsers(term=userQuery,page=0){const {data,error}=await supabase.rpc("admin_list_registered_users",{p_search:term||null,p_limit:51,p_offset:page*50});if(error){toast(`User directory: ${error.message}`);return;}userQuery=term;userPage=page;userHasMore=(data||[]).length>50;users=(data||[]).slice(0,50);renderUsers();renderRecipientOptions();}
+  function renderRecipientOptions(){const s=$("notificationRecipient"),old=s.value;s.innerHTML='<option value="">Choose a registered client</option>'+users.map(u=>`<option value="${esc(u.user_id)}">${esc(u.display_name||u.username||u.email||"Customer")} — ${esc(u.email||"")}</option>`).join("");if(users.some(u=>u.user_id===old))s.value=old;}
+  function renderTools(){$("toolCount").textContent=`${tools.length} tools`;$ ("toolRows").innerHTML=tools.length?tools.map(t=>`<article class="tool-card"><div><b>${esc(t.name)}</b><span class="tool-state ${t.is_active?"":"inactive"}">${t.is_active?"ACTIVE":"INACTIVE"}</span></div><p>${esc(t.description||"Developer utility")}</p><small>${fmt(t.coin_price)} coins · ${fmt(t.duration_days)} days access</small></article>`).join(""):'<div class="empty-state">No tools in catalogue.</div>';}
+  function renderCampaigns(){$("campaignRows").innerHTML=campaigns.length?campaigns.map(c=>`<article class="campaign-row"><div><b>${esc(c.title)}</b><p>${esc(c.body)}</p><small>${esc(c.category)} · ${c.audience==="all"?"All clients":"One client"} · ${when(c.created_at)}</small></div><span class="recipient-count">${fmt(c.recipient_count)}<small>recipients</small></span></article>`).join(""):'<div class="empty-state">No notifications have been sent yet.</div>';}
+  function renderAnalytics(){const s=stats.payment_status||{},total=Number(s.pending||0)+Number(s.approved||0)+Number(s.rejected||0),items=[["Approved",Number(s.approved||0),"approved"],["Awaiting review",Number(s.pending||0),"pending"],["Rejected",Number(s.rejected||0),"rejected"]];$("paymentStatusBars").innerHTML=items.map(([label,n,k])=>`<div class="status-bar-row"><div><span>${label}</span><b>${fmt(n)}</b></div><div class="status-track"><i class="${k}" style="width:${total?Math.max(n?2:0,n/total*100):0}%"></i></div></div>`).join("");const rows=stats.approved_revenue_by_currency||[];$("revenueRows").innerHTML=rows.length?rows.map(r=>`<div class="revenue-row"><span>Approved · ${esc(r.currency)}</span><b>${money(r.amount,r.currency)}</b></div>`).join(""):'<div class="empty-state">No approved payment totals yet.</div>';}
+  async function reviewOrder(id,decision){const label={approved:"approve this payment",rejected:"reject this payment",more_info_required:"request more information"}[decision];if(!confirm(`Are you sure you want to ${label}?`))return;const note=prompt("Optional administrator note:","");const buttons=[...document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`)];buttons.forEach(b=>b.disabled=true);try{const {data,error}=await supabase.rpc("wallet_admin_review_coin_order",{p_order_id:id,p_decision:decision,p_admin_note:note||null});if(error)throw error;if(!data?.success)throw new Error(data?.message||"Payment review failed.");toast(`Payment ${decision.replaceAll("_"," ")}.`);await loadDashboard();}catch(e){toast(e.message||"Payment review failed.");buttons.forEach(b=>b.disabled=false);}}
+  async function issuePin(id){if(!confirm("Issue a 30-day access PIN for this approved purchase? It will only be shown once."))return;const b=document.querySelector(`[data-issue-pin="${CSS.escape(id)}"]`);if(b){b.disabled=true;b.textContent="Creating…";}try{const {data,error}=await supabase.rpc("wallet_admin_issue_pin",{p_order_id:id,p_valid_days:30});if(error)throw error;if(!data?.success||!data?.pin)throw new Error(data?.message||"PIN generation failed.");$("generatedPin").textContent=data.pin;$ ("pinExpiry").textContent=`Expires ${when(data.expires_at)} · deliver manually to the verified customer.`;$ ("pinModal").classList.remove("hidden");await loadDashboard();}catch(e){toast(e.message||"Could not issue PIN.");if(b){b.disabled=false;b.textContent="Issue PIN";}}}
+  async function viewProof(id){const o=orders.find(x=>x.id===id);if(!o?.proof_path)return;try{const {data,error}=await supabase.storage.from("payment-evidence").createSignedUrl(o.proof_path,900);if(error)throw error;if(!data?.signedUrl)throw new Error("Temporary receipt link unavailable.");window.open(data.signedUrl,"_blank","noopener,noreferrer");}catch(e){toast(e.message||"Unable to open receipt.");}}
+  function csv(name,fields,rows){const q=v=>`"${String(v??"").replaceAll('"','""')}"`,data=[fields.join(","),...rows.map(r=>fields.map(f=>q(r[f])).join(","))].join("\n"),url=URL.createObjectURL(new Blob([data],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+  function exportOrders(){const q=$("orderSearch").value.trim().toLowerCase(),s=$("statusFilter").value,rows=orders.filter(o=>(s==="all"||o.status===s)&&(!q||[o.user_email,o.payment_reference,o.id,o.product_name].join(" ").toLowerCase().includes(q)));csv("devtoolbox-payment-orders.csv",["id","user_email","product_name","coins_amount","price_amount","currency","payment_method","payment_reference","status","pin_status","created_at"],rows);}
+  function exportUsers(){csv("devtoolbox-registered-clients.csv",["user_id","email","display_name","username","created_at","email_confirmed"],users);}
+  function preview(){const title=$("notificationTitle").value,body=$("notificationBody").value,category=$("notificationCategory").value;$("titleCounter").textContent=`${title.length} / 100`;$ ("bodyCounter").textContent=`${body.length} / 1,200`;$ ("previewTitle").textContent=title||"Your notification title";$ ("previewBody").textContent=body||"Your message will appear here as the customer sees it.";$ ("previewCategory").textContent=category.toUpperCase();}
+  async function sendNotification(){const title=$("notificationTitle").value.trim(),body=$("notificationBody").value.trim(),audience=$("notificationAudience").value,target=$("notificationRecipient").value||null,category=$("notificationCategory").value,expiry=$("notificationExpiry").value;if(title.length<3||title.length>100){toast("Title must contain 3–100 characters.");return;}if(body.length<5||body.length>1200){toast("Message must contain 5–1,200 characters.");return;}if(audience==="user"&&!target){toast("Choose a client before sending.");return;}if(!confirm(audience==="all"?"Send this notification to all registered clients?":"Send this notification to the selected client?"))return;const b=$("sendNotificationBtn");b.disabled=true;b.textContent="Publishing…";$("notificationStatus").textContent="";try{const {data,error}=await supabase.rpc("admin_send_notification",{p_title:title,p_body:body,p_audience:audience,p_target_user_id:audience==="user"?target:null,p_category:category,p_expires_at:expiry?new Date(expiry).toISOString():null});if(error)throw error;if(!data?.success)throw new Error(data?.message||"Notification was not published.");$("notificationStatus").textContent=`Published to ${fmt(data.recipients)} client account(s).`;$ ("notificationTitle").value="";$ ("notificationBody").value="";$ ("notificationExpiry").value="";preview();toast(`Notification delivered to ${fmt(data.recipients)} client(s).`);await loadDashboard();}catch(e){$("notificationStatus").textContent=e.message||"Notification failed.";toast(e.message||"Notification failed.");}finally{b.disabled=false;b.textContent="Send dashboard notification ↗";}}
+  function setAudience(){$("recipientWrap").classList.toggle("hidden",$("notificationAudience").value!=="user");}
+  async function signOut(){const {error}=await supabase.auth.signOut();if(error){toast(error.message);return;}location.replace("index.html");}
+  function goSection(id){const section=$(id);if(!section)return;$("moreSheet").classList.add("hidden");section.scrollIntoView({behavior:"smooth",block:"start"});$("breadcrumbCurrent").textContent=({overview:"Overview",users:"Registered users",orders:"Payment orders",notifications:"Client notifications",analytics:"Analytics",tools:"Tool catalogue"})[id]||"Overview";document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active",a.dataset.nav===id));}
+  document.addEventListener("click",e=>{const nav=e.target.closest("[data-nav]");if(nav){e.preventDefault();goSection(nav.dataset.nav);}const r=e.target.closest("[data-review]");if(r){reviewOrder(r.dataset.id,r.dataset.review);return;}const p=e.target.closest("[data-issue-pin]");if(p){issuePin(p.dataset.issuePin);return;}const proof=e.target.closest("[data-proof]");if(proof){viewProof(proof.dataset.proof);return;}const notify=e.target.closest("[data-notify-user]");if(notify){$("notificationAudience").value="user";setAudience();$("notificationRecipient").value=notify.dataset.notifyUser;goSection("notifications");$("notificationTitle").focus();}});
+  $("refreshBtn").addEventListener("click",()=>loadDashboard().catch(e=>showError(e.message||"Unable to refresh.")));$("moreRefresh").addEventListener("click",()=>loadDashboard().catch(e=>showError(e.message||"Unable to refresh.")));$("topLogout").addEventListener("click",signOut);$("sidebarLogout").addEventListener("click",signOut);$("moreLogout").addEventListener("click",signOut);$("mobileMore").addEventListener("click",()=>$("moreSheet").classList.toggle("hidden"));
+  $("orderSearch").addEventListener("input",renderOrders);$("statusFilter").addEventListener("change",renderOrders);$("exportBtn").addEventListener("click",exportOrders);$("exportUsersBtn").addEventListener("click",exportUsers);$("userSearch").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadUsers($("userSearch").value.trim(),0),250);});$("userPrev").addEventListener("click",()=>loadUsers(userQuery,Math.max(0,userPage-1)));$("userNext").addEventListener("click",()=>loadUsers(userQuery,userPage+1));["notificationTitle","notificationBody","notificationCategory"].forEach(id=>$(id).addEventListener("input",preview));$("notificationAudience").addEventListener("change",setAudience);$("sendNotificationBtn").addEventListener("click",sendNotification);
+  $("closePinModal").addEventListener("click",()=>$("pinModal").classList.add("hidden"));$("pinModal").addEventListener("click",e=>{if(e.target===$("pinModal"))$("pinModal").classList.add("hidden");});$("copyPinBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("generatedPin").textContent);toast("PIN copied. Deliver it securely.");}catch{toast("Copy unavailable. Select and copy the PIN manually.");}});
+  const observer=new IntersectionObserver(entries=>{const v=entries.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(v){const id=v.target.id;$("breadcrumbCurrent").textContent=({overview:"Overview",users:"Registered users",orders:"Payment orders",notifications:"Client notifications",analytics:"Analytics",tools:"Tool catalogue"})[id];document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active",a.dataset.nav===id));}},{rootMargin:"-18% 0px -68% 0px",threshold:[0,.2,.5]});document.querySelectorAll(".page-section").forEach(s=>observer.observe(s));
+  preview();setAudience();loadDashboard().catch(e=>showError(e.message||"Unable to load administrator workspace."));
 })();
