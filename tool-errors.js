@@ -1130,8 +1130,9 @@ async function explainCode() {
       throw new Error(data?.message || data?.error || "The explanation could not be completed.");
     }
 
-    App.currentReport = data.analysis;
-    renderAnalysisReport(data.analysis, localResult);
+ App.currentReport = data.analysis;
+renderAnalysisReport(data.analysis, localResult);
+await saveHistoryRecord(data.analysis);
 
     notify("Explanation completed.", "success");
   } catch (error) {
