@@ -690,6 +690,39 @@ function normalizeAi(raw) {
     'function wait() {', '  var ready = false;', '  while (!ready) {', '    console.log("waiting");', '  }', '}', '', 'eval("getTotal(items)");', ''].join('\n');
   const SHORTCUTS = [['Ctrl/Cmd + Enter', 'Analyze code'], ['Alt + L', 'Local analysis'], ['Alt + I', 'AI explanation (asks for consent)'], ['Alt + N', 'New editor tab'], ['Alt + W', 'Close editor tab'],
     ['Ctrl/Cmd + B', 'Collapse or expand sidebar'], ['Alt + /', 'Show shortcuts'], ['Tab', 'Insert two spaces in the editor'], ['Esc, then Tab', 'Leave the editor with the keyboard']];
+function normalizeWallet(raw) {
+  if (raw == null) {
+    return {
+      coins: null,
+      accessStatus: 'unknown',
+      expiresAt: null,
+      displayName: 'Guest',
+      accountStatus: 'Not connected'
+    };
+  }
+
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('Invalid wallet response.');
+  }
+
+  const balance = raw.coins ?? raw.balance ?? raw.wallet_balance ?? null;
+  const coins = balance === null ? null : Number(balance);
+
+  if (coins !== null && (!Number.isFinite(coins) || coins < 0)) {
+    throw new Error('Invalid wallet balance.');
+  }
+
+  const statuses = ['active', 'locked', 'expired', 'unknown'];
+  const status = String(raw.accessStatus ?? raw.access_status ?? 'unknown').toLowerCase();
+
+  return {
+    coins,
+    accessStatus: statuses.includes(status) ? status : 'unknown',
+    expiresAt: raw.expiresAt ?? raw.expires_at ?? null,
+    displayName: String(raw.displayName ?? raw.display_name ?? 'Guest'),
+    accountStatus: String(raw.accountStatus ?? raw.account_status ?? 'Not connected')
+  };
+}
   const state = { tabs: [], activeId: null, report: null, history: [], settings: { autodetect: true, storeCode: true, fontSize: 14, collapsed: false }, wallet: normalizeWallet(null), busy: false,
     term: { logs: [], problems: [], console: [] }, termTab: 'logs', notifs: [], unread: 0, pendingAi: null, escapeNext: false };
   state.wallet.accessStatus = 'unknown'; state.wallet.coins = null; state.wallet.accountStatus = 'Not connected'; state.wallet.displayName = 'Guest';
