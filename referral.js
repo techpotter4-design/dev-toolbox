@@ -17,7 +17,7 @@
   async function requireSession() {
     const { data, error } = await client.auth.getSession();
     if (error || !data.session) {
-      window.location.replace("auth.html");
+      window.location.replace("index.html");
       return null;
     }
     return data.session;
