@@ -963,10 +963,12 @@ async function refreshWallet() {
 
     renderWallet();
     log('ok', 'Wallet and access status updated.');
-  } catch (e) {
+    } catch (e) {
     notify('warn', 'Could not load wallet details.');
     log('warn', 'Wallet request failed: ' + e.message);
   }
+}
+
   function openUnlock() { renderWallet(); $('modal-unlock').showModal(); }
   async function doUnlock() {
     if (!Backend.has('unlockTool')) { notify('warn', 'Unlock is not connected yet. Please try again once the platform backend is available.'); return; }
