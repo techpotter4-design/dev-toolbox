@@ -920,6 +920,9 @@ function normalizeAi(raw) {
   }
   async function refreshWallet() {
     if (!Backend.has('getWallet')) { renderWallet(); return; }
+    state.wallet = normalizeWallet(
+    await Backend.hook().getWallet()
+);
     try { state.wallet = normalizeWallet(await Backend.hook().getWallet()); renderWallet(); log('ok', 'Wallet and access status updated.'); } catch (e) { notify('warn', 'Could not load wallet details.'); log('warn', 'Wallet request failed: ' + e.message); }
   }
   function openUnlock() { renderWallet(); $('modal-unlock').showModal(); }
