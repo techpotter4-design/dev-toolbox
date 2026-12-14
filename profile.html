@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07111d">
+  <meta name="description" content="Manage your DEV TOOLBOX identity, account details and personal data.">
+  <title>My Profile | DEV TOOLBOX</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="profile.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="profile.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div><div class="ambient ambient-b" aria-hidden="true"></div>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="dashboard.html"><span class="brand-mark">DT</span><span><b>DEV TOOLBOX</b><small>MEMBER WORKSPACE</small></span></a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="nav-group" aria-label="Workspace navigation">
+        <a href="dashboard.html"><span>⌂</span> Command center</a>
+        <a href="wallet.html"><span>◈</span> Coin wallet</a>
+        <a href="challenges.html"><span>⌁</span> Challenges</a>
+        <a href="referral.html"><span>♧</span> Referrals</a>
+      </nav>
+      <p class="nav-label">ACCOUNT</p>
+      <nav class="nav-group" aria-label="Account navigation">
+        <a class="active" href="profile.html" aria-current="page"><span>◎</span> My profile</a>
+        <a href="settings.html"><span>⚙</span> Settings</a>
+      </nav>
+      <div class="sidebar-bottom"><div class="secure-state"><i></i><span><b>PRIVATE WORKSPACE</b><small id="sidebarStatus">Checking identity…</small></span></div><button id="signOutButton" class="signout">↗ <span>Sign out</span></button><small class="version">DEV TOOLBOX · ACCOUNT</small></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="top-left"><button id="menuButton" class="menu-button" aria-label="Open navigation" aria-expanded="false">☰</button><div class="crumb">DEV TOOLBOX <span>/</span> <b>MY PROFILE</b></div></div>
+        <div class="top-actions"><span class="live-pill"><i></i> ACCOUNT ACTIVE</span><a class="back-link" href="dashboard.html">← Dashboard</a></div>
+      </header>
+
+      <div class="content">
+        <section class="page-intro"><div><p class="eyebrow">IDENTITY / ACCOUNT CONTROL</p><h1>Your <em>profile.</em></h1><p>Manage the details attached to your DEV TOOLBOX account.</p></div><span class="page-code">PROFILE.SYS <b>v1.0</b></span></section>
+        <div id="pageNotice" class="notice" role="status" aria-live="polite" hidden></div>
+
+        <section class="hero-card">
+          <div class="hero-main">
+            <div class="avatar-wrap"><div class="avatar" id="profileAvatar"><span id="avatarInitials">DT</span></div><span class="avatar-online" title="Account session active"></span></div>
+            <div class="hero-identity"><span class="eyebrow">AUTHENTICATED MEMBER</span><h2 id="heroName">Loading profile…</h2><p id="heroEmail">Checking account identity</p><div class="identity-tags"><span id="memberSince">MEMBER SINCE —</span><span id="verifiedTag" class="tag">EMAIL STATUS CHECKING</span></div></div>
+          </div>
+          <div class="completion"><div class="completion-head"><span>PROFILE COMPLETION</span><strong id="completionValue">0%</strong></div><div class="progress-track"><span id="completionBar"></span></div><small id="completionHint">Complete your profile details to improve your account record.</small></div>
+        </section>
+
+        <div class="layout-grid">
+          <section class="panel profile-panel">
+            <div class="panel-heading"><div><span class="section-code">01 / IDENTITY RECORD</span><h2>Personal details</h2><p>These details belong to your account profile.</p></div><span class="panel-icon">◎</span></div>
+            <form id="profileForm" novalidate>
+              <div class="form-grid">
+                <label>Username <span class="required">*</span><input id="username" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required><small>3–24 characters. Letters, numbers and underscores only.</small></label>
+                <label>Display name<input id="displayName" name="displayName" maxlength="60" autocomplete="name" placeholder="Your preferred display name"><small>Shown as your name around the workspace.</small></label>
+                <label class="full">WhatsApp number<input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+254712345678"><small>Optional. Use international format including country code.</small></label>
+                <label class="full">Sign-in email<input id="accountEmail" type="email" disabled><small>Email changes require confirmation. Manage this in Account security.</small></label>
+              </div>
+              <div class="form-footer"><span><i></i> Only your own profile can be updated.</span><button class="button primary" id="saveProfile" type="submit">Save changes <b>↗</b></button></div>
+            </form>
+          </section>
+
+          <aside class="side-stack">
+            <section class="panel account-panel">
+              <div class="panel-heading compact"><div><span class="section-code">02 / ACCOUNT SNAPSHOT</span><h2>Account record</h2></div><span class="panel-icon">▤</span></div>
+              <div class="record-list"><div><span>Account ID</span><strong id="accountId" class="mono">—</strong></div><div><span>Created</span><strong id="createdAt">—</strong></div><div><span>Last sign-in</span><strong id="lastSignIn">—</strong></div><div><span>Email verification</span><strong id="emailStatus">—</strong></div></div>
+              <button id="exportData" class="button secondary full-button" type="button">↓ Export my profile data</button>
+            </section>
+            <section class="panel referral-panel">
+              <div class="panel-heading compact"><div><span class="section-code">03 / COMMUNITY ID</span><h2>Referral code</h2></div><span class="panel-icon">♧</span></div>
+              <p>Your referral code is assigned by the platform and cannot be edited.</p>
+              <div class="ref-code-row"><strong id="referralCode">Loading…</strong><button id="copyReferral" type="button" aria-label="Copy referral code">▣</button></div>
+              <a href="referral.html" class="text-link">Open referral dashboard ↗</a>
+            </section>
+          </aside>
+        </div>
+
+        <section class="panel security-panel">
+          <div class="panel-heading"><div><span class="section-code">04 / CREDENTIAL CONTROL</span><h2>Account security</h2><p>Change your password or request a sign-in email update.</p></div><span class="panel-icon">⌑</span></div>
+          <div class="security-grid">
+            <form id="passwordForm" class="security-card">
+              <div class="security-card-head"><span class="security-icon">⌑</span><div><h3>Change password</h3><p>Use a unique password with at least 12 characters.</p></div></div>
+              <label>New password<input id="newPassword" type="password" minlength="12" autocomplete="new-password" placeholder="At least 12 characters" required></label>
+              <label>Confirm password<input id="confirmPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Repeat new password" required></label>
+              <button class="button secondary" id="changePassword" type="submit">Update password</button><p class="inline-message" id="passwordNotice" role="status"></p>
+            </form>
+            <form id="emailForm" class="security-card">
+              <div class="security-card-head"><span class="security-icon">✉</span><div><h3>Change sign-in email</h3><p>A confirmation process protects changes to your login identity.</p></div></div>
+              <label>New email address<input id="newEmail" type="email" autocomplete="email" placeholder="new-address@example.com" required></label>
+              <div class="email-note">Your current email remains active until the required confirmation is completed.</div>
+              <button class="button secondary" id="changeEmail" type="submit">Request email change</button><p class="inline-message" id="emailNotice" role="status"></p>
+            </form>
+          </div>
+        </section>
+
+        <section class="data-note"><span>✓</span><div><b>Your account data stays under account-level access controls.</b><p>Profile information is loaded from the DEV TOOLBOX profiles table. The database restricts profile reads and updates to the authenticated owner. Referral codes are read-only here. Wallet balances, payment records and tool entitlements are not editable from this page.</p></div></section>
+        <footer class="footer"><span>© <span id="year"></span> DEV TOOLBOX</span><nav><a href="terms.html">Terms</a><a href="privacy-policy.html">Privacy</a><a href="security-policy.html">Security</a><a href="settings.html">Settings</a></nav></footer>
+      </div>
+    </main>
+  </div>
+  <div class="mobile-scrim" id="mobileScrim"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
