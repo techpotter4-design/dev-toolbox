@@ -1,22 +1,14 @@
-DEV TOOLBOX — CHALLENGES SUPABASE FRONTEND UPDATE
+DEV TOOLBOX — GITHUB PRACTICE ARENA
 
-The Supabase database migration has already been applied to project xrkqcvhjbpwlimchkodo.
-The existing challenges.html and challenges.css in the repository are already aligned with the page IDs used by this script.
+Files: github-arena.html, github-arena.css, github-arena.js.
+Live Supabase project: xrkqcvhjbpwlimchkodo
+Tool ID: 9d6d0d5b-77aa-4f8c-aec5-1f2c71e6b7a4
+Access: 100 coins / 7 days.
 
-Install:
-1. Replace the repository's root-level challenges.js with this file.
-2. Commit/push the change.
-3. Refresh challenges.html after signing in.
+The Supabase migration is applied. The tool is registered in public.tools.
+The page uses the existing wallet_get_my_balance and wallet_unlock_tool RPCs.
+Progress and attempts are saved server-side. Exercise answer keys remain in the private schema.
+Only authenticated users can execute the public wrapper RPCs. No service-role key is used.
 
-What changed:
-- Reads the real wallet balance through wallet_get_my_balance().
-- Shows the actual balance_available value instead of displaying "+20 coins" as if it were the wallet balance.
-- Refreshes the wallet balance after the 20-coin reward is issued.
-- Keeps the challenge RPC calls and authenticated-session requirement.
-- Does not change wallet, unlock, payment, or authentication logic.
-
-Database:
-- challenge_get_daily() and challenge_submit_answer(text) are live.
-- The public RPCs are SECURITY INVOKER wrappers; privileged implementations live in private.
-- Anonymous execution is revoked; authenticated execution is granted.
-- The reward is written to the existing private.coin_wallets and private.coin_ledger tables.
+Install the three web files beside dashboard.html and add a dashboard card linking to github-arena.html.
+The exercises are a guided learning environment, not a live Git terminal or GitHub OAuth integration. It does not create repositories, branches, pull requests, or Actions runs on a user's GitHub account.
