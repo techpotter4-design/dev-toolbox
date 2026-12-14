@@ -102,21 +102,53 @@ async request(payload, ticket) {
 }
     
   };
-  function normalizeAi(raw) {
-    if (!raw || typeof raw !== 'object') throw new Error('The AI service returned an unexpected response.');
-    return {
-      summary: S(raw.summary, 5000), explanation: S(raw.explanation, 20000), improvedCode: S(raw.improvedCode, 30000), notes: S(raw.notes, 5000),
-      problems: A(raw.problems, 100).map((p) => ({ title: S(p && p.title, 200), severity: ['error', 'warning', 'info'].includes(p && p.severity) ? p.severity : 'info',
-        line: p && p.line != null ? N(p.line, 0) || null : null, why: S(p && p.why, 1500), fix: S(p && p.fix, 1500) })),
-      mode: S(raw.mode, 20), generatedAt: S(raw.generatedAt, 40) || new Date().toISOString()
-    };
+  
+function normalizeAi(raw) {
+  if (!raw || typeof raw !== 'object') {
+    throw new Error('Unexpected AI response.');
   }
-  function normalizeWallet(w) {
-    w = w || {};
-    return { coins: Number.isFinite(Number(w.coins)) && w.coins !== null ? Number(w.coins) : null,
-      accessStatus: ['active', 'locked', 'expired'].includes(w.accessStatus) ? w.accessStatus : 'unknown',
-      expiresAt: S(w.expiresAt, 40) || null, accountStatus: S(w.accountStatus, 60) || 'Connected', displayName: S(w.displayName, 60) || 'Account' };
-  }
+
+  const a = raw.analysis || raw;
+
+  const severity = value => {
+    const v = String(value || '').toLowerCase();
+    if (['critical', 'high', 'error'].includes(v)) return 'error';
+    if (['medium', 'warning'].includes(v)) return 'warning';
+    return 'info';
+  };
+
+  const notes = [
+    a.confidence ? 'Confidence: ' + a.confidence : '',
+    a.complexity ? 'Complexity: ' + a.complexity : '',
+    ...A(a.limitations, 20).map(x => 'Limitation: ' + S(x, 500)),
+    ...A(a.improvements, 20).map(x =>
+      'Improvement: ' + S(x && x.suggestion, 500)
+    )
+  ].filter(Boolean).join('\n');
+
+  return {
+    summary: S(a.overview || a.summary, 5000),
+    explanation: S(
+      a.beginner_explanation || a.explanation, 20000
+    ),
+    improvedCode: S(a.improvedCode, 30000),
+    notes: S(notes || a.notes, 5000),
+
+    problems: A(a.diagnostics || a.problems, 100).map(p => ({
+      title: S(p && p.title, 200),
+      severity: severity(p && p.severity),
+      line: p && p.line != null ? N(p.line, 0) || null : null,
+      why: S(p && (p.detail || p.why), 1500),
+      fix: S(p && (p.fix || p.suggestion), 1500)
+    })),
+
+    mode: S(raw.mode, 20),
+    generatedAt: S(raw.generatedAt, 40) ||
+      new Date().toISOString()
+  };
+}
+  
+
 
   /* ================= 3. LANGUAGES ================= */
   const LANGUAGES = {
