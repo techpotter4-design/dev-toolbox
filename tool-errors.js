@@ -1143,3 +1143,300 @@ async function explainCode() {
     if (consentBox) consentBox.checked = false;
   }
 }
+
+// ============================================
+// PART 4 — HISTORY, EXPORT, IMPORT + INIT
+// ============================================
+
+async function saveHistoryRecord(analysis) {
+  if (!App.user) return;
+
+  try {
+    const record = {
+      user_id: App.user.id,
+      file_name: App.currentFileName || "untitled",
+      language: App.currentLanguage || "plaintext",
+      analysis
+    };
+
+    const { data, error } = await db
+      .from("code_explainer_history")
+      .insert(record)
+      .select("id, file_name, language, created_at, analysis")
+      .single();
+
+    if (error) throw error;
+
+    App.currentHistoryId = data.id;
+    notify("Report saved to your private history.", "success");
+    await loadHistory();
+  } catch (error) {
+    console.error("History save failed:", error);
+    notify("Analysis completed, but history could not be saved.", "error");
+  }
+}
+
+async function loadHistory() {
+  if (!App.user) return;
+
+  const list = $("#history-list");
+  if (list) list.textContent = "Loading history...";
+
+  try {
+    const { data, error } = await db
+      .from("code_explainer_history")
+      .select("id, file_name, language, created_at, analysis")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    App.history = data || [];
+    renderHistory();
+  } catch (error) {
+    console.error("History loading failed:", error);
+    if (list) list.textContent = "Could not load history.";
+  }
+}
+
+function renderHistory() {
+  const list = $("#history-list");
+  if (!list) return;
+
+  list.replaceChildren();
+
+  if (!App.history.length) {
+    list.textContent = "No saved reports yet.";
+    return;
+  }
+
+  App.history.forEach(record => {
+    const item = document.createElement("article");
+    item.className = "history-item";
+
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "history-open";
+    open.textContent =
+      `${record.file_name} · ${record.language} · ${formatDate(record.created_at)}`;
+
+    open.addEventListener("click", () => {
+      App.currentReport = record.analysis;
+      App.currentFileName = record.file_name;
+      App.currentLanguage = record.language;
+
+      renderAnalysisReport(record.analysis, {
+        findings: [],
+        metrics: {
+          lines: 0,
+          characters: 0,
+          functions: 0,
+          arrowFunctions: 0,
+          singleLineComments: 0
+        }
+      });
+
+      App.currentHistoryId = record.id;
+      closeHistory();
+    });
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "history-delete";
+    remove.textContent = "Delete";
+
+    remove.addEventListener("click", async () => {
+      if (!confirm("Delete this saved report permanently?")) return;
+      await deleteHistoryRecord(record.id);
+    });
+
+    item.append(open, remove);
+    list.appendChild(item);
+  });
+}
+
+async function deleteHistoryRecord(id) {
+  if (!App.user || !id) return;
+
+  try {
+    const { error } = await db
+      .from("code_explainer_history")
+      .delete()
+      .eq("id", id)
+      .eq("user_id", App.user.id);
+
+    if (error) throw error;
+
+    App.history = App.history.filter(item => item.id !== id);
+    renderHistory();
+    notify("History record deleted.", "success");
+  } catch (error) {
+    console.error("History deletion failed:", error);
+    notify("Could not delete this report.", "error");
+  }
+}
+
+function openHistory() {
+  const drawer = $("#history-drawer");
+  if (drawer) drawer.hidden = false;
+  loadHistory();
+}
+
+function closeHistory() {
+  const drawer = $("#history-drawer");
+  if (drawer) drawer.hidden = true;
+}
+
+function exportCurrentReport() {
+  if (!App.currentReport) {
+    notify("There is no report to export.", "error");
+    return;
+  }
+
+  const payload = {
+    application: "DEV TOOLBOX — Code Explainer",
+    exported_at: new Date().toISOString(),
+    file_name: App.currentFileName || "untitled",
+    language: App.currentLanguage || "plaintext",
+    analysis: App.currentReport
+  };
+
+  downloadJson(payload, "code-explainer-report.json");
+}
+
+function exportHistory() {
+  const payload = {
+    application: "DEV TOOLBOX — Code Explainer",
+    exported_at: new Date().toISOString(),
+    reports: App.history
+  };
+
+  downloadJson(payload, "code-explainer-history.json");
+}
+
+function downloadJson(data, filename) {
+  const blob = new Blob(
+    [JSON.stringify(data, null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function importReportFile(file) {
+  if (!file) return;
+
+  if (file.size > 2 * 1024 * 1024) {
+    notify("Import file is too large. Maximum size is 2 MB.", "error");
+    return;
+  }
+
+  try {
+    const parsed = JSON.parse(await file.text());
+    const report = parsed.analysis ? parsed : null;
+
+    if (!report || typeof report.analysis !== "object") {
+      throw new Error("Invalid report format.");
+    }
+
+    App.currentReport = report.analysis;
+    App.currentFileName = report.file_name || "imported-report";
+    App.currentLanguage = report.language || "plaintext";
+
+    renderAnalysisReport(report.analysis, {
+      findings: [],
+      metrics: {
+        lines: 0,
+        characters: 0,
+        functions: 0,
+        arrowFunctions: 0,
+        singleLineComments: 0
+      }
+    });
+
+    notify("Report imported. It has not been saved to cloud history.", "success");
+  } catch (error) {
+    notify(error.message || "Could not import this report.", "error");
+  }
+}
+
+function bindWorkspaceControls() {
+  $("#explain-button")?.addEventListener("click", explainCode);
+  $("#history-button")?.addEventListener("click", openHistory);
+  $("#close-history")?.addEventListener("click", closeHistory);
+  $("#history-close")?.addEventListener("click", closeHistory);
+
+  $("#export-report")?.addEventListener("click", exportCurrentReport);
+  $("#export-history")?.addEventListener("click", exportHistory);
+
+  $("#import-report")?.addEventListener("click", () => {
+    $("#report-import-file")?.click();
+  });
+
+  $("#report-import-file")?.addEventListener("change", event => {
+    const file = event.target.files?.[0];
+    importReportFile(file);
+    event.target.value = "";
+  });
+
+  $("#guide-button")?.addEventListener("click", () => {
+    showElement($("#guide-modal"));
+  });
+
+  $("#close-guide")?.addEventListener("click", () => {
+    hideElement($("#guide-modal"));
+  });
+
+  $("#logout-button")?.addEventListener("click", signOut);
+  $("#sign-out")?.addEventListener("click", signOut);
+
+  $("#refresh-account")?.addEventListener("click", refreshAccount);
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeHistory();
+      hideElement($("#guide-modal"));
+    }
+
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      explainCode();
+    }
+  });
+}
+
+async function initializeWorkspace() {
+  try {
+    bindEditorEvents();
+    bindWorkspaceControls();
+
+    loadSample();
+    updateLineNumbers();
+    updateCursorPosition();
+
+    const authenticated = await requireAuthentication();
+    if (!authenticated) return;
+
+    await refreshAccount();
+    await loadHistory();
+
+    showElement($("#workspace"));
+    hideElement($("#access-gate"));
+
+    appendTerminal("DEV TOOLBOX Code Explainer ready.");
+    appendTerminal("Local static checks are available.");
+    appendTerminal("Cloud explanation requires one-time consent.");
+  } catch (error) {
+    console.error("Workspace initialization failed:", error);
+    notify("The workspace could not initialize. Refresh and try again.", "error");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", initializeWorkspace);
