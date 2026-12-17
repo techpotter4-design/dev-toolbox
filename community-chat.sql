@@ -1,0 +1,14 @@
+-- DEV TOOLBOX Community database deployment record.
+-- Applied directly to Supabase project xrkqcvhjbpwlimchkodo:
+-- 1) community_chat_foundation
+-- 2) community_public_groups_and_join_rules
+-- 3) community_sticker_library
+--
+-- Tables: community_profiles, community_conversations, community_participants,
+-- community_messages, community_attachments, community_reports,
+-- community_lock_settings, community_stickers.
+-- Storage buckets: community-media (private), community-stickers (private).
+-- Wallet product: Community Calling Pass (300 coins / 14 days).
+--
+-- This file is a deployment note, not a second migration to run.
+-- Re-running SQL from this note is unnecessary; schema changes are already live.

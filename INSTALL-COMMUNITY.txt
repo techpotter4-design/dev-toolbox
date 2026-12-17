@@ -1,0 +1,43 @@
+DEV TOOLBOX COMMUNITY INSTALL
+
+1. Upload all files in this package to the ROOT of:
+   https://github.com/techpotter4-design/dev-toolbox
+
+2. Do not place them in a folder. The existing site uses flat root-level files.
+
+3. Add this link inside the WORKSPACE section of dashboard.html:
+   <a class="drawer-link" href="community.html"><span class="nav-icon">◉</span><span>Community</span><kbd>05</kbd></a>
+
+4. Add this link inside the bottom-nav in dashboard.html:
+   <a class="bottom-link" href="community.html"><span class="bottom-icon">◉</span><small>Community</small></a>
+
+5. Supabase database migrations have ALREADY been applied to project:
+   xrkqcvhjbpwlimchkodo
+   Do not run community-chat.sql; it is a deployment note, not a migration.
+
+6. Community uses the existing Supabase publishable key in the browser.
+   No service-role key is required or allowed in frontend code.
+
+7. After GitHub upload and deployment, sign in to DEV TOOLBOX and open:
+   https://dev-toolbox.techpotter4.workers.dev/community.html
+
+CURRENTLY IMPLEMENTED
+- Authenticated member discovery using a separate public-safe community profile table.
+- Private conversations and public/private groups.
+- RLS-protected text messages and private media uploads.
+- Image, video, audio, document and voice-note attachment support.
+- Private sticker library.
+- Separate Community screen-lock page using PBKDF2 password verifier.
+- 300-coin / 14-day Community Calling Pass is registered in the existing tools/wallet system.
+
+NOT YET PRODUCTION-READY
+- Voice/video calls: the calling pass and UI exist, but the actual WebRTC call engine,
+  TURN relay credentials and signaling service have not been deployed.
+- The lock is a browser/app-level privacy gate, NOT end-to-end encryption.
+- Group moderation, block/report admin review, message reactions, typing indicators,
+  read receipts, message search, and notification delivery are not yet complete.
+
+IMPORTANT
+GitHub write access from this assistant returned HTTP 403 (Resource not accessible by integration).
+The files are therefore supplied as a ZIP for manual upload. The Supabase database changes
+were successfully applied and verified separately.
