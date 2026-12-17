@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const db=window.supabase.createClient("https://xrkqcvhjbpwlimchkodo.supabase.co","sb_publishable_0EA48XrrGnfPE1FhNw4vQ_wquyKdi2",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const db=window.supabase.createClient("https://xrkqcvhjbpwlimchkodo.supabase.co","sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user=null,active=null,conversations=[],members=[],stickers=[],realtime=null,chatFilter="all",unlocked=false,previewUrl=null;
 const initials=s=>String(s||"DT").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
