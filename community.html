@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111d"><title>Community | DEV TOOLBOX</title>
+<link rel="stylesheet" href="community.css">
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <a class="brand" href="dashboard.html"><span class="brand-mark">DT</span><span>DEV TOOLBOX<small>COMMUNITY</small></span></a>
+  <div class="top-actions">
+    <span class="online-label"><i></i> COMMUNITY</span>
+    <button id="notificationButton" class="icon-btn notification-btn" aria-label="Notifications">♧<b id="notificationCount" hidden>0</b></button>
+    <button id="profileButton" class="profile-chip"><span id="myAvatar" class="avatar">U</span><span id="myName">My profile</span></button>
+    <a class="exit-link" href="dashboard.html">Exit</a>
+  </div>
+</header>
+
+<main class="workspace">
+<section class="page-view active" id="view-chats">
+  <div class="chat-layout">
+    <aside class="inbox-panel">
+      <div class="section-head"><div><span class="eyebrow">YOUR SPACE</span><h1>Messages</h1></div><button id="newChatButton" class="round-action" title="Find a member">＋</button></div>
+      <label class="searchbox"><span>⌕</span><input id="memberSearch" type="search" placeholder="Search conversations"></label>
+      <div class="quick-filters">
+        <button class="filter-pill active" data-chat-filter="all">All</button>
+        <button class="filter-pill" data-chat-filter="private">Direct</button>
+        <button class="filter-pill" data-chat-filter="group">Groups</button>
+      </div>
+      <div id="conversationList" class="conversation-list"><div class="loading">Loading conversations…</div></div>
+      <div class="discover-shortcut"><span class="shortcut-icon">✦</span><span><strong>Find your people</strong><small>Discover developers and code lovers</small></span><button data-go="discover">Explore ↗</button></div>
+    </aside>
+
+    <section class="conversation-panel">
+      <div id="chatEmpty" class="empty-state"><div class="empty-art"><span>{ }</span><i>✦</i></div><span class="eyebrow">DEV TOOLBOX COMMUNITY</span><h2>Ideas move faster together.</h2><p>Choose a conversation, find a developer, or join a group to get started.</p><button class="primary-btn" data-go="discover">Discover people</button></div>
+      <div id="chatView" hidden>
+        <header class="chat-header"><button id="backToChats" class="back-btn">←</button><span id="chatAvatar" class="avatar large-avatar">DT</span><div class="chat-heading"><strong id="chatTitle">Conversation</strong><small id="chatSubtitle">Community member</small></div></header>
+        <div id="messages" class="messages"></div>
+        <div id="stickerTray" class="sticker-tray" hidden><div class="tray-head"><strong>Your stickers</strong><button id="createStickerShortcut">＋ Create</button><button id="closeStickerTray">×</button></div><div id="trayStickers" class="tray-grid"></div></div>
+        <div class="composer-wrap">
+          <div class="composer-tools"><label class="tool-btn">＋<input id="fileInput" type="file" hidden accept="image/*,video/*,audio/*,.pdf,.txt,.zip"></label><button id="stickerButton" class="tool-btn">▧</button><button id="recordVoice" class="tool-btn">🎙</button><span id="uploadState"></span></div>
+          <form id="messageForm" class="composer"><textarea id="messageInput" rows="1" maxlength="5000" placeholder="Write a message…"></textarea><button class="send-btn" aria-label="Send">➤</button></form>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="page-view" id="view-groups">
+ <div class="content-page"><div class="page-intro"><span class="eyebrow">BUILD TOGETHER</span><h1>Groups</h1><p>Find your crew, exchange ideas and work through technical challenges together.</p></div>
+  <section class="surface create-group"><div><span class="eyebrow">START A SPACE</span><h2>Create a group</h2><p>Create a public group people can discover or a private group for invited members.</p></div>
+   <form id="createGroupForm"><input id="groupName" maxlength="100" required placeholder="Group name"><textarea id="groupAbout" maxlength="240" placeholder="What will your group be about?"></textarea><select id="groupVisibility"><option value="true">Public — discoverable</option><option value="false">Private — invite only</option></select><button class="primary-btn">Create group</button><small id="groupNotice" class="notice"></small></form>
+  </section>
+  <div class="section-head"><h2>Joined groups</h2></div><div id="myGroups" class="group-grid"></div>
+  <div class="section-head"><h2>Discover groups</h2></div><div id="publicGroups" class="group-grid"></div>
+ </div>
+</section>
+
+<section class="page-view" id="view-stickers">
+ <div class="content-page"><div class="page-intro"><span class="eyebrow">MAKE IT YOURS</span><h1>Sticker studio</h1><p>Create a sticker from your own image, save it, then send it in any conversation.</p></div>
+  <section class="surface sticker-maker"><div class="maker-preview" id="stickerPreview"><span>▧</span><small>Your sticker preview</small></div>
+   <form id="stickerForm"><label class="upload-label">Choose an image<input id="stickerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label><input id="stickerCaption" maxlength="80" placeholder="Add a caption (optional)"><button class="primary-btn">Save sticker</button><small id="stickerNotice" class="notice"></small></form>
+  </section>
+  <div class="section-head"><h2>Saved stickers</h2><span class="muted" id="stickerCount"></span></div><div id="stickerGrid" class="sticker-library"></div>
+ </div>
+</section>
+
+<section class="page-view" id="view-filters">
+ <div class="content-page"><div class="page-intro"><span class="eyebrow">MAKE DISCOVERY USEFUL</span><h1>Filters</h1><p>Filter discoverable members using profile information they have shared.</p></div>
+  <section class="surface filter-surface"><label class="field-label">Name or username<input id="filterSearch" type="search" placeholder="Search members"></label><label class="field-label">Profile type<select id="discoverFilter"><option value="all">All discoverable profiles</option><option value="with-bio">Profiles with a bio</option></select></label><button id="applyFilters" class="primary-btn">Apply filters</button></section><div id="filteredMembers" class="people-grid"></div>
+ </div>
+</section>
+
+<section class="page-view" id="view-discover">
+ <div class="content-page"><div class="page-intro discover-intro"><div><span class="eyebrow">MEET THE COMMUNITY</span><h1>Discover</h1><p>Find developers, learners and people who love building with code.</p></div><label class="searchbox discover-search"><span>⌕</span><input id="discoverSearch" type="search" placeholder="Search people"></label></div>
+  <div class="discover-banner"><div><span class="eyebrow">THE NEXT COLLABORATION STARTS HERE</span><h2>Find people who build.</h2><p>Explore members who have chosen to be discoverable.</p></div><span class="banner-code">{ community }</span></div>
+  <div class="section-head"><h2>People to meet</h2><span class="muted" id="memberCount"></span></div><div id="discoverMembers" class="people-grid"></div>
+ </div>
+</section>
+</main>
+
+<nav class="bottom-nav" aria-label="Community navigation">
+ <button class="nav-item active" data-tab="chats"><span>◉</span><small>Chats</small></button>
+ <button class="nav-item" data-tab="groups"><span>♧</span><small>Groups</small></button>
+ <button class="nav-item" data-tab="stickers"><span>▧</span><small>Stickers</small></button>
+ <button class="nav-item" data-tab="filters"><span>☷</span><small>Filters</small></button>
+ <button class="nav-item" data-tab="discover"><span>⌕</span><small>Discover</small></button>
+</nav>
+</div>
+
+<aside id="notificationPanel" class="notification-panel" hidden><div class="notification-head"><div><span class="eyebrow">YOUR UPDATES</span><h2>Notifications</h2></div><button id="closeNotifications" class="icon-btn">×</button></div><div id="notificationList"></div></aside>
+
+<div id="lockGate" class="gate"><div class="gate-card"><div class="gate-mark">DT</div><span class="eyebrow">PRIVATE COMMUNITY ACCESS</span><h1 id="gateTitle">Community is locked</h1><p id="gateDescription">Enter your Community password to continue.</p><form id="gateForm"><input id="gatePassword" type="password" minlength="10" autocomplete="current-password" placeholder="Community password" required><input id="gateConfirm" type="password" minlength="10" autocomplete="new-password" placeholder="Confirm password" hidden><button class="primary-btn" id="gateSubmit">Unlock Community</button></form><small id="gateNotice" class="notice"></small><a href="dashboard.html" class="gate-exit">Return to dashboard</a></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="community.js"></script>
+</body></html>
