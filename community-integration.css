@@ -1,0 +1,19 @@
+/* Supabase-backed Community history */
+.history-entry,.video-history-entry{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-width:0;padding:12px;border:1px solid var(--line);border-radius:13px;
+  background:var(--panel);overflow:hidden
+}
+.history-entry-main,.history-entry-meta{display:flex;flex-direction:column;gap:4px;min-width:0}
+.history-entry-main strong,.video-history-entry strong{font-size:13px;overflow-wrap:anywhere}
+.history-entry-main small,.history-entry-meta small,.history-entry-meta time,
+.video-history-entry small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.history-entry-meta{text-align:right;flex:none}
+.video-history-entry{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);align-items:center}
+.video-history-entry video{display:block;width:100%;max-height:180px;border-radius:10px;background:#050a12}
+@media(max-width:560px){
+ .history-entry{align-items:flex-start}
+ .history-entry-meta time{max-width:125px}
+ .video-history-entry{grid-template-columns:1fr}
+ .video-history-entry video{max-height:220px}
+}

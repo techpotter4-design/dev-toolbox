@@ -1,0 +1,47 @@
+DEV TOOLBOX COMMUNITY — SUPABASE INTEGRATION
+
+Files:
+- community-integration.js: button wiring, durable call history, shared-video history.
+- community-integration.css: history display styling.
+- community_call_history_and_policy_alignment.sql: first additive DB migration.
+- community_call_signal_and_history_access.sql: call access policy migration.
+
+DATABASE STATUS
+Both SQL migrations have already been applied to Supabase project xrkqcvhjbpwlimchkodo.
+The existing messages, profiles, reactions, attachment buckets, wallet, and call-pass data were not dropped or reset.
+The new history table contains 2 backfilled call records from existing call-signalling events.
+The community_call_history table is enabled for RLS and Realtime.
+
+REQUIRED MANUAL INTEGRATION
+1. In community.js, find the line that creates `const db = window.supabase.createClient(...)`.
+   Immediately after it, add:
+   window.communityDB = db;
+
+2. In community.js, find the `init()` function. After the PIN gate has passed
+   (after the line `if(sessionStorage.getItem("community_unlocked:"+user.id)!=="1")return;`),
+   add:
+   window.communityUser = user;
+   document.dispatchEvent(new Event("community-authenticated"));
+
+3. In the successful PIN-unlock handler, immediately after:
+   `sessionStorage.setItem("community_unlocked:"+user.id,"1");`
+   add:
+   window.communityUser = user;
+   document.dispatchEvent(new Event("community-authenticated"));
+
+4. In community.html, after the existing community.css link, add:
+   <link rel="stylesheet" href="community-integration.css">
+
+5. In community.html, after the existing community-history-ui.js script, add:
+   <script src="community-integration.js"></script>
+
+WHY THE TWO JS HOOKS MATTER
+The existing Community client and authenticated user are exposed only after the PIN gate passes.
+This lets the integration module reuse the existing authenticated Supabase client instead of creating
+a second auth client or bypassing the Community PIN.
+
+KNOWN TEST LIMIT
+The database and source wiring have not yet been tested with two separate signed-in accounts/devices.
+Before production use, test text send/receive, file upload/playback, reactions, group posting restrictions,
+audio call, video call, missed/declined calls, and call-history visibility from both accounts.
+The current WebRTC setup uses public STUN servers only; some carrier/NAT networks may still need TURN.
