@@ -12,18 +12,41 @@ function setupPinGroups(){
         if(input.value&&digits[i+1])digits[i+1].focus();
       });
       input.addEventListener("keydown",e=>{
-        if(e.key==="Backspace"&&!input.value&&digits[i-1]){digits[i-1].focus();digits[i-1].value="";sync();e.preventDefault()}
+        if(e.key==="Backspace"&&!input.value&&digits[i-1]){
+          digits[i-1].focus();digits[i-1].value="";sync();e.preventDefault();
+        }
         if(e.key==="ArrowLeft"&&digits[i-1])digits[i-1].focus();
         if(e.key==="ArrowRight"&&digits[i+1])digits[i+1].focus();
+        if(e.key==="Enter"){
+          e.preventDefault();
+          $("pinForm")?.requestSubmit();
+        }
       });
       input.addEventListener("paste",e=>{
         const value=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,4);
-        if(!value)return;e.preventDefault();
-        [...value].forEach((v,j)=>{if(digits[j])digits[j].value=v});
-        sync();digits[Math.min(value.length,3)].focus();
+        if(!value)return;
+        e.preventDefault();
+        digits.forEach((d,j)=>d.value=value[j]||"");
+        sync();
+        digits[Math.min(value.length,3)].focus();
       });
     });
   }
+}
+function setupPinUnlock(){
+  const button=$("pinSubmit"),form=$("pinForm");
+  if(!button||!form)return;
+  button.type="button";
+  button.addEventListener("click",e=>{
+    e.preventDefault();
+    const pin=$("pin"),confirmPin=$("pinConfirm");
+    const digits=form.querySelector('[data-pin-group="pin"]');
+    if(pin)pin.value=[...(digits?.querySelectorAll(".pin-digit")||[])].map(x=>x.value).join("");
+    const confirmGroup=form.querySelector('[data-pin-group="pinConfirm"]');
+    if(confirmPin&&confirmGroup)
+      confirmPin.value=[...confirmGroup.querySelectorAll(".pin-digit")].map(x=>x.value).join("");
+    form.requestSubmit();
+  });
 }
 function setupMessageHandler(){
   const messages=$("messages");if(!messages)return;
@@ -51,7 +74,6 @@ function setupMessageHandler(){
     const row=e.target.closest("[data-message-id]");
     if(!row||e.target.closest("button,a,audio,video"))return;
     hold={x:e.clientX,y:e.clientY,row};
-    clearTimeout(hold.timer);
     hold.timer=setTimeout(()=>{
       if(!hold)return;
       const fake={target:hold.row,clientX:Math.min(innerWidth-220,Math.max(8,hold.x)),clientY:Math.min(innerHeight-80,Math.max(70,hold.y)),preventDefault(){}};
@@ -61,7 +83,9 @@ function setupMessageHandler(){
   },{passive:true});
   ["pointerup","pointercancel","pointermove"].forEach(type=>messages.addEventListener(type,e=>{
     if(!hold)return;
-    if(type!=="pointerup"&&(Math.abs(e.clientX-hold.x)>12||Math.abs(e.clientY-hold.y)>12)){clearTimeout(hold.timer);hold=null}
+    if(type!=="pointerup"&&(Math.abs(e.clientX-hold.x)>12||Math.abs(e.clientY-hold.y)>12)){
+      clearTimeout(hold.timer);hold=null;
+    }
     if(type==="pointerup"){clearTimeout(hold.timer);hold=null}
   },{passive:true}));
   messages.addEventListener("click",e=>{
@@ -87,10 +111,25 @@ function setupBottomNav(){
   document.querySelectorAll("[data-community-nav]").forEach(btn=>btn.addEventListener("click",()=>{
     const target=btn.dataset.communityNav;
     document.querySelectorAll(".community-nav-item").forEach(x=>x.classList.toggle("is-active",x===btn));
-    if(target==="chats"){const back=$("backToList");if(back)back.click();document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-empty"));$("app")?.classList.remove("chat-open")}
+    if(target==="chats"){
+      const back=$("backToList");if(back)back.click();
+      document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-empty"));
+      $("app")?.classList.remove("chat-open");
+    }
     if(target==="groups")document.querySelector('[data-view="groups"]')?.click();
     if(target==="discover")document.querySelector('[data-view="discover"]')?.click();
   }));
 }
-document.addEventListener("DOMContentLoaded",()=>{setupPinGroups();setupMessageHandler();setupBottomNav();const confirmInput=$("pinConfirm"),wrap=$("pinConfirmWrap");if(confirmInput&&wrap){const obs=new MutationObserver(()=>{wrap.hidden=confirmInput.hidden});obs.observe(confirmInput,{attributes:true,attributeFilter:["hidden"]});wrap.hidden=confirmInput.hidden}});
+document.addEventListener("DOMContentLoaded",()=>{
+  setupPinGroups();
+  setupPinUnlock();
+  setupMessageHandler();
+  setupBottomNav();
+  const confirmInput=$("pinConfirm"),wrap=$("pinConfirmWrap");
+  if(confirmInput&&wrap){
+    const obs=new MutationObserver(()=>{wrap.hidden=confirmInput.hidden});
+    obs.observe(confirmInput,{attributes:true,attributeFilter:["hidden"]});
+    wrap.hidden=confirmInput.hidden;
+  }
+});
 })();
