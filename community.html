@@ -3,119 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#101827">
 <title>Community | DEV TOOLBOX</title>
 <link rel="stylesheet" href="community.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<div class="app-shell" id="appShell">
-  <header class="topbar" id="topbar">
-    <a class="brand" href="dashboard.html" aria-label="DEV TOOLBOX dashboard">
-      <span class="brand-symbol">DT</span><span class="brand-copy">DEV TOOLBOX<small>COMMUNITY</small></span>
-    </a>
-    <div class="topbar-actions">
-      <label class="global-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg><input id="globalSearch" type="search" placeholder="Search people and groups" aria-label="Search people and groups"></label>
-      <button class="icon-button" id="pushButton" title="Enable phone notifications" aria-label="Enable phone notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg></button>
-      <button class="icon-button notification-button" id="notificationButton" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><b id="notificationCount" hidden>0</b></button>
-      <button class="profile-button" id="profileButton"><span class="avatar" id="myAvatar">U</span><span id="myName">Account</span></button>
-      <a class="exit-button" href="dashboard.html">Exit</a>
+<div class="app" id="app">
+  <header class="topbar">
+    <a class="brand" href="dashboard.html"><span class="brand-mark">DT</span><span>Community<small>DEV TOOLBOX</small></span></a>
+    <div class="top-actions">
+      <a class="wallet" href="wallet.html">◈ <b id="walletBalance">—</b><small>COINS</small></a>
+      <button class="icon-btn" id="notificationsBtn" aria-label="Notifications">♧</button>
+      <a class="icon-btn" href="profile.html" aria-label="Profile">◎</a>
     </div>
   </header>
 
-  <main class="main-content" id="mainContent">
-    <section class="page-view active" id="view-chats">
-      <div class="inbox-layout">
-        <aside class="inbox-panel">
-          <div class="panel-heading"><div><span class="eyebrow">YOUR COMMUNITY</span><h1>Messages</h1></div><button class="round-button" id="newChatButton" aria-label="Start a new chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button></div>
-          <label class="search-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg><input id="conversationSearch" type="search" placeholder="Search conversations"></label>
-          <div class="segmented-filters"><button class="selected" data-chat-filter="all">All</button><button data-chat-filter="private">Direct</button><button data-chat-filter="group">Groups</button></div>
-          <div id="conversationList" class="conversation-list"><div class="loading-state">Loading conversations…</div></div>
-          <button class="ai-shortcut" id="aiShortcut"><span class="ai-mark">AI</span><span><strong>Anonymous AI</strong><small>Ask a question privately</small></span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button>
-        </aside>
-        <section class="inbox-placeholder" id="inboxPlaceholder">
-          <div class="placeholder-mark"><span>DT</span></div><span class="eyebrow">DEV TOOLBOX COMMUNITY</span><h2>Good conversations build better things.</h2><p>Choose a conversation or find someone to connect with.</p>
-          <button class="primary-button" id="discoverFromEmpty">Find people</button>
-        </section>
-      </div>
-    </section>
+  <main class="workspace">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head"><div><p class="eyebrow">YOUR COMMUNITY</p><h1>Messages</h1></div><button class="primary-btn" id="newChat">＋ New</button></div>
+      <label class="search"><span>⌕</span><input id="searchChats" type="search" placeholder="Search conversations"></label>
+      <div class="filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="private">People</button><button class="filter" data-filter="group">Groups</button></div>
+      <div class="conversation-list" id="conversationList"><p class="muted pad">Loading conversations…</p></div>
+      <div class="sidebar-footer"><button data-view="discover">Discover members</button><button data-view="groups">Groups</button><a href="anonymous.html">Anonymous AI ↗</a></div>
+    </aside>
 
-    <section class="page-view" id="view-groups">
-      <div class="page-container">
-        <div class="page-heading"><div><span class="eyebrow">BUILD TOGETHER</span><h1>Groups</h1><p>Focused spaces for collaboration, learning and technical discussion.</p></div><button class="primary-button" id="openCreateGroup">Create group</button></div>
-        <div class="group-section"><h2>Your groups</h2><div class="group-grid" id="myGroups"></div></div>
-        <div class="group-section"><h2>Discover groups</h2><div class="group-grid" id="publicGroups"></div></div>
-      </div>
-    </section>
-
-    <section class="page-view" id="view-stickers">
-      <div class="page-container">
-        <div class="page-heading"><div><span class="eyebrow">PERSONAL COLLECTION</span><h1>Stickers</h1><p>Create and save your own stickers to use in conversations.</p></div></div>
-        <section class="surface sticker-studio"><div class="sticker-preview" id="stickerPreview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg><span>Preview</span></div><form id="stickerForm"><label class="upload-control">Choose image<input id="stickerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label><input id="stickerCaption" maxlength="80" placeholder="Caption (optional)"><button class="primary-button">Save sticker</button><small id="stickerNotice" class="form-notice"></small></form></section>
-        <div class="section-title"><h2>Your collection</h2><span id="stickerCount">0 saved</span></div><div class="sticker-grid" id="stickerGrid"></div>
-      </div>
-    </section>
-
-    <section class="page-view" id="view-discover">
-      <div class="page-container">
-        <div class="page-heading discover-heading"><div><span class="eyebrow">MEET THE COMMUNITY</span><h1>Discover people</h1><p>Find registered DEV TOOLBOX members and start a conversation.</p></div></div>
-        <label class="search-field discover-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg><input id="discoverSearch" type="search" placeholder="Search by name or username"></label>
-        <div class="section-title"><h2>Members</h2><span id="memberCount"></span></div><div class="people-grid" id="discoverMembers"></div>
-      </div>
+    <section class="main-panel">
+      <section class="view active" id="view-empty">
+        <div class="welcome"><div class="welcome-icon">✦</div><p class="eyebrow">DEV TOOLBOX COMMUNITY</p><h2>Connect. Share. Build.</h2><p>Choose a conversation or discover a member to start chatting.</p><button class="primary-btn" id="discoverCta">Find members</button></div>
+      </section>
+      <section class="view" id="view-chat">
+        <header class="chat-header">
+          <button class="icon-btn mobile-back" id="backToList" aria-label="Back">‹</button>
+          <div class="avatar" id="chatAvatar">DT</div>
+          <div class="chat-heading"><strong id="chatTitle">Conversation</strong><small id="chatSubtitle">Community member</small></div>
+          <div class="chat-actions">
+            <button class="icon-btn" id="voiceCallButton" title="Audio call" aria-label="Audio call">☎</button>
+            <button class="icon-btn" id="videoCallButton" title="Video call" aria-label="Video call">▣</button>
+            <button class="icon-btn" id="groupOptions" title="Group settings" hidden>•••</button>
+          </div>
+        </header>
+        <div class="messages" id="messages" aria-live="polite"><p class="muted">Loading messages…</p></div>
+        <div class="reply-preview" id="replyPreview" hidden><div><small>Replying to</small><span id="replyText"></span></div><button id="cancelReply">×</button></div>
+        <div class="composer-wrap">
+          <label class="attach-btn" title="Attach file">＋<input id="fileInput" type="file" accept="image/*,video/*,audio/*,.pdf,.txt,.zip"></label>
+          <form id="messageForm"><textarea id="messageInput" rows="1" maxlength="5000" placeholder="Write a message…" aria-label="Write a message"></textarea><button class="send-btn" aria-label="Send">➤</button></form>
+        </div>
+        <div class="message-menu" id="messageMenu" hidden>
+          <button data-action="reply">Reply</button><button data-action="copy">Copy</button><button data-action="forward">Forward</button><button data-action="edit">Edit</button><button data-action="delete">Delete</button>
+        </div>
+      </section>
+      <section class="view content-view" id="view-discover">
+        <div class="content-head"><p class="eyebrow">MEET THE COMMUNITY</p><h2>Discover members</h2><input id="memberSearch" class="search-input" placeholder="Search name or username"></div>
+        <div id="members" class="member-list"><p class="muted">Loading members…</p></div>
+      </section>
+      <section class="view content-view" id="view-groups">
+        <div class="content-head"><p class="eyebrow">COMMUNITY SPACES</p><h2>Groups</h2><button class="primary-btn" id="createGroup">＋ Create group</button></div>
+        <div id="groups" class="member-list"></div>
+      </section>
     </section>
   </main>
-
-  <nav class="bottom-nav" id="bottomNav" aria-label="Community navigation">
-    <button class="nav-item active" data-tab="chats"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.4A7.5 7.5 0 1 1 20 11.5Z"></path></svg><span>Chats</span></button>
-    <button class="nav-item" data-tab="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a4 4 0 0 1 3 4v2"></path></svg><span>Groups</span></button>
-    <button class="nav-item" data-tab="stickers"><svg viewBox="0 0 24 24"><path d="M20 13V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"></path><path d="M14 21v-5a2 2 0 0 1 2-2h5M14 21l7-7"></path></svg><span>Stickers</span></button>
-    <button class="nav-item" data-tab="discover"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"></circle><path d="m16 16 5 5"></path></svg><span>Discover</span></button>
-  </nav>
 </div>
-
-<!-- Full-screen conversation: the dashboard chrome is intentionally hidden while this is open. -->
-<section class="chat-screen" id="chatScreen" hidden>
-  <header class="chat-topbar">
-    <button class="icon-button back-button" id="backToInbox" aria-label="Back to conversations"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button>
-    <span class="avatar chat-avatar" id="chatAvatar">U</span>
-    <div class="chat-title-wrap"><strong id="chatTitle">Conversation</strong><small id="chatSubtitle">Community member</small></div>
-    <div class="chat-actions">
-      <button class="icon-button" id="voiceCallButton" aria-label="Voice call" title="Voice call"><svg viewBox="0 0 24 24"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 3a14 14 0 0 1-7-7l3-2-2-6Z"></path></svg></button>
-      <button class="icon-button" id="videoCallButton" aria-label="Video call" title="Video call"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="m16 10 5-3v10l-5-3"></path></svg></button>
-      <button class="icon-button" id="chatMoreButton" aria-label="Conversation options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></button>
-    </div>
-  </header>
-  <div class="group-wallpaper" id="groupWallpaper"></div>
-  <main class="message-scroll" id="messages" aria-live="polite"></main>
-  <div class="reply-preview" id="replyPreview" hidden><div><small>Replying to</small><span id="replyPreviewText"></span></div><button id="cancelReply" aria-label="Cancel reply">×</button></div>
-  <div class="sticker-tray" id="stickerTray" hidden><div class="tray-heading"><strong>Your stickers</strong><button id="closeStickerTray">×</button></div><div id="trayStickers" class="tray-stickers"></div></div>
-  <footer class="composer-area">
-    <div class="composer-tools">
-      <label class="tool-icon" title="Attach media"><svg viewBox="0 0 24 24"><path d="m20.5 11.5-8.8 8.8a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"></path></svg><input id="fileInput" type="file" accept="image/*,video/*,audio/*,.pdf,.txt,.zip"></label>
-      <button class="tool-icon" id="stickerButton" title="Stickers" aria-label="Stickers"><svg viewBox="0 0 24 24"><path d="M20 13V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"></path><path d="M14 21v-5a2 2 0 0 1 2-2h5M14 21l7-7"></path></svg></button>
-      <button class="tool-icon" id="recordVoice" title="Record voice note" aria-label="Record voice note"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"></path></svg></button>
-    </div>
-    <form class="message-composer" id="messageForm"><textarea id="messageInput" rows="1" maxlength="5000" placeholder="Message…" aria-label="Message"></textarea><button class="send-button" aria-label="Send message"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg></button></form>
-    <small id="uploadState" class="upload-state"></small>
-  </footer>
-  <div class="message-context" id="messageContext" hidden><button data-message-action="reply">Reply</button><button data-message-action="copy">Copy</button><button data-message-action="forward">Forward</button><button data-message-action="edit">Edit</button><button data-message-action="delete">Delete</button></div>
-</section>
-
-<aside class="notification-drawer" id="notificationPanel" hidden><div class="drawer-heading"><div><span class="eyebrow">UPDATES</span><h2>Notifications</h2></div><button class="icon-button" id="closeNotifications" aria-label="Close notifications">×</button></div><div id="notificationList"></div></aside>
 
 <div class="modal-backdrop" id="modalBackdrop" hidden>
-  <section class="modal-card" id="groupModal" hidden><div class="modal-heading"><div><span class="eyebrow">COMMUNITY SPACE</span><h2 id="groupModalTitle">Create a group</h2></div><button class="icon-button" data-close-modal aria-label="Close">×</button></div>
-    <form id="createGroupForm" class="modal-form"><label>Group name<input id="groupName" maxlength="100" required></label><label>Description<textarea id="groupAbout" maxlength="240"></textarea></label><label>Visibility<select id="groupVisibility"><option value="true">Public — anyone can find and join</option><option value="false">Private — invite link only</option></select></label><label>Who can send messages?<select id="groupPostingMode"><option value="everyone">All members</option><option value="admins">Admins only</option></select></label><button class="primary-button">Create group</button><small id="groupNotice" class="form-notice"></small></form>
+  <section class="modal" id="groupModal">
+    <button class="modal-close" data-close>×</button><p class="eyebrow">COMMUNITY SPACE</p><h2>Create a group</h2>
+    <form id="groupForm"><label>Group name<input id="groupName" maxlength="100" required></label><label>Description<textarea id="groupDescription" maxlength="240"></textarea></label><label>Visibility<select id="groupVisibility"><option value="true">Public</option><option value="false">Private · invite link</option></select></label><label>Who can post?<select id="postingMode"><option value="everyone">Everyone</option><option value="admins">Admins only</option></select></label><button class="primary-btn">Create group</button></form>
   </section>
-  <section class="modal-card" id="groupSettingsModal" hidden><div class="modal-heading"><div><span class="eyebrow">GROUP ADMINISTRATION</span><h2>Group settings</h2></div><button class="icon-button" data-close-modal aria-label="Close">×</button></div>
-    <form id="groupSettingsForm" class="modal-form"><label>Group name<input id="settingsGroupName" maxlength="100" required></label><label>Description<textarea id="settingsGroupAbout" maxlength="240"></textarea></label><label>Posting permissions<select id="settingsPostingMode"><option value="everyone">All members can message</option><option value="admins">Admins only</option></select></label><label>Group picture<input id="groupAvatarFile" type="file" accept="image/*"></label><label>Chat wallpaper<input id="groupWallpaperFile" type="file" accept="image/*"></label><button class="primary-button">Save group settings</button><button type="button" class="secondary-button" id="copyInviteLink">Copy invite link</button><small id="settingsNotice" class="form-notice"></small></form>
+  <section class="modal call-modal" id="callModal" hidden>
+    <button class="modal-close" id="closeCall">×</button><p class="eyebrow" id="callKind">VOICE CALL</p><h2 id="callStatus">Calling…</h2>
+    <div class="call-stage"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video></div>
+    <div class="call-controls"><button id="muteCall">Mute</button><button class="danger" id="hangupCall">End call</button><button id="acceptCall" hidden>Answer</button><button id="declineCall" hidden>Decline</button></div>
+    <small class="muted">Calls require microphone/camera permission and a reliable WebRTC network path. STUN alone cannot guarantee connections on every network.</small>
   </section>
-  <section class="modal-card" id="forwardModal" hidden><div class="modal-heading"><div><span class="eyebrow">SHARE MESSAGE</span><h2>Forward to…</h2></div><button class="icon-button" data-close-modal aria-label="Close">×</button></div><div id="forwardList" class="forward-list"></div></section>
-  <section class="modal-card call-modal" id="callModal" hidden><div class="modal-heading"><div><span class="eyebrow">PRIVATE CALL</span><h2 id="callTitle">Voice call</h2></div><button class="icon-button" id="closeCallModal" aria-label="Close">×</button></div><div class="call-stage"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video><div id="callStatus">Connecting…</div></div><div class="call-controls"><button id="muteCall" class="secondary-button">Mute</button><button id="hangupCall" class="danger-button">End call</button></div><small class="form-notice">Calls require a valid 14-day pass (300 coins). Connection quality depends on network and TURN relay configuration.</small></section>
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<div class="pin-gate" id="lockGate" hidden><div class="pin-card"><div class="pin-logo">DT</div><span class="eyebrow">PRIVATE COMMUNITY ACCESS</span><h1 id="gateTitle">Community is locked</h1><p id="gateDescription">Enter your 4-digit PIN to continue.</p><form id="gateForm"><div class="pin-grid" id="pinGrid"><input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="PIN digit 1"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 2"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 3"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 4"></div><div class="pin-grid confirm-grid" id="confirmPinGrid" hidden><input inputmode="numeric" maxlength="1" aria-label="Confirm PIN digit 1"><input inputmode="numeric" maxlength="1" aria-label="Confirm PIN digit 2"><input inputmode="numeric" maxlength="1" aria-label="Confirm PIN digit 3"><input inputmode="numeric" maxlength="1" aria-label="Confirm PIN digit 4"></div><div class="legacy-box" id="legacyBox" hidden><label>Previous Community password<input id="legacyPassword" type="password" autocomplete="current-password" placeholder="Enter your old password"></label></div><button class="primary-button" id="gateSubmit">Unlock Community</button></form><button class="text-button" id="legacyToggle" hidden>Convert my previous password to a 4-digit PIN</button><small id="gateNotice" class="form-notice"></small><a class="gate-exit" href="dashboard.html">Return to DEV TOOLBOX</a></div></div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<aside class="toast" id="toast" role="status"></aside>
+<div class="pin-gate" id="lockGate" hidden><form id="pinForm" class="pin-card"><p class="eyebrow">PRIVATE COMMUNITY ACCESS</p><h2 id="pinTitle">Community is locked</h2><p id="pinDescription">Enter your four-digit PIN.</p><input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required><input id="pinConfirm" inputmode="numeric" maxlength="4" placeholder="Confirm PIN" hidden><button class="primary-btn" id="pinSubmit">Unlock</button><small id="pinNotice" class="muted"></small><a href="dashboard.html">Back to dashboard</a></form></div>
 <script src="community.js"></script>
-</body></html>
+</body>
+</html>
