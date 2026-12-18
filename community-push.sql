@@ -1,5 +1,7 @@
 -- DEV TOOLBOX COMMUNITY: browser push subscriptions
 -- Run once in Supabase SQL Editor for project xrkqcvhjbpwlimchkodo.
+-- The Edge Function uses the service role key server-side; clients can only
+-- manage their own subscriptions through the policies below.
 
 create table if not exists public.community_push_subscriptions (
   id uuid primary key default gen_random_uuid(),
@@ -21,23 +23,23 @@ alter table public.community_push_subscriptions enable row level security;
 revoke all on public.community_push_subscriptions from anon;
 grant select, insert, update, delete on public.community_push_subscriptions to authenticated;
 
-drop policy if exists "Users read their own push subscriptions" on public.community_push_subscriptions;
+ drop policy if exists "Users read their own push subscriptions" on public.community_push_subscriptions;
 create policy "Users read their own push subscriptions"
   on public.community_push_subscriptions for select to authenticated
   using (user_id = (select auth.uid()));
 
-drop policy if exists "Users add their own push subscriptions" on public.community_push_subscriptions;
+ drop policy if exists "Users add their own push subscriptions" on public.community_push_subscriptions;
 create policy "Users add their own push subscriptions"
   on public.community_push_subscriptions for insert to authenticated
   with check (user_id = (select auth.uid()));
 
-drop policy if exists "Users update their own push subscriptions" on public.community_push_subscriptions;
+ drop policy if exists "Users update their own push subscriptions" on public.community_push_subscriptions;
 create policy "Users update their own push subscriptions"
   on public.community_push_subscriptions for update to authenticated
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
 
-drop policy if exists "Users delete their own push subscriptions" on public.community_push_subscriptions;
+ drop policy if exists "Users delete their own push subscriptions" on public.community_push_subscriptions;
 create policy "Users delete their own push subscriptions"
   on public.community_push_subscriptions for delete to authenticated
   using (user_id = (select auth.uid()));
