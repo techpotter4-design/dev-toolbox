@@ -3,117 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827">
-<title>Community | DEV TOOLBOX</title>
+<meta name="theme-color" content="#091321">
+<meta name="description" content="Meet people, explore digital skills, learn together and build connections in DevToolbox Community.">
+<title>Community | DEVTOOLBOX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="community.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<div class="app" id="app">
-  <header class="topbar">
-    <a class="brand" href="dashboard.html"><span class="brand-mark">DT</span><span>Community<small>DEV TOOLBOX</small></span></a>
-    <div class="top-actions">
-      <a class="wallet" href="wallet.html">◈ <b id="walletBalance">—</b><small>COINS</small></a>
-      <button type="button" class="icon-btn" id="notificationsBtn" aria-label="Notifications">♧</button>
-      <a class="icon-btn" href="profile.html" aria-label="Profile">◎</a>
-    </div>
-  </header>
+<div class="app" id="app" data-section="discover">
+<header class="topbar">
+  <a class="brand" href="dashboard.html"><span class="brand-mark">&lt;/&gt;</span><span class="brand-copy">DEV<span>TOOLBOX</span><small>COMMUNITY</small></span></a>
+  <div class="topbar-center"><i></i> A PLACE TO LEARN, CONNECT &amp; GROW</div>
+  <div class="top-actions">
+    <a class="wallet" href="wallet.html">◈ <b id="walletBalance">—</b><small>COINS</small></a>
+    <a class="icon-btn" href="profile.html" aria-label="Profile">◎</a>
+  </div>
+</header>
+<div class="workspace">
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-head"><div><p class="eyebrow">YOUR SPACE</p><h1>Conversations</h1><p class="sidebar-subtitle">Pick up where you left off.</p></div><button type="button" class="new-chat-btn" id="newChat" aria-label="Find people">＋</button></div>
+  <label class="search"><span>⌕</span><input id="searchChats" type="search" placeholder="Search conversations"></label>
+  <div class="filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="private">People</button><button class="filter" data-filter="group">Groups</button></div>
+  <div class="conversation-list" id="conversationList"><p class="muted pad">Loading conversations…</p></div>
+  <div class="sidebar-footer"><button type="button" data-view="history">Call history</button><a href="chatting-terms-conditions.html">Community guidelines</a><a href="dashboard.html">Back to workspace ↗</a></div>
+</aside>
+<main class="main-panel">
+<section class="view active" id="view-discover">
+<div class="discover-scroll">
+  <section class="discover-hero"><div class="hero-copy"><p class="eyebrow">WELCOME TO DEVTOOLBOX COMMUNITY</p><h2>Your next chapter<br><em>starts with a connection.</em></h2><p>You don't have to be a developer to belong here. Discover technology, learn practical skills, meet people and grow at your own pace.</p><div class="hero-actions"><button class="primary-btn" id="discoverCta">Meet the community ↗</button><a href="challenges.html">Explore challenges</a></div></div><div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="orbit orbit-two"></div><div class="orbit-core">&lt;/&gt;</div><span class="tag-one">LEARN</span><span class="tag-two">BUILD</span><span class="tag-three">CONNECT</span></div></section>
+  <section class="section-block"><p class="eyebrow">FIND YOUR STARTING POINT</p><h2>Technology is bigger than code.</h2><p class="section-sub">Every expert started somewhere. Choose what interests you.</p><div class="pathway-grid">
+    <a class="pathway-card" href="challenges.html"><span>✦</span><b>I'm just curious</b><small>Explore technology and discover what you enjoy.</small><em>Start exploring →</em></a>
+    <a class="pathway-card" href="daily-challenge.html"><span>⌘</span><b>I want to learn</b><small>Build confidence through beginner-friendly practice.</small><em>Learn by doing →</em></a>
+    <a class="pathway-card" href="tool-bughunt.html"><span>⌁</span><b>I want to build</b><small>Try tools, solve problems and create useful things.</small><em>Try a tool →</em></a>
+    <a class="pathway-card" href="anonymous.html"><span>◎</span><b>I need guidance</b><small>Ask questions and get help without feeling judged.</small><em>Ask for help →</em></a>
+  </div></section>
+  <section class="section-block"><div class="section-head"><div><p class="eyebrow">PEOPLE MAKE THE COMMUNITY</p><h2>Find your people</h2><p class="section-sub">Meet learners, creators, developers and mentors.</p></div><button class="text-action" data-view="members">View members →</button></div><div id="featuredMembers" class="featured-members"><p class="muted">Discover members and start a conversation.</p></div></section>
+  <section class="section-block community-note"><span>✳</span><div><b>Everyone has something to contribute.</b><p>Ask a question, share a discovery, encourage a beginner or show what you're working on.</p></div></section>
+</div></section>
 
-  <main class="workspace">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-head"><div><p class="eyebrow">YOUR COMMUNITY</p><h1>Messages</h1></div><button type="button" class="primary-btn" id="newChat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New</button></div>
-      <label class="search"><span>⌕</span><input id="searchChats" type="search" placeholder="Search conversations"></label>
-      <div class="filters"><button type="button" class="filter active" data-filter="all">All</button><button type="button" class="filter" data-filter="private">People</button><button type="button" class="filter" data-filter="group">Groups</button></div>
-      <div class="conversation-list" id="conversationList"><p class="muted pad">Loading conversations…</p></div>
-      <div class="sidebar-footer"><button type="button" data-view="discover">Discover members</button><button type="button" data-view="groups">Groups</button><a href="anonymous.html">Anonymous AI ↗</a></div>
-    </aside>
+<section class="view content-view" id="view-members"><div class="content-head"><div><p class="eyebrow">MEET PEOPLE</p><h2>Discover members</h2><p>Find someone to learn with, ask a question or collaborate.</p></div><input id="memberSearch" class="search-input" type="search" placeholder="Search name or username"></div><div id="members" class="member-list"><p class="muted">Loading members…</p></div></section>
+<section class="view content-view" id="view-groups"><div class="content-head"><div><p class="eyebrow">COMMUNITY SPACES</p><h2>Groups</h2><p>Find a space around a topic, skill or shared goal.</p></div><button class="primary-btn" id="createGroup">＋ Create group</button></div><div id="groups" class="group-grid"></div></section>
+<section class="view content-view" id="view-stickers"><div class="content-head"><div><p class="eyebrow">EXPRESS YOURSELF</p><h2>Your stickers</h2><p>Save a sticker and send it in a conversation.</p></div><label class="primary-btn upload-sticker">＋ Add sticker<input id="stickerUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label></div><div id="stickerGrid" class="sticker-grid"><p class="muted">Your sticker collection will appear here.</p></div></section>
+<section class="view content-view" id="view-filters"><div class="content-head"><div><p class="eyebrow">EXPLORE BY INTEREST</p><h2>Find your direction</h2><p>Choose a topic to discover people and conversations around it.</p></div></div><div class="interest-grid">
+<button data-interest="beginner"><span>✦</span><b>New to technology</b><small>Start with the basics.</small></button><button data-interest="programming"><span>&lt;/&gt;</span><b>Programming</b><small>Websites, apps and software.</small></button><button data-interest="network"><span>⌘</span><b>Networking</b><small>Devices, Wi-Fi and connectivity.</small></button><button data-interest="cyber"><span>◈</span><b>Cybersecurity</b><small>Privacy and safer systems.</small></button><button data-interest="design"><span>✳</span><b>Design &amp; creativity</b><small>Visuals and digital experiences.</small></button><button data-interest="business"><span>↗</span><b>Digital business</b><small>Ideas and entrepreneurship.</small></button><button data-interest="ai"><span>◎</span><b>AI &amp; innovation</b><small>Explore emerging tools.</small></button><button data-interest="career"><span>⌁</span><b>Career growth</b><small>Portfolio and professional skills.</small></button>
+</div><p class="muted filter-note">Interests help you discover people. You can explore another topic at any time.</p></section>
+<section class="view content-view" id="view-history"><div class="content-head"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Call history</h2></div><div class="history-switch"><button class="history-tab active" data-history-tab="calls">Calls</button><button class="history-tab" data-history-tab="videos">Shared videos</button></div></div><div id="callHistoryList" class="history-list"><p class="muted">Call records will appear here when available.</p></div><div id="videoHistoryList" class="history-list" hidden><p class="muted">Shared videos appear here.</p></div></section>
 
-    <section class="main-panel">
-      <section class="view active" id="view-empty">
-        <div class="welcome"><div class="welcome-icon">✦</div><p class="eyebrow">DEV TOOLBOX COMMUNITY</p><h2>Connect. Share. Build.</h2><p>Choose a conversation or discover a member to start chatting.</p><button type="button" class="primary-btn" id="discoverCta">Find members</button></div>
-      </section>
-      <section class="view" id="view-chat">
-        <header class="chat-header">
-          <button type="button" class="icon-btn mobile-back" id="backToList" aria-label="Back">‹</button>
-          <div class="avatar" id="chatAvatar">DT</div>
-          <div class="chat-heading"><strong id="chatTitle">Conversation</strong><small id="chatSubtitle">Community member</small></div>
-          <div class="chat-actions">
-            <button type="button" class="icon-btn" id="voiceCallButton" title="Audio call" aria-label="Audio call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 19a19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg></button>
-            <button type="button" class="icon-btn" id="videoCallButton" title="Video call" aria-label="Video call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></button>
-            <button type="button" class="icon-btn" id="groupOptions" title="Group settings" hidden>•••</button>
-          </div>
-        </header>
-        <div class="messages" id="messages" aria-live="polite"><p class="muted">Loading messages…</p></div>
-        <div class="reply-preview" id="replyPreview" hidden><div><small>Replying to</small><span id="replyText"></span></div><button type="button" id="cancelReply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
-        <div class="composer-wrap">
-          <label class="attach-btn" title="Attach file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input id="fileInput" type="file" accept="image/*,video/*,audio/*,.pdf,.txt,.zip"></label>
-          <form id="messageForm"><textarea id="messageInput" rows="1" maxlength="5000" placeholder="Write a message…" aria-label="Write a message"></textarea><button type="button" class="send-btn" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></form>
-        </div>
-        <div class="message-menu" id="messageMenu" hidden>
-          <button type="button" data-action="reply">Reply</button><button type="button" data-action="copy">Copy</button><button type="button" data-action="forward">Forward</button><button type="button" data-action="edit">Edit</button><button type="button" data-action="delete">Delete</button>
-        </div>
-      </section>
-      <section class="view content-view" id="view-discover">
-        <div class="content-head"><p class="eyebrow">MEET THE COMMUNITY</p><h2>Discover members</h2><input id="memberSearch" class="search-input" placeholder="Search name or username"></div>
-        <div id="members" class="member-list"><p class="muted">Loading members…</p></div>
-      </section>
+<section class="view chat-view" id="view-chat">
+<header class="chat-header"><button class="icon-btn mobile-back" id="backToList" aria-label="Back">‹</button><div class="avatar" id="chatAvatar">DT</div><div class="chat-heading"><strong id="chatTitle">Conversation</strong><small id="chatSubtitle">Community member</small></div><div class="chat-actions"><button class="icon-btn" id="voiceCallButton" title="Audio call">☎</button><button class="icon-btn" id="videoCallButton" title="Video call">▣</button><button class="icon-btn" id="groupOptions" hidden>•••</button></div></header>
+<div class="chat-context">⌑ &nbsp; Keep it kind. Share knowledge. Help each other grow.</div>
+<div class="messages" id="messages" aria-live="polite"><p class="muted">Loading messages…</p></div>
+<div class="reply-preview" id="replyPreview" hidden><div><small>Replying to</small><span id="replyText"></span></div><button id="cancelReply" type="button">×</button></div>
+<div class="composer-wrap"><label class="attach-btn">＋<input id="fileInput" type="file" accept="image/*,video/*,audio/*,.pdf,.txt,.zip,.doc,.docx"></label><form id="messageForm"><textarea id="messageInput" rows="1" maxlength="5000" placeholder="Write a message…"></textarea><button type="submit" class="send-btn" id="sendBtn">➤</button></form></div>
+<div class="message-menu" id="messageMenu" hidden><button data-action="reply">Reply</button><button data-action="copy">Copy</button><button data-action="edit">Edit</button><button data-action="delete">Delete</button></div>
+</section>
+<section class="view empty-chat-view" id="view-empty"><div class="empty-chat-card"><div class="empty-chat-mark">✦</div><p class="eyebrow">YOUR CONVERSATIONS</p><h2>Your next conversation<br>could change everything.</h2><p>Choose a person from your conversations or discover someone new. Your messages will appear here.</p><button class="primary-btn" data-view="members">Find people to chat with</button></div></section>
+</main></div>
 
-      <section class="view content-view" id="view-history">
-        <div class="content-head"><p class="eyebrow">YOUR ACTIVITY</p><h2>History</h2>
-          <div class="history-switch" role="tablist" aria-label="History type">
-            <button type="button" class="history-tab active" data-history-tab="calls">Calls</button>
-            <button type="button" class="history-tab" data-history-tab="videos">Shared videos</button>
-          </div>
-        </div>
-        <div id="callHistoryList" class="history-list"><p class="muted">Call history will appear here when call records are connected.</p></div>
-        <div id="videoHistoryList" class="history-list" hidden><p class="muted">Videos shared in conversations will appear here.</p></div>
-      </section>
-      <section class="view content-view" id="view-groups">
-        <div class="content-head"><p class="eyebrow">COMMUNITY SPACES</p><h2>Groups</h2><button type="button" class="primary-btn" id="createGroup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Create group</button></div>
-        <div id="groups" class="member-list"></div>
-      </section>
-    </section>
-  </main>
+<nav class="community-bottom-nav" aria-label="Community navigation"><button data-community-nav="chats"><span>▤</span><small>Chats</small></button><button data-community-nav="groups"><span>▦</span><small>Groups</small></button><button data-community-nav="stickers"><span>✦</span><small>Stickers</small></button><button data-community-nav="filters"><span>☷</span><small>Filters</small></button><button class="is-active" data-community-nav="discover"><span>⌕</span><small>Discover</small></button></nav>
 
-  <nav class="community-bottom-nav" aria-label="Community navigation">
-    <button type="button" class="community-nav-item is-active" data-community-nav="chats"><span class="nav-symbol">▤</span><small>Chats</small></button>
-    <button type="button" class="community-nav-item" data-community-nav="groups"><span class="nav-symbol">▦</span><small>Groups</small></button>
-    <button type="button" class="community-nav-item" data-community-nav="discover"><span class="nav-symbol">⌕</span><small>Discover</small></button>
-    <button type="button" class="community-nav-item" data-community-nav="history"><span class="nav-symbol">◷</span><small>History</small></button>
-    <a class="community-nav-item" href="dashboard.html"><span class="nav-symbol">⌂</span><small>Dashboard</small></a>
-  </nav>
-</div>
+<div class="modal-backdrop" id="modalBackdrop" hidden><section class="modal" id="groupModal"><button class="modal-close" data-close>×</button><p class="eyebrow">COMMUNITY SPACE</p><h2>Create a group</h2><form id="groupForm"><label>Group name<input id="groupName" maxlength="100" required></label><label>Description<textarea id="groupDescription" maxlength="240"></textarea></label><label>Visibility<select id="groupVisibility"><option value="true">Public</option><option value="false">Private · invite link</option></select></label><label>Who can post?<select id="postingMode"><option value="everyone">Everyone</option><option value="admins">Admins only</option></select></label><button class="primary-btn" type="submit">Create group</button></form></section>
+<section class="modal call-modal" id="callModal" hidden><button class="modal-close" id="closeCall">×</button><p class="eyebrow" id="callKind">VOICE CALL</p><h2 id="callStatus">Starting call…</h2><div class="call-stage"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video><audio id="remoteAudio" autoplay></audio></div><div class="call-controls"><button id="muteCall">Mute</button><button id="hangupCall" class="danger">End call</button><button id="acceptCall" hidden>Answer</button><button id="declineCall" hidden>Decline</button></div><small class="muted">Calls depend on device permissions and network support. Some networks require TURN relay configuration.</small></section></div>
 
-<div class="modal-backdrop" id="modalBackdrop" hidden>
-  <section class="modal" id="groupModal">
-    <button type="button" class="modal-close" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button><p class="eyebrow">COMMUNITY SPACE</p><h2>Create a group</h2>
-    <form id="groupForm"><label>Group name<input id="groupName" maxlength="100" required></label><label>Description<textarea id="groupDescription" maxlength="240"></textarea></label><label>Visibility<select id="groupVisibility"><option value="true">Public</option><option value="false">Private · invite link</option></select></label><label>Who can post?<select id="postingMode"><option value="everyone">Everyone</option><option value="admins">Admins only</option></select></label><button type="button" class="primary-btn">Create group</button></form>
-  </section>
-  <section class="modal call-modal" id="callModal" hidden>
-    <button type="button" class="modal-close" id="closeCall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button><p class="eyebrow" id="callKind">VOICE CALL</p><h2 id="callStatus">Calling…</h2>
-    <div class="call-stage"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video></div>
-    <div class="call-controls"><button type="button" id="muteCall">Mute</button><button type="button" class="danger" id="hangupCall">End call</button><button type="button" id="acceptCall" hidden>Answer</button><button type="button" id="declineCall" hidden>Decline</button></div>
-    <small class="muted">Calls require microphone/camera permission and a reliable WebRTC network path. STUN alone cannot guarantee connections on every network.</small>
-  </section>
-</div>
-<aside class="toast" id="toast" role="status"></aside>
-<div class="pin-gate" id="lockGate" hidden><form id="pinForm" class="pin-card"><p class="eyebrow">PRIVATE COMMUNITY ACCESS</p><h2 id="pinTitle">Community is locked</h2><p id="pinDescription">Enter your four-digit PIN.</p><div class="pin-digit-row" data-pin-group="pin" aria-label="Four digit PIN">
-      <input class="pin-digit" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="PIN digit 1" autocomplete="one-time-code" required>
-      <input class="pin-digit" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="PIN digit 2" required>
-      <input class="pin-digit" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="PIN digit 3" required>
-      <input class="pin-digit" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="PIN digit 4" required>
-    </div><input id="pin" type="hidden" value="">
-    <div class="pin-confirm-wrap" id="pinConfirmWrap" hidden>
-      <small>Confirm your PIN</small>
-      <div class="pin-digit-row" data-pin-group="pinConfirm" aria-label="Confirm four digit PIN">
-        <input class="pin-digit" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Confirm PIN digit 1">
-        <input class="pin-digit" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Confirm PIN digit 2">
-        <input class="pin-digit" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Confirm PIN digit 3">
-        <input class="pin-digit" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Confirm PIN digit 4">
-      </div>
-    </div><input id="pinConfirm" type="hidden" value="" hidden><button type="button" class="primary-btn" id="pinSubmit">Unlock</button><small id="pinNotice" class="muted"></small><a href="dashboard.html">Back to dashboard</a></form></div>
-<script src="community-ui.js"></script>
-<script src="community.js?=v2"></script>
-<script src="community-history-ui.js"></script>
-</body>
-</html>
+<div class="community-gate" id="communityGate" hidden><form class="gate-card" id="communitySetupForm">
+<div class="gate-brand"><span class="brand-mark">&lt;/&gt;</span><span>DEVTOOLBOX <small>COMMUNITY ACCESS</small></span></div><p class="eyebrow">YOUR COMMUNITY IDENTITY</p><h2 id="communityGateTitle">Welcome to the Community.</h2><p class="gate-description" id="communityGateDescription">Create your Community identity and a private Community password.</p>
+<div id="communityProfileFields"><label>Your name<input id="communityDisplayName" maxlength="60" required placeholder="How should people know you?"></label><label>Community username<input id="communityUsername" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required placeholder="your_handle"><small>3–24 letters, numbers or underscores.</small></label><div class="phone-container"><label>Country code<input id="communityPhoneCode" value="+254" maxlength="5" inputmode="tel" required></label><label>Phone digits<input id="communityPhoneDigits" inputmode="numeric" maxlength="15" pattern="[0-9]{7,15}" required placeholder="7XX XXX XXX"></label></div><small class="field-hint">Your phone number is stored in your own account metadata, not shown on your public profile.</small></div>
+<label id="communityPasswordLabel">Create Community password<input id="communityPassword" type="password" minlength="10" required autocomplete="new-password" placeholder="At least 10 characters"></label><label id="communityConfirmLabel">Confirm password<input id="communityPasswordConfirm" type="password" minlength="10" required autocomplete="new-password" placeholder="Enter the same password"></label>
+<p class="gate-message" id="communityGateMessage" role="status"></p><button class="primary-btn gate-submit" id="communityGateSubmit" type="submit">Create Community profile</button><small class="gate-footnote">This Community password is separate from your main DEVTOOLBOX sign-in. It is stored as a salted hash, never plain text.</small>
+</form></div>
+<aside class="toast" id="toast" role="status" aria-live="polite"></aside>
+<script src="community.js"></script>
+</body></html>
