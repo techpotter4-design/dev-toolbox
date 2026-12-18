@@ -1,0 +1,88 @@
+DEV TOOLBOX COMMUNITY — PHONE PUSH NOTIFICATIONS
+=================================================
+
+WHAT THIS PACKAGE DOES
+- Adds a per-device Enable / Turn off notification control to Community > Profile.
+- Stores each signed-in user's browser push subscription under strict RLS.
+- Sends direct-message notifications to the other DM participant(s).
+- Sends group-message notifications ONLY to the group owner and admins.
+- Uses generic lock-screen text (no message preview) to protect privacy.
+- Opens community.html directly to the conversation when the user taps a notification.
+- Keeps the existing service worker cache rules and adds push/click handlers.
+
+FILES TO UPLOAD TO THE REPOSITORY ROOT
+1. sw.js                         REPLACE the existing file.
+2. community-push.js             ADD new file.
+3. community-push.css             ADD new file.
+4. community-push-function.ts     ADD new file (Edge Function source).
+5. community-push.sql             ADD new file (database setup).
+6. community.html                 REPLACE with the updated file in this package.
+
+IMPORTANT: community-push.js is deliberately shipped with a placeholder public VAPID key.
+Push will NOT activate until the VAPID keys and Supabase webhook are configured below.
+Never put the VAPID PRIVATE key, Supabase service-role key, or webhook secret in GitHub.
+
+STEP 1 — GENERATE VAPID KEYS (Termux or a computer with Node/npm)
+Run:
+  npx --yes web-push generate-vapid-keys
+
+It prints a Public Key and a Private Key. Keep both safe.
+- Copy the PUBLIC key into COMMUNITY_VAPID_PUBLIC_KEY in community-push.js.
+- Keep the PRIVATE key out of the repository. Add it only as a Supabase Edge Function secret.
+
+STEP 2 — RUN THE DATABASE SQL
+Open Supabase Dashboard > SQL Editor for project xrkqcvhjbpwlimchkodo.
+Open community-push.sql, copy all its SQL, and run it once.
+This creates the subscription table and its own-user-only RLS policies.
+
+STEP 3 — DEPLOY THE EDGE FUNCTION
+In Supabase Dashboard > Edge Functions, create a function named:
+  community-push
+Paste the contents of community-push-function.ts as its index.ts source and deploy it.
+Alternatively, deploy with the Supabase MCP/CLI using the same function name.
+Set the function's JWT verification to OFF because the caller is a Database Webhook;
+this is safe only because the function checks the separate webhook secret header.
+
+STEP 4 — ADD FUNCTION SECRETS
+In Supabase Dashboard > Edge Functions > Secrets, set:
+  VAPID_PUBLIC_KEY       = your generated public key
+  VAPID_PRIVATE_KEY      = your generated private key
+  VAPID_SUBJECT          = https://dev-toolbox.techpotter4.workers.dev
+  COMMUNITY_WEBHOOK_SECRET = a new random secret you generate privately
+
+Supabase normally provides SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to Edge Functions.
+If your project does not expose these automatically, add the correct project URL and service-role key as function secrets. Never put the service-role key in frontend files.
+
+To generate a webhook secret in Termux:
+  openssl rand -hex 32
+Use the resulting value only in the Supabase Function Secret and the webhook header below.
+
+STEP 5 — CREATE THE DATABASE WEBHOOK
+In Supabase Dashboard > Database > Webhooks, create a webhook:
+- Table: public.community_messages
+- Event: INSERT only
+- Type/target: Supabase Edge Function
+- Function: community-push
+- Method: POST
+- Header: x-community-webhook-secret = exactly the COMMUNITY_WEBHOOK_SECRET value
+- Content-Type: application/json
+Save it. Do not add the service-role key to the frontend or to GitHub.
+
+STEP 6 — UPLOAD FRONTEND FILES AND TEST
+Upload the updated sw.js, community.html and the two new community-push frontend files to the repository root.
+Open DevToolbox Community on Android Chrome, sign in, open Profile, and tap Enable on this phone.
+Accept the browser notification permission.
+Test with two different accounts/devices:
+1. Send a direct message to the subscribed account: it should receive a phone alert.
+2. Send a group message: only subscribed group owners/admins should receive the alert; ordinary members should not.
+3. Tap the alert: Community should open the matching conversation.
+4. Turn off notifications on the device: that device should stop receiving alerts.
+
+IMPORTANT LIMITATIONS / SECURITY
+- HTTPS is required. Android Chrome is the target browser; browser/device settings can still block delivery.
+- Users must grant permission on each device/browser separately.
+- Push delivery is best-effort; expired subscriptions are removed automatically after 404/410 responses.
+- Message text is intentionally NOT included in phone notification previews.
+- The notification tap still requires the user to be signed in and a member of that conversation.
+- The database webhook setup is a one-time dashboard action; SQL alone does not create that webhook.
+- Do not test with the same account sending and receiving a message; senders are excluded.
