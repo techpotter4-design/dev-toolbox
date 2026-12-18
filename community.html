@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#091321">
-<meta name="description" content="Meet people, explore digital skills, learn together and build connections in DevToolbox Community.">
-<title>Community | DEVTOOLBOX</title>
+<meta name="theme-color" content="#101014">
+<meta name="description" content="Dev Toolbox Community — chat, groups, calls and shared knowledge.">
+<title>Community | Dev Toolbox</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -13,78 +13,108 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<div class="app" id="app" data-section="chats">
-<header class="topbar">
-  <a class="brand" href="dashboard.html"><span class="brand-mark">&lt;/&gt;</span><span class="brand-copy">DEV<span>TOOLBOX</span><small>COMMUNITY</small></span></a>
-  <div class="topbar-center"><i></i> COMMUNITY MESSAGES</div>
-  <div class="top-actions">
-    <button class="icon-btn notification-button" id="communityNotifications" type="button" aria-label="Notifications"><i data-lucide="bell"></i><b id="notificationBadge" hidden>0</b></button>
-    <a class="icon-btn" href="profile.html" aria-label="Profile"><i data-lucide="user-round"></i></a>
+<div class="shell" id="app">
+  <header class="topbar">
+    <a class="brand" href="community.html"><span class="brand-icon">✳</span><span>DEV TOOLBOX <small>COMMUNITY</small></span></a>
+    <label class="global-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search your conversations and groups"></label>
+    <div class="top-actions">
+      <button class="wallet-pill" id="walletButton" type="button"><span>◈</span><b id="coinBalance">—</b><small>COINS</small></button>
+      <button class="top-icon" id="notificationsButton" aria-label="Notifications">♧<i id="notificationDot" hidden></i></button>
+      <button class="top-icon profile-trigger" id="profileButton" aria-label="Profile">●</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side-nav">
+      <div class="side-profile"><div class="avatar avatar-lg" id="myAvatar">DT</div><div><b id="myDisplayName">Your account</b><small id="myUsername">@member</small></div></div>
+      <div class="nav-label">MESSAGING</div>
+      <button class="side-link active" data-view="chats"><span>▤</span> Chats <i id="unreadCount"></i></button>
+      <button class="side-link" data-view="discover"><span>⌕</span> Discover</button>
+      <button class="side-link" data-view="groups"><span>◉</span> Groups</button>
+      <div class="nav-label">YOUR COMMUNITY</div>
+      <button class="side-link" data-view="saved"><span>▱</span> Saved items</button>
+      <button class="side-link" data-view="media"><span>▧</span> Group media</button>
+      <button class="side-link" data-view="history"><span>◷</span> Group history</button>
+      <button class="side-link" data-view="events"><span>▦</span> Events</button>
+      <button class="side-link" data-view="calendar"><span>▣</span> My calendar</button>
+      <button class="side-link" data-view="calls"><span>⌕</span> Call history</button>
+      <div class="nav-label">ACCOUNT</div>
+      <button class="side-link" data-view="wallet"><span>◈</span> Coin wallet</button>
+      <button class="side-link" data-view="settings"><span>⚙</span> Settings</button>
+      <a class="side-link side-exit" href="dashboard.html"><span>↩</span> Back to Dev Toolbox</a>
+      <div class="side-foot">Private conversations stay private.<br>Community tools · Dev Toolbox</div>
+    </aside>
+
+    <main class="main">
+      <section class="view active" id="view-chats">
+        <div class="chat-layout">
+          <aside class="inbox">
+            <div class="view-heading"><div><p class="eyebrow">YOUR MESSAGES</p><h1>Chats</h1></div><button class="round-action" id="newChat" title="New message">＋</button></div>
+            <div class="search-box"><span>⌕</span><input id="chatSearch" type="search" placeholder="Search people or messages"></div>
+            <div class="chip-row"><button class="chip active" data-filter="all">All</button><button class="chip" data-filter="private">People</button><button class="chip" data-filter="group">Groups</button></div>
+            <div class="inbox-list" id="conversationList"><div class="loading">Loading your chats…</div></div>
+          </aside>
+          <section class="chat-panel" id="chatPanel">
+            <div class="empty-state" id="emptyChat"><div class="empty-art">✳</div><p class="eyebrow">DEV TOOLBOX COMMUNITY</p><h2>Your conversations start here.</h2><p>Choose a conversation or discover members and groups to connect with.</p><button class="gradient-button" data-open-view="discover">Discover people</button></div>
+            <div id="activeChat" class="active-chat" hidden>
+              <header class="chat-header">
+                <button class="back-inbox" id="backInbox" aria-label="Back to chats">‹</button>
+                <div class="avatar" id="chatAvatar">C</div>
+                <div class="chat-person"><b id="chatTitle">Conversation</b><small id="chatSubtitle"> </small></div>
+                <div class="chat-header-actions"><button id="chatSearchButton" title="Search this chat">⌕</button><button id="chatMediaButton" title="Shared media">▧</button><button id="audioCallButton" title="Audio call">☎</button><button id="videoCallButton" title="Video call">▣</button><button id="chatMoreButton" title="More options">•••</button></div>
+              </header>
+              <div class="chat-banner" id="chatBanner" hidden></div>
+              <div class="message-search" id="messageSearch" hidden><input id="messageSearchInput" placeholder="Search messages in this group"><button id="runMessageSearch">Search</button><button id="closeMessageSearch">×</button></div>
+              <div class="messages" id="messages"><div class="loading">Loading messages…</div></div>
+              <div class="typing-line" id="typingLine" hidden></div>
+              <div class="reply-bar" id="replyBar" hidden><div><small>Replying to</small><span id="replyText"></span></div><button id="cancelReply">×</button></div>
+              <form class="composer" id="messageForm">
+                <label class="attach" title="Attach photo, video or document">＋<input id="attachmentInput" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.txt,.zip"></label>
+                <textarea id="messageInput" rows="1" maxlength="5000" placeholder="Write a message…"></textarea>
+                <button class="emoji" type="button" id="emojiButton">☺</button>
+                <button class="send-button" type="submit" id="sendButton">➤</button>
+              </form>
+              <div class="upload-status" id="uploadStatus" hidden></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view content-view" id="view-discover">
+        <div class="page-heading"><div><p class="eyebrow">MEET YOUR COMMUNITY</p><h1>Discover</h1><p>Find registered members and start a conversation.</p></div></div>
+        <div class="search-box wide"><span>⌕</span><input id="memberSearch" placeholder="Search by name or username"></div>
+        <div class="people-grid" id="memberList"><div class="loading">Loading members…</div></div>
+      </section>
+
+      <section class="view content-view" id="view-groups">
+        <div class="page-heading"><div><p class="eyebrow">COMMUNITY SPACES</p><h1>Groups</h1><p>Public groups are free. Private groups are paid by the group admin only.</p></div><button class="gradient-button" id="createGroupButton">＋ Create group</button></div>
+        <div class="group-tabs"><button class="chip active" data-group-tab="mine">My groups</button><button class="chip" data-group-tab="public">Explore public</button></div>
+        <div class="people-grid" id="groupList"><div class="loading">Loading groups…</div></div>
+      </section>
+
+      <section class="view content-view" id="view-saved"><div class="page-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h1>Saved items</h1><p>Bookmarked messages, documents, posts and events.</p></div></div><div class="stack-list" id="savedList"></div></section>
+      <section class="view content-view" id="view-media"><div class="page-heading"><div><p class="eyebrow">SHARED IN YOUR GROUPS</p><h1>Group media</h1><p>Browse photos, videos and documents shared in groups you belong to.</p></div></div><div class="media-tabs"><button class="chip active" data-media-type="all">All</button><button class="chip" data-media-type="image">Photos</button><button class="chip" data-media-type="video">Videos</button><button class="chip" data-media-type="document">Documents</button></div><div class="media-grid" id="mediaGrid"></div></section>
+      <section class="view content-view" id="view-history"><div class="page-heading"><div><p class="eyebrow">GROUP ARCHIVE</p><h1>Group history</h1><p>Search old messages and revisit shared information in groups you belong to.</p></div></div><div class="search-box wide"><span>⌕</span><input id="historySearch" placeholder="Search words, member names or dates"></div><div class="stack-list" id="historyList"></div></section>
+      <section class="view content-view" id="view-events"><div class="page-heading"><div><p class="eyebrow">STAY CONNECTED</p><h1>Events</h1><p>Group events, RSVP responses and reminders.</p></div><button class="gradient-button" id="createEventButton">＋ Create event</button></div><div class="stack-list" id="eventList"></div></section>
+      <section class="view content-view" id="view-calendar"><div class="page-heading"><div><p class="eyebrow">YOUR PERSONAL SCHEDULE</p><h1>My calendar</h1><p>Personal appointments and saved group events in one place.</p></div><button class="gradient-button" id="addCalendarEvent">＋ Add schedule</button></div><div class="calendar-toolbar"><button id="calendarPrev">‹</button><b id="calendarMonth"></b><button id="calendarNext">›</button></div><div class="calendar-grid" id="calendarGrid"></div><div class="stack-list" id="calendarItems"></div></section>
+      <section class="view content-view" id="view-calls"><div class="page-heading"><div><p class="eyebrow">VOICE & VIDEO</p><h1>Call history</h1><p>Incoming, outgoing, missed and declined calls.</p></div></div><div class="stack-list" id="callHistoryList"></div></section>
+      <section class="view content-view" id="view-wallet"><div class="page-heading"><div><p class="eyebrow">YOUR COINS</p><h1>Coin wallet</h1><p>Private group creation and renewal charges are taken from the admin's wallet.</p></div></div><div class="wallet-card"><span>AVAILABLE BALANCE</span><strong id="walletLargeBalance">—</strong><small>Coins</small></div><div class="stack-list" id="walletTransactions"></div></section>
+      <section class="view content-view" id="view-settings"><div class="page-heading"><div><p class="eyebrow">YOUR COMMUNITY PROFILE</p><h1>Settings</h1><p>Control how other members see and contact you.</p></div></div><form class="settings-form" id="settingsForm"><label>Display name<input id="settingName" maxlength="60"></label><label>Username<input id="settingUsername" maxlength="24"></label><label>About you<textarea id="settingBio" maxlength="240"></textarea></label><label class="toggle-row"><span>Show my online status</span><input id="settingPresence" type="checkbox" checked></label><label class="toggle-row"><span>Allow typing status</span><input id="settingTyping" type="checkbox" checked></label><button class="gradient-button">Save settings</button></form><button class="danger-button" id="signOutButton">Sign out of Dev Toolbox</button></section>
+    </main>
   </div>
-</header>
-<div class="workspace">
-<aside class="sidebar" id="sidebar">
-  <div class="sidebar-head"><div><p class="eyebrow">YOUR SPACE</p><h1>Chats</h1><p class="sidebar-subtitle">Your conversations, all in one place.</p></div><button type="button" class="new-chat-btn" id="newChat" aria-label="New chat"><i data-lucide="square-pen"></i></button></div>
-  <label class="search"><i data-lucide="search"></i><input id="searchChats" type="search" placeholder="Search conversations"></label>
-  <div class="filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="private">People</button><button class="filter" data-filter="group">Groups</button></div>
-  <div class="conversation-list" id="conversationList"><p class="muted pad">Loading conversations…</p></div>
-  <div class="sidebar-footer"><a href="chatting-terms-conditions.html"><i data-lucide="shield-check"></i> Community guidelines</a><a href="dashboard.html"><i data-lucide="layout-dashboard"></i> Back to workspace</a></div>
-</aside>
-<main class="main-panel">
-<section class="view" id="view-discover">
-<div class="discover-scroll">
-  <section class="discover-hero"><div class="hero-copy"><p class="eyebrow">WELCOME TO DEVTOOLBOX COMMUNITY</p><h2>Your next chapter<br><em>starts with a connection.</em></h2><p>You don't have to be a developer to belong here. Discover technology, learn practical skills, meet people and grow at your own pace.</p><div class="hero-actions"><button class="primary-btn" id="discoverCta">Meet the community ↗</button><a href="challenges.html">Explore challenges</a></div></div><div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="orbit orbit-two"></div><div class="orbit-core">&lt;/&gt;</div><span class="tag-one">LEARN</span><span class="tag-two">BUILD</span><span class="tag-three">CONNECT</span></div></section>
-  <section class="section-block discover-tools"><div class="section-head"><div><p class="eyebrow">COMMUNITY FEATURES</p><h2>Explore your community</h2><p class="section-sub">Everything beyond your inbox lives here.</p></div></div><div class="discover-feature-grid"><button data-view="members"><i data-lucide="users"></i><b>People</b><small>Meet members</small></button><button data-view="groups"><i data-lucide="users-round"></i><b>Groups</b><small>Join topic spaces</small></button><button data-view="stickers"><i data-lucide="sticker"></i><b>Sticker studio</b><small>Create and save stickers</small></button><button data-view="filters"><i data-lucide="sliders-horizontal"></i><b>Interests</b><small>Find your community</small></button><button data-view="history"><i data-lucide="phone-call"></i><b>Call history</b><small>Review your calls</small></button></div></section>
-  <section class="section-block"><p class="eyebrow">FIND YOUR STARTING POINT</p><h2>Technology is bigger than code.</h2><p class="section-sub">Every expert started somewhere. Choose what interests you.</p><div class="pathway-grid">
-    <a class="pathway-card" href="challenges.html"><span><i data-lucide="sparkles"></i></span><b>I'm just curious</b><small>Explore technology and discover what you enjoy.</small><em>Start exploring →</em></a>
-    <a class="pathway-card" href="daily-challenge.html"><span><i data-lucide="code-2"></i></span><b>I want to learn</b><small>Build confidence through beginner-friendly practice.</small><em>Learn by doing →</em></a>
-    <a class="pathway-card" href="tool-bughunt.html"><span><i data-lucide="wrench"></i></span><b>I want to build</b><small>Try tools, solve problems and create useful things.</small><em>Try a tool →</em></a>
-    <a class="pathway-card" href="anonymous.html"><span><i data-lucide="life-buoy"></i></span><b>I need guidance</b><small>Ask questions and get help without feeling judged.</small><em>Ask for help →</em></a>
-  </div></section>
-  <section class="section-block"><div class="section-head"><div><p class="eyebrow">PEOPLE MAKE THE COMMUNITY</p><h2>Find your people</h2><p class="section-sub">Meet learners, creators, developers and mentors.</p></div><button class="text-action" data-view="members">View members →</button></div><div id="featuredMembers" class="featured-members"><p class="muted">Discover members and start a conversation.</p></div></section>
-  <section class="section-block community-note"><span>✳</span><div><b>Everyone has something to contribute.</b><p>Ask a question, share a discovery, encourage a beginner or show what you're working on.</p></div></section>
-</div></section>
 
-<section class="view content-view" id="view-members"><div class="content-head"><div><p class="eyebrow">MEET PEOPLE</p><h2>Discover members</h2><p>Find someone to learn with, ask a question or collaborate.</p></div><input id="memberSearch" class="search-input" type="search" placeholder="Search name or username"></div><div id="members" class="member-list"><p class="muted">Loading members…</p></div></section>
-<section class="view content-view" id="view-groups"><div class="content-head"><div><p class="eyebrow">COMMUNITY SPACES</p><h2>Groups</h2><p>Find a space around a topic, skill or shared goal.</p></div><button class="primary-btn" id="createGroup">＋ Create group</button></div><div id="groups" class="group-grid"></div></section>
-<section class="view content-view" id="view-stickers"><div class="content-head"><div><p class="eyebrow">EXPRESS YOURSELF</p><h2>Your stickers</h2><p>Save a sticker and send it in a conversation.</p></div><label class="primary-btn upload-sticker">＋ Add sticker<input id="stickerUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label></div><div id="stickerGrid" class="sticker-grid"><p class="muted">Your sticker collection will appear here.</p></div></section>
-<section class="view content-view" id="view-filters"><div class="content-head"><div><p class="eyebrow">EXPLORE BY INTEREST</p><h2>Find your direction</h2><p>Choose a topic to discover people and conversations around it.</p></div></div><div class="interest-grid">
-<button data-interest="beginner"><span><i data-lucide="sprout"></i></span><b>New to technology</b><small>Start with the basics.</small></button><button data-interest="programming"><span><i data-lucide="code-2"></i></span><b>Programming</b><small>Websites, apps and software.</small></button><button data-interest="network"><span><i data-lucide="network"></i></span><b>Networking</b><small>Devices, Wi-Fi and connectivity.</small></button><button data-interest="cyber"><span><i data-lucide="shield-check"></i></span><b>Cybersecurity</b><small>Privacy and safer systems.</small></button><button data-interest="design"><span><i data-lucide="palette"></i></span><b>Design &amp; creativity</b><small>Visuals and digital experiences.</small></button><button data-interest="business"><span><i data-lucide="briefcase-business"></i></span><b>Digital business</b><small>Ideas and entrepreneurship.</small></button><button data-interest="ai"><span><i data-lucide="brain-circuit"></i></span><b>AI &amp; innovation</b><small>Explore emerging tools.</small></button><button data-interest="career"><span><i data-lucide="trending-up"></i></span><b>Career growth</b><small>Portfolio and professional skills.</small></button>
-</div><p class="muted filter-note">Interests help you discover people. You can explore another topic at any time.</p></section>
-<section class="view content-view" id="view-history"><div class="content-head"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Call history</h2></div><div class="history-switch"><button class="history-tab active" data-history-tab="calls">Calls</button><button class="history-tab" data-history-tab="videos">Shared videos</button></div></div><div id="callHistoryList" class="history-list"><p class="muted">Call records will appear here when available.</p></div><div id="videoHistoryList" class="history-list" hidden><p class="muted">Shared videos appear here.</p></div></section>
-
-<section class="view chat-view" id="view-chat">
-<header class="chat-header"><button class="icon-btn mobile-back" id="backToList" aria-label="Back"><i data-lucide="arrow-left"></i></button><div class="avatar" id="chatAvatar">DT</div><div class="chat-heading"><strong id="chatTitle">Conversation</strong><small id="chatSubtitle">Community member</small></div><div class="chat-actions"><button class="icon-btn" id="voiceCallButton" title="Audio call" aria-label="Audio call"><i data-lucide="phone"></i></button><button class="icon-btn" id="videoCallButton" title="Video call" aria-label="Video call"><i data-lucide="video"></i></button><button class="icon-btn" id="groupOptions" aria-label="Group options" hidden><i data-lucide="more-horizontal"></i></button></div></header>
-
-<div class="messages" id="messages" aria-live="polite"><p class="muted">Loading messages…</p></div>
-<div class="reply-preview" id="replyPreview" hidden><div><small>Replying to</small><span id="replyText"></span></div><button id="cancelReply" type="button">×</button></div>
-<div class="composer-wrap">
-<label class="attach-btn" aria-label="Attach file"><i data-lucide="paperclip"></i><input id="fileInput" type="file" accept="image/*,video/*,audio/*,.pdf,.txt,.zip,.doc,.docx"></label>
-<button class="composer-tool" id="emojiButton" type="button" aria-label="Emoji"><i data-lucide="smile"></i></button>
-<button class="composer-tool" id="stickerButton" type="button" aria-label="Stickers"><i data-lucide="sticker"></i></button>
-<form id="messageForm"><textarea id="messageInput" rows="1" maxlength="5000" placeholder="Message…"></textarea><button type="submit" class="send-btn" id="sendBtn" aria-label="Send message"><i data-lucide="send"></i></button></form>
-<button class="composer-tool record-button" id="recordAudio" type="button" aria-label="Record voice note"><i data-lucide="mic"></i></button>
+  <nav class="bottom-nav" aria-label="Community navigation">
+    <button class="active" data-view="chats"><span>▤</span><small>Chats</small></button>
+    <button data-view="discover"><span>⌕</span><small>Discover</small></button>
+    <button data-view="groups"><span>◉</span><small>Groups</small></button>
+    <button data-view="calls"><span>☎</span><small>Calls</small></button>
+    <button data-view="wallet"><span>◈</span><small>Wallet</small></button>
+  </nav>
 </div>
-<div class="composer-popover" id="emojiComposer" hidden><button data-insert-emoji="😀">😀</button><button data-insert-emoji="😂">😂</button><button data-insert-emoji="❤️">❤️</button><button data-insert-emoji="👍">👍</button><button data-insert-emoji="🙏">🙏</button><button data-insert-emoji="🔥">🔥</button><button data-insert-emoji="🎉">🎉</button><button data-insert-emoji="🥹">🥹</button></div>
-<div class="composer-popover sticker-picker" id="stickerPicker" hidden><div class="picker-heading"><b>Your stickers</b><button id="openStickerStudio" type="button">Create sticker</button></div><div id="inlineStickerGrid" class="inline-sticker-grid"><p class="muted">Your saved stickers will appear here.</p></div></div>
-<div class="recording-bar" id="recordingBar" hidden><span><i></i> Recording voice message</span><time id="recordingTime">00:00</time><button id="cancelRecording" type="button">Cancel</button><button id="sendRecording" type="button"><i data-lucide="send"></i> Send</button></div>
-<div class="message-menu" id="messageMenu" hidden><button data-action="reply"><i data-lucide="reply"></i> Reply</button><button data-action="copy"><i data-lucide="copy"></i> Copy</button><button data-action="edit"><i data-lucide="pencil"></i> Edit</button><button data-action="delete"><i data-lucide="trash-2"></i> Delete</button></div>
-</section>
-<section class="view empty-chat-view active" id="view-empty"><div class="empty-chat-card"><div class="empty-chat-mark">✦</div><p class="eyebrow">YOUR CONVERSATIONS</p><h2>Your next conversation<br>could change everything.</h2><p>Choose a person from your conversations or discover someone new. Your messages will appear here.</p><button class="primary-btn" data-view="discover">Explore the community</button></div></section>
-</main></div>
 
-<nav class="community-bottom-nav" aria-label="Community navigation"><button class="is-active" data-community-nav="chats"><i data-lucide="messages-square"></i><small>Chats</small></button><button data-community-nav="discover"><i data-lucide="compass"></i><small>Discover</small></button></nav>
-
-<div class="modal-backdrop" id="modalBackdrop" hidden><section class="modal" id="groupModal"><button class="modal-close" data-close aria-label="Close"><i data-lucide="x"></i></button><p class="eyebrow">COMMUNITY SPACE</p><h2>Create a group</h2><form id="groupForm"><label>Group name<input id="groupName" maxlength="100" required></label><label>Description<textarea id="groupDescription" maxlength="240"></textarea></label><label>Visibility<select id="groupVisibility"><option value="true">Public</option><option value="false">Private · invite link</option></select></label><label>Who can post?<select id="postingMode"><option value="everyone">Everyone</option><option value="admins">Admins only</option></select></label><button class="primary-btn" type="submit">Create group</button></form></section></div>
-<section class="call-overlay" id="callBackdrop" hidden><div class="modal call-modal" id="callModal"><button class="modal-close" id="closeCall" aria-label="Close call"><i data-lucide="x"></i></button><p class="eyebrow" id="callKind">VOICE CALL</p><h2 id="callStatus">Starting call…</h2><div class="call-stage"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video><audio id="remoteAudio" autoplay></audio></div><div class="call-controls"><button id="muteCall"><i data-lucide="mic"></i> Mute</button><button id="hangupCall" class="danger"><i data-lucide="phone-off"></i> End call</button><button id="acceptCall" hidden><i data-lucide="phone"></i> Answer</button><button id="declineCall" hidden><i data-lucide="phone-off"></i> Decline</button></div><small class="muted">Calls depend on device permissions and network support. Some networks require TURN relay configuration.</small></div></section>
-
-<div class="community-gate" id="communityGate" hidden><form class="gate-card" id="communitySetupForm">
-<div class="gate-brand"><span class="brand-mark">&lt;/&gt;</span><span>DEVTOOLBOX <small>COMMUNITY ACCESS</small></span></div><p class="eyebrow">YOUR COMMUNITY IDENTITY</p><h2 id="communityGateTitle">Welcome to the Community.</h2><p class="gate-description" id="communityGateDescription">Create your Community identity and a private Community password.</p>
-<div id="communityProfileFields"><label>Your name<input id="communityDisplayName" maxlength="60" required placeholder="How should people know you?"></label><label>Community username<input id="communityUsername" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required placeholder="your_handle"><small>3–24 letters, numbers or underscores.</small></label><div class="phone-container"><label>Country code<input id="communityPhoneCode" value="+254" maxlength="5" inputmode="tel" required></label><label>Phone digits<input id="communityPhoneDigits" inputmode="numeric" maxlength="15" pattern="[0-9]{7,15}" required placeholder="7XX XXX XXX"></label></div><small class="field-hint">Your phone number is stored in your own account metadata, not shown on your public profile.</small></div>
-<label id="communityPasswordLabel">Create Community password<input id="communityPassword" type="password" minlength="10" required autocomplete="new-password" placeholder="At least 10 characters"></label><label id="communityConfirmLabel">Confirm password<input id="communityPasswordConfirm" type="password" minlength="10" required autocomplete="new-password" placeholder="Enter the same password"></label>
-<p class="gate-message" id="communityGateMessage" role="status"></p><button class="primary-btn gate-submit" id="communityGateSubmit" type="submit">Create Community profile</button><small class="gate-footnote">This Community password is separate from your main DEVTOOLBOX sign-in. It is stored as a salted hash, never plain text.</small>
-</form></div>
-<section class="notification-drawer" id="notificationDrawer" hidden><header><div><b>Notifications</b><small>Updates from DEV TOOLBOX</small></div><button id="markNotificationsRead" type="button">Mark all read</button></header><div id="communityNotificationList"><p class="muted">Loading notifications…</p></div></section>
-<aside class="toast" id="toast" role="status" aria-live="polite"></aside>
-<script src="https://unpkg.com/lucide@0.468.0"></script><script src="community.js"></script>
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <section class="modal" id="modalContent"><button class="modal-x" id="modalClose">×</button><div id="modalBody"></div></section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="community.js"></script>
 </body></html>
