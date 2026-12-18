@@ -1,36 +1,30 @@
-DEVTOOLBOX COMMUNITY — FRESH INTERFACE PACKAGE
+DEV TOOLBOX COMMUNITY — CHAT-FIRST REBUILD
 
-Files:
-- community.html
-- community.css
-- community.js
+Replace these files in the repository root:
+1. community.html
+2. community.css
+3. community.js
 
-Installation:
-1. Back up the current community.html, community.css and community.js from GitHub.
-2. Replace those three files in the repository root with the matching files in this package.
-3. Keep your existing Supabase project and public publishable key configuration. community.js currently uses the same project URL and publishable key already present in your existing community.js.
-4. Do not delete the existing community tables, RLS policies, storage buckets or RPC functions.
-5. Open the Community page while signed in to DEVTOOLBOX.
+Keep the existing root file chatting-terms-conditions.html. The new community.html continues to link to it. The older community-ui.js and community-history-ui.js are not loaded by this rebuild; they can remain in the repository but should not also be added to community.html.
 
-First-time Community setup:
-- The existing DEVTOOLBOX authentication remains the main sign-in.
-- On the first visit after this rebuild, the user is prompted to complete a fresh Community setup, create a separate Community password and confirm it. Existing legacy Community locks are replaced by the new password once; the main DEVTOOLBOX password is not changed. A private auth-metadata version flag prevents repeating setup on every visit.
-- Phone is split into a country-code field and a phone-digits field.
-- The phone is saved only to the authenticated user's own auth metadata (community_phone_e164); it is not added to the discoverable Community profile.
-- The Community password is stored in community_lock_settings as a PBKDF2-SHA256 hash with a per-user random salt. The raw password is never stored.
-- Existing users with an existing Community lock are prompted to unlock with their existing Community password/PIN.
+WHAT CHANGED
+- The Community opens on Chats. The chat list and selected conversation are the primary experience.
+- The bottom navigation has only Chats and Discover. Groups, members, interests, sticker studio and call history are reached from Discover.
+- Lucide icons replace decorative text glyphs for the main app controls.
+- Voice notes can be recorded, cancelled and sent from the chat composer. The audio is uploaded to the existing private community-media bucket and linked through community_attachments.
+- The sticker picker is inside the chat composer. Users can upload a photo, optionally add a caption, and save a generated square PNG sticker to the existing community-stickers bucket. Select a saved sticker in the composer to send it.
+- Every message has a visible three-dot menu for reply, copy, edit and delete. Deletion has a short Undo action. Message reactions appear below the message and use the existing allowed reaction values: 👍 ❤️ 😂 😮 😢 🙌.
+- Admin dashboard notifications appear in the Community notification bell. The page reads user_notifications for the signed-in user, marks only that user's notifications as read, and subscribes to new rows in real time. The existing admin_send_notification RPC and admin interface remain unchanged.
+- Video calls use a dedicated full-screen overlay, separate from the group-creation modal. This prevents the group form from appearing behind the camera preview.
+- The mobile keyboard layout continues to use the visual viewport sizing logic.
 
-Design and behavior:
-- Mobile-first responsive UI with bottom navigation: Chats, Groups, Stickers, Filters, Discover.
-- Conversation list and selected chat view are separate.
-- The message history is a flex scroll region; the composer stays at the bottom of the chat viewport.
-- The visual viewport resize handler helps the chat resize above the Android on-screen keyboard.
-- Existing conversation, participant, message, attachment, reaction, group, sticker, call-signal and call-pass tables/RPCs are reused.
-- Existing 300-coin / 14-day call-pass purchase RPCs are called without changing their logic.
+DATABASE / SECURITY
+No SQL migration is included or required by this front-end update. It reuses the existing Supabase project, auth session, Community tables, RLS policies, private storage buckets, wallet call-pass RPCs and notification table. Do not disable RLS or replace your existing policies.
 
-Important limitations:
-- Audio/video calls use the existing signaling table and STUN only. STUN does not guarantee connectivity on all mobile networks; a TURN service and credentials are needed for reliable NAT traversal.
-- Browser permission, two-account realtime delivery, upload policies and the live Cloudflare deployment must be tested with two authenticated accounts/devices before production sign-off.
-- The package does not claim those end-to-end tests have passed.
-- Existing `community_call_history` rows are displayed if present; this UI does not invent call-history data.
-- If the Supabase profile username already exists, the first-time profile save will report the unique constraint error; choose another username.
+The sticker maker creates a square PNG from the uploaded image and optional caption. It does not perform AI background removal. The browser asks for microphone permission before recording a voice note.
+
+INSTALL
+Upload all three files to the GitHub repository root in the same commit/deployment. Refresh the deployed Community page after Cloudflare finishes deploying. If the browser keeps an old copy, refresh the page or clear that site's cached files.
+
+TEST LIMITS
+Static checks were run on the files (JavaScript syntax, HTML parsing, IDs and ZIP integrity). A real two-account Supabase test, mobile-device microphone test, camera call test, and production RLS/storage test have not been performed. Calls still rely on the existing WebRTC signalling and STUN configuration; restrictive networks may require TURN.
