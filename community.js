@@ -14,15 +14,18 @@ async function gate(){
  const q=await db.from("community_lock_settings").select("salt,password_hash").eq("user_id",user.id).maybeSingle();if(q.error)throw q.error;
  if(sessionStorage.getItem("community_unlocked_v3:"+user.id)==="1")return;
  const record=q.data,setup=!record||(user.user_metadata||{}).community_setup_version!==3,gate=$("communityGate"),form=$("communitySetupForm"),fields=$("communityProfileFields");
+ if(!gate||!form||!fields)throw Error("Community setup page is incomplete. Refresh the page after updating community.html and community.js.");
  gate.hidden=false;$("communityConfirmLabel").hidden=!setup;fields.hidden=!setup;
  $("communityGateTitle").textContent=setup?"Welcome to the Community.":"Welcome back.";
  $("communityGateDescription").textContent=setup?"Create your Community identity, add your phone number and set a private Community password. This is separate from your main DEVTOOLBOX sign-in.":"Enter your Community password to unlock your conversations.";
- $("communityPasswordLabel").textContent=setup?"Create Community password":"Community password";
- $("communityPassword").autocomplete=setup?"new-password":"current-password";$("communityPassword").placeholder=setup?"At least 10 characters":"Enter your Community password";
+ const passwordLabel=$("communityPasswordLabel"),passwordInput=$("communityPassword")||passwordLabel?.querySelector('input[type="password"]');
+ if(!passwordInput)throw Error("Community password field is missing. Replace community.html and community.js with the matching rebuild files, then refresh.");
+ if(passwordLabel?.firstChild)passwordLabel.firstChild.textContent=setup?"Create Community password":"Community password";
+ passwordInput.autocomplete=setup?"new-password":"current-password";passwordInput.placeholder=setup?"At least 10 characters":"Enter your Community password";
  $("communityGateSubmit").textContent=setup?"Create Community profile":"Unlock Community";
  if(setup){const meta=user.user_metadata||{};$("communityDisplayName").value=meta.full_name||meta.username||(user.email||"").split("@")[0];$("communityUsername").value=(meta.username||"member_"+user.id.replace(/-/g,"").slice(0,8)).replace(/[^A-Za-z0-9_]/g,"").slice(0,24);const phone=String(meta.community_phone_e164||meta.whatsapp||"");const m=phone.match(/^(\+\d{1,4})(\d{7,15})$/);if(m){$("communityPhoneCode").value=m[1];$("communityPhoneDigits").value=m[2]}}
  form.onsubmit=async e=>{e.preventDefault();const btn=$("communityGateSubmit"),msg=$("communityGateMessage");msg.textContent="";btn.disabled=true;
- try{const pass=$("communityPassword").value;if(setup){
+ try{const pass=passwordInput.value;if(setup){
   if(pass.length<10)throw Error("Use at least 10 characters for your Community password.");if(pass!==$("communityPasswordConfirm").value)throw Error("Your passwords do not match.");
   const name=$("communityDisplayName").value.trim(),username=$("communityUsername").value.trim(),code=$("communityPhoneCode").value.trim().replace(/[^\d+]/g,""),digits=$("communityPhoneDigits").value.replace(/\D/g,"");
   if(name.length<2)throw Error("Enter your name.");if(!/^[A-Za-z0-9_]{3,24}$/.test(username))throw Error("Username must contain 3–24 letters, numbers or underscores.");if(!/^\+[1-9]\d{0,3}$/.test(code)||digits.length<7||digits.length>15)throw Error("Enter a valid country code and phone number.");
