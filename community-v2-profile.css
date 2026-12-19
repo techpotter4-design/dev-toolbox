@@ -1,0 +1,22 @@
+/* Community V2 visual additions — original dashboard styling remains intact. */
+.icon-btn svg,.nav-item svg,.chat-header svg,.composer-tool svg,.send-btn svg,.profile-legal svg,.photo-upload-btn svg,.recording-status svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn svg{width:20px;height:20px}.nav-item svg{width:20px;height:20px}.chat-header .back-btn svg{width:21px;height:21px}.send-btn svg{width:19px;height:19px}
+.profile-photo-card{display:flex;align-items:center;gap:15px;max-width:500px;margin:0 0 17px;padding:15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(130deg,#11291e,#0c1e16)}
+.profile-photo-preview{width:76px;height:76px;flex:none;display:grid;place-items:center;overflow:hidden;border:2px solid #719b79;border-radius:23px;background:#193b2a;color:#c9ddca}
+.profile-photo-preview svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.5}
+.profile-photo-preview img{width:100%;height:100%;object-fit:cover}
+.profile-photo-copy{display:grid;gap:5px;min-width:0}.profile-photo-copy b{font-size:12px}.profile-photo-copy small{color:var(--muted);font-size:10px;line-height:1.5}
+.photo-upload-btn{width:max-content;display:flex;align-items:center;gap:7px;margin-top:4px;padding:8px 11px;border:1px solid #496b50;border-radius:9px;background:#193b2a;color:#e6d49b;font-size:10px;font-weight:700;cursor:pointer}
+.photo-upload-btn svg{width:15px;height:15px}
+.profile-legal{max-width:500px;margin-top:15px;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#10251c}
+.profile-legal a{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#d9d19a;text-decoration:none;font-size:11px;font-weight:700}
+.profile-legal svg{width:15px;height:15px;flex:none}
+.avatar,.chat-avatar{position:relative;overflow:visible}
+.avatar img,.chat-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.member-presence-dot{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border:2px solid #10251e;border-radius:50%;z-index:2}
+.member-presence-dot.is-online{background:#258dff;box-shadow:0 0 5px #258dff,0 0 11px #258dff,0 0 17px #258dff}
+.member-presence-dot.is-offline{background:#478b55;opacity:.58;box-shadow:0 0 3px #478b55}
+.recording-pulse{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#ff665f;box-shadow:0 0 0 0 #ff665f88;animation:recordPulse 1.2s infinite}
+@keyframes recordPulse{70%{box-shadow:0 0 0 8px #ff665f00}100%{box-shadow:0 0 0 0 #ff665f00}}
+.recording-status button{display:inline-flex;align-items:center;gap:5px}
+@media(max-width:650px){.profile-photo-card{padding:12px}.profile-photo-preview{width:65px;height:65px;border-radius:19px}}
