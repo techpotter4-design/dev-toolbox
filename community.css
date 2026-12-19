@@ -4,3 +4,86 @@
 @media(min-width:900px){.chat-screen{inset:0 max(0px,calc((100vw - 1160px)/2));border-left:1px solid var(--line);border-right:1px solid var(--line)}.messages{padding-left:max(18px,calc((100vw - 850px)/2));padding-right:max(18px,calc((100vw - 850px)/2))}}
 
 [hidden]{display:none!important}
+
+
+/* Community SVG icon treatment — restores the existing gold/green palette. */
+.icon-btn svg,
+.nav-item svg,
+.chat-header svg,
+.composer-tool svg,
+.send-btn svg,
+.profile-photo-card svg,
+.profile-legal svg,
+.recording-status svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.icon-btn { color: var(--gold); }
+.nav-item { color: #8fa798; }
+.nav-item.active { color: var(--gold); }
+.nav-item svg { width: 23px; height: 23px; }
+.composer-tool { color: var(--gold); }
+.composer-tool svg { width: 21px; height: 21px; }
+.send-btn { color: #172116; }
+.send-btn svg { width: 23px; height: 23px; }
+.chat-header .back-btn,
+.chat-header .chat-more { color: var(--gold); display: grid; place-items: center; }
+.chat-header .back-btn svg { width: 22px; height: 22px; }
+.chat-header .chat-more svg { width: 20px; height: 20px; }
+
+/* Profile photos fill their avatar frame without stretching or escaping it. */
+.avatar,
+.chat-avatar {
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+}
+.profile-photo-preview {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.avatar > img,
+.chat-avatar > img,
+.profile-photo-preview > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: inherit;
+}
+.profile-photo-preview { min-width: 72px; min-height: 72px; }
+
+/* Blue glowing = online; subdued green = offline. */
+.community-status-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  z-index: 5;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #10251e;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.community-status-dot.online {
+  background: #258dff;
+  box-shadow: 0 0 5px #258dff, 0 0 11px #258dff, 0 0 17px #258dff;
+}
+.community-status-dot.offline {
+  background: #478b55;
+  box-shadow: 0 0 3px #478b55;
+  opacity: .78;
+}
