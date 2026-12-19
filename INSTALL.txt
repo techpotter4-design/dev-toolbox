@@ -1,25 +1,18 @@
-COMMUNITY V2 PROFILE + UI UPDATE
+COMMUNITY AVATAR + ONLINE STATUS FIX
 
-Upload these 3 files to the repository root:
-- community.html (replace existing)
-- community-v2-profile.js (new)
-- community-v2-profile.css (new)
+Replace the existing root files:
+1. community-v2-profile.js
+2. community-v2-profile.css
 
-Existing community.js and community.css remain unchanged. The new HTML loads the existing files and the V2 add-ons.
-Profile photo upload uses the existing community-media bucket and community_profiles.avatar_path column.
-The existing database schema already contains avatar_path.
+Do not rename either file. Keep the existing script and stylesheet references in community.html.
 
-IMPORTANT PROFILE PHOTO STORAGE:
-The current community-media bucket must allow authenticated members to upload only to their own avatars/<auth.uid()>/ path and read avatar images used by community members. If existing storage policies do not allow this, uploads will fail with a storage policy error. Do not make the bucket public just to bypass RLS.
+Then:
+1. Upload both replacement files to the GitHub repository root.
+2. Commit the changes.
+3. Open Community in Chrome and do a hard refresh (or clear the site's cached files).
+4. Test with TWO different logged-in accounts/devices. A member appears blue/online only while that member has an active Community session. Otherwise the dot is muted green/offline.
 
-ONLINE/OFFLINE:
-Presence uses a separate realtime topic. Online = blue glowing dot. Offline = faded green dot. A member's status is only shown where their profile is displayed.
+The fix uses the same Supabase Realtime topic as community.js: community-presence.
+Photo fitting uses object-fit: cover, so the portrait fills the square avatar without stretching or spilling outside its rounded frame.
 
-TERMS:
-The profile link points to the existing root file terms.html.
-
-NOTIFICATIONS:
-The page loads the existing community-push.js and community-push.css. The current community-push.js still contains PASTE_VAPID_PUBLIC_KEY_HERE. Browser push cannot be enabled until the correct, current VAPID PUBLIC key (not private key) is inserted in that script. The private key must never be put in HTML/JS/GitHub. Existing in-app notifications remain available.
-
-ICON CHANGES:
-Upload, microphone/voice recording, sticker, send, navigation, notification and chat-header controls now use inline SVG icons. Existing message, group, wallet and chat logic is preserved in community.js.
+No database policy or wallet changes are included.
