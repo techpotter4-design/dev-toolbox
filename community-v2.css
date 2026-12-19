@@ -1,0 +1,9 @@
+/* Community V2 controls */
+.community-v2-manage { font-size:12px; min-width:58px; padding:8px 10px; border:1px solid rgba(255,255,255,.14); border-radius:12px; color:#f4e7c3; background:rgba(255,255,255,.07); }
+.community-v2-action { display:block; width:100%; text-align:left; margin:10px 0; padding:13px 15px; border:1px solid rgba(255,255,255,.13); border-radius:13px; color:inherit; background:rgba(255,255,255,.06); font:inherit; cursor:pointer; }
+.community-v2-action.danger { border-color:rgba(255,100,100,.4); color:#ffb5b5; }
+.community-v2-note { opacity:.75; font-size:13px; line-height:1.5; }
+.community-v2-member { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.09); }
+.community-v2-member span { display:grid; gap:3px; min-width:0; }
+.community-v2-member small { opacity:.65; }
+.community-v2-member button { border:1px solid rgba(255,100,100,.4); border-radius:9px; padding:7px 11px; color:#ffb5b5; background:transparent; cursor:pointer; }

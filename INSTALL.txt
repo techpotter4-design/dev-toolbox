@@ -1,32 +1,20 @@
-DEV TOOLBOX — NETWORK LAB ACCESS GATE
-======================================
+DEVTOOLBOX COMMUNITY V2 — CHAT CONTROLS
 
-The Network Lab catalogue entry is already registered in Supabase:
-- Tool: Network Lab
-- Price: 100 coins
-- Duration: 7 days
-- Tool ID: 3c5990c9-7a3b-45a8-8cfe-1073a94694d8
+1. Back up the current community.html, community.js and community.css.
+2. Run community-v2.sql once in Supabase SQL Editor.
+3. Upload community-v2.js and community-v2.css beside community.html.
+4. In community.html, add after the existing community.css link:
+   <link rel="stylesheet" href="community-v2.css?v=2">
+5. Add after the existing community.js script tag:
+   <script src="community-v2.js?v=2"></script>
+6. Hard refresh Community on both test accounts.
 
-GitHub rejected the automated file update because the connected GitHub integration
-does not have repository write permission. These files are therefore provided for
-manual upload.
+TESTS
+- Deleting a chat hides it only for the person who deleted it; the other member retains the chat and messages.
+- Blocking prevents new direct messages at the database layer.
+- Unblocking restores the ability to message (unless the other person has blocked you).
+- Group owner can remove regular members and admins.
+- Group admin can remove regular members, but not the owner or another admin.
+- Removed members lose group access; existing group messages remain.
 
-INSTALLATION
-1. Upload networklab-access-gate.js to the root of the dev-toolbox repository.
-2. Open tool-networklab.html in GitHub.
-3. Find the existing line near the bottom:
-     <script src="tool-networklab.js"></script>
-4. Immediately AFTER it, add:
-     <script src="networklab-access-gate.js"></script>
-5. Save/commit the HTML file and allow GitHub Pages/Vercel to redeploy.
-
-The gate checks the authenticated user, calls wallet_list_my_active_unlocks,
-and if needed calls wallet_get_my_balance. Unlocking calls the existing
-wallet_unlock_tool RPC. It does not create a second wallet or deduct coins in JS.
-
-IMPORTANT LIMITATION
-This is a browser-side access gate around a local-only planning workspace.
-It prevents normal direct URL access and uses the server-side wallet RPC for
-the coin deduction, but a determined user who edits browser code can bypass
-client-only UI restrictions. Any future server-backed premium operations must
-also enforce the entitlement server-side.
+This is the chat-management add-on only. It does not yet include the separate profile-photo, online-status, icon/Christmas visual refresh or completed push-notification integration.
