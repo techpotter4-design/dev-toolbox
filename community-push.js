@@ -7,7 +7,7 @@
 
   const SUPABASE_URL = 'https://xrkqcvhjbpwlimchkodo.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2';
-  const COMMUNITY_VAPID_PUBLIC_KEY = 'PASTE_VAPID_PUBLIC_KEY_HERE';
+  const COMMUNITY_VAPID_PUBLIC_KEY = 'BLabBYt98iXZZWBw9xAr3ZHSS9zXrw1NZPzmqgp8GVQKZ549HZaewTFFE1PQYCkPGkxhzg8vBxL-w6xIrbp02zk';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
