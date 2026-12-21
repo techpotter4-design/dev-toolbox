@@ -1,29 +1,28 @@
-# Community chat-first rebuild — test status
+# DevToolbox Community rebuild status
 
-## Implemented in this package
-- Chats-first home screen; Discover-only feature hub.
-- Lucide icon set for primary app controls.
-- Voice-note recording, cancel and upload through existing `community-media` storage and `community_attachments` records.
-- In-chat sticker picker and square PNG photo-sticker creation with optional caption using existing `community-stickers` storage and `community_stickers` table.
-- Three-dot per-message actions: reply, copy, edit, delete; delete supports a short undo action.
-- Inline reaction picker under messages, limited to the six emoji values allowed by the existing `community_message_reactions` schema.
-- Admin notifications read from `user_notifications`, with per-user mark-read and realtime insert updates.
-- Dedicated call overlay independent from the group creation modal.
-- Existing Community setup, private messaging, groups, storage, call-pass RPC and database names retained.
+Updated source files: `community.html`, `community.css`, `community.js`.
 
-## Static validation
-- `node --check community.js`: passed.
-- HTML parser: passed.
-- Duplicate HTML IDs: none.
-- JavaScript DOM ID references: all referenced IDs exist in `community.html`.
-- Chat-first initial state and two-item Chats / Discover navigation: confirmed in the HTML.
-- ZIP integrity: passed.
+## Integrated in these files
+- Dashboard color palette applied to Community styling.
+- Instagram Direct-inspired message bubble layout and responsive media bounds.
+- Unread `NEW` badge based on existing `community_message_reads` rows; opening a chat marks incoming messages read and refreshes the inbox.
+- Message reaction picker for supported emoji.
+- Forward action for text and existing attachment references.
+- Offline presence dot removed; blue online indicator retained.
+- Wallpaper image resize/compression to WebP (maximum edge 1600px) before upload, with a size guard.
+- WhatsApp developer contact link added using the supplied developer contact number.
+- Existing script dependencies, Supabase integration, typing broadcasts, group functionality, wallet integration, profile functionality, and push script references retained.
 
-## Not verified live
-- Two-account messaging and reactions under production RLS.
-- Actual Android microphone permission, MediaRecorder codec compatibility and audio playback.
-- Actual two-device audio/video calls.
-- Notification delivery from the live admin dashboard to a signed-in Community session.
-- Storage upload/download under the production bucket policies.
+## Pending database integration
+- Per-user conversation hide/restore. This needs a dedicated table, RLS policies, and frontend integration.
+- Member block/unblock with server-side enforcement. This needs a block table, RLS policies, and a database-side guard against blocked direct messages.
 
-The existing STUN-only WebRTC configuration is retained. TURN relay support may be needed for calls across restrictive mobile networks.
+These two items are deliberately not simulated with browser-only storage or UI-only restrictions. They are not complete until the database migration and frontend integration are applied and tested.
+
+## Verification still required
+- Run the Community page against the live Supabase project and test unread counts with two accounts.
+- Test reactions and forwarding, including attachments, against the current RLS policies.
+- Test push delivery while the browser/PWA is backgrounded. Existing push infrastructure was preserved; delivery is not certified by this frontend rebuild.
+- Test wallpaper compression and upload on target Android browsers.
+
+No database tables, policies, RPCs, wallet logic, coin rules, or existing triggers were changed by this rebuild.
