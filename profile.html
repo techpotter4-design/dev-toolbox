@@ -1,110 +1,54 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#07111d">
-  <meta name="description" content="Manage your DEV TOOLBOX identity, account details and personal data.">
-  <title>My Profile | DEV TOOLBOX</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="profile.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="profile.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08131f"><meta name="description" content="DevToolbox Community — festive messaging, groups and shared stickers.">
+<title>Community | DevToolbox</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="community-v2.css?v=community-v2-1">
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body>
-  <div class="ambient ambient-a" aria-hidden="true"></div><div class="ambient ambient-b" aria-hidden="true"></div>
-  <div class="shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="dashboard.html"><span class="brand-mark">DT</span><span><b>DEV TOOLBOX</b><small>MEMBER WORKSPACE</small></span></a>
-      <p class="nav-label">WORKSPACE</p>
-      <nav class="nav-group" aria-label="Workspace navigation">
-        <a href="dashboard.html"><span>⌂</span> Command center</a>
-        <a href="wallet.html"><span>◈</span> Coin wallet</a>
-        <a href="challenges.html"><span>⌁</span> Challenges</a>
-        <a href="referral.html"><span>♧</span> Referrals</a>
-      </nav>
-      <p class="nav-label">ACCOUNT</p>
-      <nav class="nav-group" aria-label="Account navigation">
-        <a class="active" href="profile.html" aria-current="page"><span>◎</span> My profile</a>
-        <a href="settings.html"><span>⚙</span> Settings</a>
-      </nav>
-      <div class="sidebar-bottom"><div class="secure-state"><i></i><span><b>PRIVATE WORKSPACE</b><small id="sidebarStatus">Checking identity…</small></span></div><button id="signOutButton" class="signout">↗ <span>Sign out</span></button><small class="version">DEV TOOLBOX · ACCOUNT</small></div>
-    </aside>
+<body data-community-page="profile">
+<div class="snow-layer" aria-hidden="true">✦　❄　✧　❄　✦　❅　✧　❄　✦</div>
+<div class="app-shell" id="appShell">
+<header class="topbar"><a class="brand" href="dashboard.html"><span class="brand-mark">✦</span><span>DEV<span class="brand-gold">TOOLBOX</span><small>COMMUNITY · HOLIDAY EDITION</small></span></a>
+<div class="global-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search people, chats and groups"><div id="searchResults" class="search-results" hidden></div></div>
+<div class="top-actions"><button class="icon-btn" id="notificationsButton" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i id="notificationDot" hidden></i></button><button class="coin-pill" id="walletQuick"><b id="coinBalance">—</b><small>COINS</small></button></div></header>
+<main class="workspace">
+<section class="screen active" id="screen-home"><div class="welcome-row"><div><p class="eyebrow">A LITTLE MORE JOY, A LOT MORE CONNECTION</p><h1>Your community <span>❄</span></h1><p class="muted">Messages, shared moments and groups — all in one place.</p></div><button class="primary-btn" id="newMessageButton">＋ New message</button></div>
+<div class="tabs"><a class="tab active" href="chats.html">Inbox</a><a class="tab" href="discover.html">Discover</a><a class="tab" href="groups.html">Groups</a></div>
+<div class="home-panel active" id="home-chats"><div class="tools-row"><label class="search-field">⌕ <input id="chatSearch" placeholder="Search conversations"></label><div class="chips"><button class="chip active" data-filter="all">All</button><button class="chip" data-filter="private">People</button><button class="chip" data-filter="group">Groups</button></div></div><div id="conversationList" class="conversation-list"><div class="loading">Loading your conversations…</div></div></div>
+<div class="home-panel" id="home-discover"><div class="tools-row"><label class="search-field">⌕ <input id="memberSearch" placeholder="Find a member"></label></div><div id="memberList" class="card-grid"><div class="loading">Finding community members…</div></div></div>
+<div class="home-panel" id="home-groups"><div class="group-heading"><div><h2>Community groups</h2><p class="muted">Public groups are free. Private groups are owner-managed.</p></div><button class="primary-btn" id="createGroupButton">＋ Create group</button></div><div class="chips"><button class="chip active" data-group-filter="mine">My groups</button><button class="chip" data-group-filter="public">Explore public</button></div><div id="groupList" class="card-grid"><div class="loading">Loading groups…</div></div></div>
+</section>
+<section class="screen" id="screen-wallet"><div class="page-heading"><p class="eyebrow">YOUR DEVTOOLBOX COINS</p><h1>Wallet</h1></div><div class="balance-card"><span>AVAILABLE BALANCE</span><strong id="walletLargeBalance">—</strong><small>COINS</small></div><h2 class="section-title">Recent transactions</h2><div id="walletTransactions" class="transaction-list"></div></section>
+<section class="screen" id="screen-profile"><div class="page-heading"><p class="eyebrow">YOUR COMMUNITY IDENTITY</p><h1>Profile</h1></div>
+<div class="profile-photo-card"><div class="profile-photo-preview" id="profilePhotoPreview"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><div class="profile-photo-copy"><b>Profile photo</b><small>Upload a picture members will see in chats and member discovery.</small><label class="photo-upload-btn" for="profilePhotoInput"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg> Upload photo</label><input id="profilePhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden></div></div>
+<form id="profileForm" class="profile-form"><label>Display name<input id="profileName" maxlength="60" required></label><label>Username<input id="profileUsername" maxlength="24" required></label><label>About you<textarea id="profileBio" rows="3" maxlength="240"></textarea></label><label class="toggle-line"><span>Allow members to find me</span><input id="profileDiscoverable" type="checkbox"></label><label class="toggle-line"><span>Show online status</span><input id="profilePresence" type="checkbox"></label><button class="primary-btn">Save profile</button></form>
+<div class="profile-legal"><a href="terms.html" target="_blank" rel="noopener">Community Terms &amp; Conditions <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M19 13v7H4V5h7"/></svg></a></div>
+<button class="outline-btn danger" id="logoutButton">Sign out</button><a class="back-link" href="dashboard.html">← Back to DevToolbox</a></section>
+<section class="screen" id="screen-notifications"><div class="page-heading"><p class="eyebrow">COMMUNITY UPDATES</p><h1>Notifications</h1></div><div id="notificationList" class="notification-list"></div></section>
+</main>
+<nav class="bottom-nav" id="bottomNav"><a class="nav-item active" href="chats.html"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><small>Chats</small></a><button class="nav-item" data-screen="wallet"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18m-5 4h2"/></svg><small>Wallet</small></button><a class="nav-item" href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><small>Profile</small></a><a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><small>Tools</small></a></nav>
+<section class="chat-screen" id="chatScreen" hidden><header class="chat-header"><button class="back-btn" id="backToInbox" aria-label="Back to inbox"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="chat-avatar" id="chatAvatar">C</div><div class="chat-heading"><b id="chatTitle">Conversation</b><small id="chatSubtitle"></small></div><button class="chat-more" id="chatMoreButton" aria-label="Conversation options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></header>
+<div class="group-banner" id="groupBanner" hidden></div><div class="chat-tools" id="chatTools" hidden><button data-chat-action="stickers">Sticker collection</button><button data-chat-action="appearance">Theme &amp; wallpaper</button><button data-chat-action="members">Group members</button><button data-chat-action="search">Search messages</button><a class="community-developer-contact" href="https://wa.me/254781103969" target="_blank" rel="noopener noreferrer" aria-label="Talk to the developer on WhatsApp">Talk to developer</a></div>
+<div class="messages" id="messages"><div class="loading">Loading messages…</div></div><div class="typing" id="typingIndicator" hidden></div>
+<div class="reply-preview" id="replyPreview" hidden><div><small>Replying to</small><span id="replyPreviewText"></span></div><button id="cancelReply" aria-label="Cancel reply">×</button></div>
+<form class="composer" id="messageForm">
+<button type="button" class="composer-tool" id="stickerButton" title="Stickers" aria-label="Stickers"><svg viewBox="0 0 24 24"><path d="M20 13V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/><path d="M8 9h.01M16 9h.01M8 14c1.5 2 4.5 2 6 0m0 7 7-7h-5a2 2 0 0 0-2 2z"/></svg></button>
+<label class="composer-tool upload-tool" title="Upload file"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg><input id="attachmentInput" type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.zip"></label>
+<button type="button" class="composer-tool mic-tool" id="recordButton" title="Record voice message" aria-label="Record voice message"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/></svg></button>
+<textarea id="messageInput" rows="1" maxlength="5000" placeholder="Write a message…" autocomplete="off"></textarea>
+<button class="send-btn" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg></button></form>
+<div class="recording-status" id="recordingStatus" hidden><span class="recording-pulse"></span> Recording voice message <button type="button" id="stopRecordButton"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Stop &amp; send</button><button type="button" id="cancelRecordButton">Cancel</button></div>
+</section>
+<div class="modal-backdrop" id="modalBackdrop" hidden><section class="modal"><button class="modal-close" id="modalClose">×</button><div id="modalBody"></div></section></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="community-v2.js?v=community-v2-1"></script>
 
-    <main class="main">
-      <header class="topbar">
-        <div class="top-left"><button id="menuButton" class="menu-button" aria-label="Open navigation" aria-expanded="false">☰</button><div class="crumb">DEV TOOLBOX <span>/</span> <b>MY PROFILE</b></div></div>
-        <div class="top-actions"><span class="live-pill"><i></i> ACCOUNT ACTIVE</span><a class="back-link" href="dashboard.html">← Dashboard</a></div>
-      </header>
 
-      <div class="content">
-        <section class="page-intro"><div><p class="eyebrow">IDENTITY / ACCOUNT CONTROL</p><h1>Your <em>profile.</em></h1><p>Manage the details attached to your DEV TOOLBOX account.</p></div><span class="page-code">PROFILE.SYS <b>v1.0</b></span></section>
-        <div id="pageNotice" class="notice" role="status" aria-live="polite" hidden></div>
-
-        <section class="hero-card">
-          <div class="hero-main">
-            <div class="avatar-wrap"><div class="avatar" id="profileAvatar"><span id="avatarInitials">DT</span></div><span class="avatar-online" title="Account session active"></span></div>
-            <div class="hero-identity"><span class="eyebrow">AUTHENTICATED MEMBER</span><h2 id="heroName">Loading profile…</h2><p id="heroEmail">Checking account identity</p><div class="identity-tags"><span id="memberSince">MEMBER SINCE —</span><span id="verifiedTag" class="tag">EMAIL STATUS CHECKING</span></div></div>
-          </div>
-          <div class="completion"><div class="completion-head"><span>PROFILE COMPLETION</span><strong id="completionValue">0%</strong></div><div class="progress-track"><span id="completionBar"></span></div><small id="completionHint">Complete your profile details to improve your account record.</small></div>
-        </section>
-
-        <div class="layout-grid">
-          <section class="panel profile-panel">
-            <div class="panel-heading"><div><span class="section-code">01 / IDENTITY RECORD</span><h2>Personal details</h2><p>These details belong to your account profile.</p></div><span class="panel-icon">◎</span></div>
-            <form id="profileForm" novalidate>
-              <div class="form-grid">
-                <label>Username <span class="required">*</span><input id="username" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required><small>3–24 characters. Letters, numbers and underscores only.</small></label>
-                <label>Display name<input id="displayName" name="displayName" maxlength="60" autocomplete="name" placeholder="Your preferred display name"><small>Shown as your name around the workspace.</small></label>
-                <label class="full">WhatsApp number<input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+254712345678"><small>Optional. Use international format including country code.</small></label>
-                <label class="full">Sign-in email<input id="accountEmail" type="email" disabled><small>Email changes require confirmation. Manage this in Account security.</small></label>
-              </div>
-              <div class="form-footer"><span><i></i> Only your own profile can be updated.</span><button class="button primary" id="saveProfile" type="submit">Save changes <b>↗</b></button></div>
-            </form>
-          </section>
-
-          <aside class="side-stack">
-            <section class="panel account-panel">
-              <div class="panel-heading compact"><div><span class="section-code">02 / ACCOUNT SNAPSHOT</span><h2>Account record</h2></div><span class="panel-icon">▤</span></div>
-              <div class="record-list"><div><span>Account ID</span><strong id="accountId" class="mono">—</strong></div><div><span>Created</span><strong id="createdAt">—</strong></div><div><span>Last sign-in</span><strong id="lastSignIn">—</strong></div><div><span>Email verification</span><strong id="emailStatus">—</strong></div></div>
-              <button id="exportData" class="button secondary full-button" type="button">↓ Export my profile data</button>
-            </section>
-            <section class="panel referral-panel">
-              <div class="panel-heading compact"><div><span class="section-code">03 / COMMUNITY ID</span><h2>Referral code</h2></div><span class="panel-icon">♧</span></div>
-              <p>Your referral code is assigned by the platform and cannot be edited.</p>
-              <div class="ref-code-row"><strong id="referralCode">Loading…</strong><button id="copyReferral" type="button" aria-label="Copy referral code">▣</button></div>
-              <a href="referral.html" class="text-link">Open referral dashboard ↗</a>
-            </section>
-          </aside>
-        </div>
-
-        <section class="panel security-panel">
-          <div class="panel-heading"><div><span class="section-code">04 / CREDENTIAL CONTROL</span><h2>Account security</h2><p>Change your password or request a sign-in email update.</p></div><span class="panel-icon">⌑</span></div>
-          <div class="security-grid">
-            <form id="passwordForm" class="security-card">
-              <div class="security-card-head"><span class="security-icon">⌑</span><div><h3>Change password</h3><p>Use a unique password with at least 12 characters.</p></div></div>
-              <label>New password<input id="newPassword" type="password" minlength="12" autocomplete="new-password" placeholder="At least 12 characters" required></label>
-              <label>Confirm password<input id="confirmPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Repeat new password" required></label>
-              <button class="button secondary" id="changePassword" type="submit">Update password</button><p class="inline-message" id="passwordNotice" role="status"></p>
-            </form>
-            <form id="emailForm" class="security-card">
-              <div class="security-card-head"><span class="security-icon">✉</span><div><h3>Change sign-in email</h3><p>A confirmation process protects changes to your login identity.</p></div></div>
-              <label>New email address<input id="newEmail" type="email" autocomplete="email" placeholder="new-address@example.com" required></label>
-              <div class="email-note">Your current email remains active until the required confirmation is completed.</div>
-              <button class="button secondary" id="changeEmail" type="submit">Request email change</button><p class="inline-message" id="emailNotice" role="status"></p>
-            </form>
-          </div>
-        </section>
-
-        <section class="data-note"><span>✓</span><div><b>Your account data stays under account-level access controls.</b><p>Profile information is loaded from the DEV TOOLBOX profiles table. The database restricts profile reads and updates to the authenticated owner. Referral codes are read-only here. Wallet balances, payment records and tool entitlements are not editable from this page.</p></div></section>
-        <footer class="footer"><span>© <span id="year"></span> DEV TOOLBOX</span><nav><a href="terms.html">Terms</a><a href="privacy-policy.html">Privacy</a><a href="security-policy.html">Security</a><a href="settings.html">Settings</a></nav></footer>
-      </div>
-    </main>
-  </div>
-  <div class="mobile-scrim" id="mobileScrim"></div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-</body>
-</html>
+<script src="community-profile.js?v=community-v2-1"></script>
+</body></html>
