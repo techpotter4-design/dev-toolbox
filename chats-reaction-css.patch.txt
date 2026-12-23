@@ -1,0 +1,30 @@
+/* Instagram-style floating reaction — append to the END of chats.css */
+.bubble {
+  overflow: visible !important;
+}
+
+.message-reaction {
+  position: absolute;
+  left: 8px;
+  bottom: -10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 17px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .22));
+}
+
+/* Reserve a little room so the floating heart never collides with the next message. */
+.message-row.has-reaction {
+  margin-bottom: 9px;
+}

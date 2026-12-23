@@ -1,0 +1,33 @@
+/*
+DEVTOOLBOX CHAT — Instagram-style reaction markup patch
+
+In chats.js, inside loadMessages(), find these two existing lines:
+
+const reaction=msgReactions.length?`<div class="reaction-chip">${msgReactions.map(x=>esc(x.emoji)).join(' ')} <small>${msgReactions.length}</small></div>`:'';
+rows.push(`<article class="message-row ${mine?'mine':''}" data-id="${m.id}" data-kind="${esc(m.message_type)}"><div class="bubble">${quote}${content}<div class="meta"><span>${m.edited_at?'Edited · ':''}${fmtTime(m.created_at)}</span>${mine?`<span class="read-state">${readByOther?'Seen':'Sent'}</span>`:''}</div></div>${reaction}</article>`);
+
+Replace them with:
+
+*/
+const reaction = msgReactions.length
+  ? `<span class="message-reaction" aria-label="Reactions">${[...new Set(msgReactions.map(x => x.emoji))].map(x => esc(x)).join(' ')}</span>`
+  : '';
+
+rows.push(
+  `<article class="message-row ${mine ? 'mine' : ''} ${reaction ? 'has-reaction' : ''}" data-id="${m.id}" data-kind="${esc(m.message_type)}">
+    <div class="bubble">
+      ${quote}${content}
+      <div class="meta">
+        <span>${m.edited_at ? 'Edited · ' : ''}${fmtTime(m.created_at)}</span>
+        ${mine ? `<span class="read-state">${readByOther ? 'Seen' : 'Sent'}</span>` : ''}
+      </div>
+      ${reaction}
+    </div>
+  </article>`
+);
+
+/*
+Keep the reaction as a separate element from the message text, but place it
+inside the bubble wrapper so CSS can anchor it to the bubble itself.
+The database and reactTo() function remain unchanged.
+*/
