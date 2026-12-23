@@ -1,0 +1,52 @@
+DEVTOOLBOX CHAT V3 — chats.js targeted patch
+=============================================
+
+Apply these two replacements in chats.js. Do not replace the rest of the file.
+
+1) Wallpaper fit
+----------------
+Find the wallpaper application code inside loadSettings() (or the function that
+applies r.data.signedUrl). Replace the contain sizing with:
+
+app.style.backgroundImage =
+  `linear-gradient(rgba(4, 10, 18, .24), rgba(4, 10, 18, .30)), url("${r.data.signedUrl}")`;
+app.style.backgroundSize = "cover";
+app.style.backgroundPosition = "center center";
+app.style.backgroundRepeat = "no-repeat";
+
+The V3 CSS also enforces cover sizing, so the wallpaper fills the chat canvas.
+
+2) Attach reactions to their own message bubble
+------------------------------------------------
+Inside the message-rendering function, find the reactionHtml declaration and
+the return template for each .message-row.
+
+Keep the existing reaction-count calculation, but use this renderer:
+
+const reactionHtml = Object.entries(counts).map(([emoji, count]) =>
+  `<span class="reaction-chip" aria-label="${count} reaction${count === 1 ? "" : "s"}">${esc(emoji)}${count > 1 ? `<small>${count}</small>` : ""}</span>`
+).join("");
+
+Then make the reaction line a child of .message-bubble, after .message-meta.
+The relevant ending of the message template must look like this:
+
+<div class="message-bubble${reactionHtml ? " has-reactions" : ""}">
+  ...existing sender, reply, message text and media markup...
+  <div class="message-meta">...existing timestamp/status markup...</div>
+  ${reactionHtml ? `<div class="reaction-line">${reactionHtml}</div>` : ""}
+</div>
+
+Do not leave .reaction-line outside .message-bubble. This is what visually
+attaches the reaction to the correct message instead of making it look like a
+separate conversation.
+
+Sticker handling
+----------------
+Keep the existing stickerStudio() and sticker sending logic unchanged. The V3
+CSS changes only the sticker-picker button icon. It does not add an emoji to
+sticker messages or change the sticker data stored in Supabase.
+
+Scope protection
+----------------
+Do not edit community.html, dashboard files, database tables, RPCs, RLS,
+wallet logic, coin deductions, or group features as part of this chat UI update.
