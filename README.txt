@@ -1,18 +1,12 @@
-DevToolbox Chat — Instagram-style reaction patch
+DevToolbox microphone recording fix
 
-Files:
-- chats-reaction-js.patch.txt: exact replacement for the reaction-rendering section in chats.js
-- chats-reaction-css.patch.txt: CSS to append to chats.css
+1. Open the repository file chats.js.
+2. Find the existing startRecording() and stopRecording() functions.
+3. Replace both complete functions with the code in chats-audio-recording-fix.patch.txt.
+4. Save/commit chats.js.
+5. Test from an HTTPS page on Android: tap mic, allow permission, record 5–10 seconds, tap mic again, wait for upload, then play the sent audio from the other account/dashboard.
 
-What this changes:
-- Removes the pill, border, count and background around reactions.
-- Keeps the emoji separate from message text.
-- Anchors the emoji to the bubble's lower-left edge so it floats over the bubble border.
-- Leaves the existing Supabase reaction table and reactTo() logic untouched.
-- Reserves a little vertical room so the reaction does not collide with the next message.
+No dashboard HTML, Supabase SQL, wallet, group or Community navigation files need changing.
 
-Important:
-I attempted to update the GitHub files directly, but GitHub returned HTTP 403
-(Resource not accessible by integration). No repository files were changed.
-Apply these two small patches manually to the existing chats.js and chats.css.
-Do not replace chats.html or touch community/dashboard files.
+The current Supabase bucket, tables, audio MIME allowlist and access policies are already present.
+GitHub direct update was blocked with HTTP 403, so no repository file has been changed by this operation.

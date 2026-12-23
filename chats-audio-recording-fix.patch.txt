@@ -1,0 +1,69 @@
+DEVTOOLBOX CHAT — MICROPHONE RECORDING FIX
+
+In chats.js, find the existing functions:
+async function startRecording(){...}
+function stopRecording(){...}
+
+Replace BOTH complete functions with the code below.
+
+async function startRecording(){
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Audio recording is not supported by this browser.');
+ if(!window.isSecureContext)throw new Error('Microphone access requires a secure HTTPS connection.');
+ const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ recordStream=stream;recordChunks=[];
+ const candidates=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
+ const selected=candidates.find(type=>MediaRecorder.isTypeSupported(type));
+ let recorder;
+ try{recorder=selected?new MediaRecorder(stream,{mimeType:selected}):new MediaRecorder(stream)}
+ catch(error){stream.getTracks().forEach(track=>track.stop());recordStream=null;throw new Error('This browser cannot create a supported audio recording.')}
+ recording=recorder;
+ const mime=recorder.mimeType||selected||'audio/webm';
+ recorder.ondataavailable=event=>{if(event.data&&event.data.size)recordChunks.push(event.data)};
+ recorder.onerror=event=>{console.error('Audio recording error',event.error);toast('Recording failed. Please try again.')};
+ recorder.onstop=async()=>{
+  const chunks=recordChunks.slice();recordChunks=[];
+  const blob=new Blob(chunks,{type:mime});
+  stream.getTracks().forEach(track=>track.stop());
+  if(recordStream===stream)recordStream=null;
+  $('micButton').classList.remove('recording');$('micButton').title='Record audio';
+  if(recording===recorder)recording=null;
+  if(!blob.size){toast('No audio was captured. Please try again.');return}
+  const extension=mime.includes('ogg')?'ogg':mime.includes('mp4')?'m4a':'webm';
+  try{await uploadAttachment(new File([blob],`voice-${Date.now()}.${extension}`,{type:mime.split(';')[0]}),'audio')}
+  catch(error){fail(error)}
+ };
+ recorder.start(250);
+ $('micButton').classList.add('recording');$('micButton').title='Recording… tap to stop';
+ toast('Recording… tap the microphone again to send');
+}
+function stopRecording(){
+ const active=recording;
+ if(active&&active.state!=='inactive'){active.stop();$('micButton').title='Saving recording…';toast('Saving and sending audio…')}
+ else if(!active){$('micButton').classList.remove('recording');$('micButton').title='Record audio'}
+}
+
+WHAT THIS FIXES
+- Keeps a local reference to the MediaRecorder until its stop event finishes.
+- Prevents the existing bug where recording was set to null before onstop read its mimeType.
+- Selects a browser-supported audio format (WebM, OGG or MP4).
+- Uses a timeslice so audio data is delivered in chunks while recording.
+- Stops microphone tracks after recording.
+- Uploads the finished recording through the existing uploadAttachment() flow.
+- Shows a useful error if the browser cannot record or no audio was captured.
+
+SUPABASE / DASHBOARD CHECK
+The current project already has:
+- Private storage bucket: community-media.
+- Allowed audio formats include audio/webm, audio/ogg and audio/mp4.
+- community_messages for the audio message row.
+- community_attachments for the storage path and audio metadata.
+- Storage upload policy requiring the authenticated user to be a member of the conversation.
+- Dashboard audio rendering using an HTML audio player for audio/* attachments.
+
+No SQL migration or new bucket is required for this fix.
+
+IMPORTANT TEST LIMITATION
+This patch has not been deployed because GitHub rejected the repository write with HTTP 403.
+It also has not been physically tested with a microphone on an Android device. After applying it,
+test with a short recording, send it, then open the same conversation from the Community dashboard
+and play the audio as the other participant.
