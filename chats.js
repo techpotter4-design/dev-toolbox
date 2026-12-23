@@ -12,7 +12,76 @@ let user,conversation,participants=[],messages=[],replyId=null,channel=null,sett
 const toast=s=>{const el=$("toast");el.textContent=s;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)};
 const safe=fn=>Promise.resolve().then(fn).catch(e=>{console.error(e);toast(e.message||"Something went wrong")});
 function goBack(){location.href=returnTo}
-function setTheme(){const app=$("chatApp");app.classList.toggle("theme-light",settings.theme_mode==="light");app.classList.remove("effect-network","effect-grid","effect-aurora");if(settings.wallpaper_effect&&settings.wallpaper_effect!=="none")app.classList.add("effect-"+settings.wallpaper_effect);const colors={blue:"#102d4b",brown:"#3b281e",black:"#080a0d",white:"#e9eee9",red:"#451b22",green:"#102b20",indigo:"#211d48",violet:"#321b46",gray:"#30343a",emerald:"#064c3b",glowing:"#102e36",forest:"#091810"};app.style.backgroundColor=colors[settings.wallpaper_color||"forest"];app.style.backgroundImage="";if(settings.wallpaper_path){db.storage.from(BUCKET).createSignedUrl(settings.wallpaper_path,3600).then(r=>{if(!r.error)app.style.backgroundImage=`linear-gradient(#07150d88,#07150d99),url("${r.data.signedUrl}")`;else toast("Wallpaper preview could not load: "+r.error.message)}).catch(e=>toast("Wallpaper preview failed: "+e.message))}}
+ 
+function setTheme() {
+  const app = $("chatApp");
+
+  app.classList.toggle(
+    "theme-light",
+    settings.theme_mode === "light"
+  );
+
+  app.classList.remove(
+    "effect-network",
+    "effect-grid",
+    "effect-aurora"
+  );
+
+  if (
+    settings.wallpaper_effect &&
+    settings.wallpaper_effect !== "none"
+  ) {
+    app.classList.add(
+      "effect-" + settings.wallpaper_effect
+    );
+  }
+
+  const colors = {
+    blue: "#102d4b",
+    brown: "#3b281e",
+    black: "#080a0d",
+    white: "#e9eee9",
+    red: "#451b22",
+    green: "#102b20",
+    indigo: "#211d48",
+    violet: "#321b46",
+    gray: "#30343a",
+    emerald: "#064c3b",
+    glowing: "#102e36",
+    forest: "#091810"
+  };
+
+  app.style.backgroundColor =
+    colors[settings.wallpaper_color || "forest"];
+
+  app.style.backgroundImage = "";
+  app.style.backgroundSize = "";
+  app.style.backgroundPosition = "";
+  app.style.backgroundRepeat = "";
+
+  if (settings.wallpaper_path) {
+    db.storage
+      .from(BUCKET)
+      .createSignedUrl(settings.wallpaper_path, 3600)
+      .then(r => {
+        if (r.error) {
+          toast("Wallpaper could not load: " + r.error.message);
+          return;
+        }
+
+        app.style.backgroundImage =
+          `url("${r.data.signedUrl}")`;
+
+        app.style.backgroundSize = "contain";
+        app.style.backgroundPosition = "center center";
+        app.style.backgroundRepeat = "no-repeat";
+      })
+      .catch(e => {
+        toast("Wallpaper loading failed: " + e.message);
+      });
+  }
+}
+
 async function loadSettings(){const r=await db.from("community_chat_user_settings").select("*").eq("user_id",user.id).eq("conversation_id",conversationId).maybeSingle();if(r.error&&r.error.code!=="42P01")throw r.error;settings=r.data||{theme_mode:"dark",wallpaper_color:"forest",wallpaper_effect:"none"};setTheme();$("muteMenuItem").textContent=settings.muted_until&&new Date(settings.muted_until)>new Date()?"Unmute notifications":"Mute notifications"}
 async function saveSettings(patch){settings={...settings,...patch,updated_at:new Date().toISOString()};const r=await db.from("community_chat_user_settings").upsert({user_id:user.id,conversation_id:conversationId,...settings},{onConflict:"user_id,conversation_id"});if(r.error)throw r.error;setTheme();$("muteMenuItem").textContent=settings.muted_until&&new Date(settings.muted_until)>new Date()?"Unmute notifications":"Mute notifications"}
 async function loadConversation(){const p=await db.from("community_participants").select("user_id,role").eq("conversation_id",conversationId);if(p.error)throw p.error;if(!p.data.some(x=>x.user_id===user.id))throw Error("You are not a member of this conversation.");participants=p.data;const c=await db.from("community_conversations").select("*").eq("id",conversationId).single();if(c.error)throw c.error;conversation=c.data;const ids=participants.map(x=>x.user_id),profiles=await db.from("community_profiles").select("id,username,display_name,avatar_path").in("id",ids);if(profiles.error)throw profiles.error;const peer=profiles.data.find(x=>x.id!==user.id);const title=conversation.kind==="group"?(conversation.title||"Community group"):(peer?.display_name||peer?.username||"Member");$("peerName").textContent=title;$("peerStatus").textContent=conversation.kind==="group"?`${participants.length} members`:"DevToolbox Community";$("peerAvatar").textContent=(title.trim()[0]||"C").toUpperCase();if(peer?.avatar_path){const a=await db.storage.from(BUCKET).createSignedUrl(peer.avatar_path,3600);if(!a.error)$("peerAvatar").innerHTML=`<img src="${esc(a.data.signedUrl)}" alt="">`}if(conversation.kind==="group"&&conversation.posting_mode==="admins"&&!["owner","admin"].includes(participants.find(x=>x.user_id===user.id)?.role)){$("groupNotice").hidden=false;$("groupNotice").textContent="Only group admins can publish messages."}}
