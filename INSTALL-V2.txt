@@ -1,0 +1,48 @@
+DEVTOOLBOX COMMUNITY CHAT — VERSION 2
+=====================================
+
+FILES
+-----
+1. chats.html
+2. chats.js
+3. chats.css
+4. community-chat-v2-addons.sql
+
+INSTALL ORDER
+-------------
+1. Back up your current chats.html, chats.js and chats.css.
+2. Run community-chat-v2-addons.sql in the DevToolbox Supabase SQL Editor.
+   This is additive: it adds pin expiry, a one-reaction-per-user/message
+   unique index, keyboard emoji support, and the RLS update policy needed
+   for reaction replacement. It does not delete chat messages.
+3. Replace the three chat files in your GitHub repository with the V2 files.
+4. Hard-refresh the page on your phone, then open a conversation.
+
+V2 CHANGES
+----------
+- Long-press a message (or right-click on desktop) to open a vertical action menu.
+- Removed the permanent reaction and three-dot controls beneath every message.
+- Reaction uses the device emoji keyboard; one reaction row per user/message.
+  Selecting a new emoji replaces that user's previous reaction.
+- All message bubbles have consistent rounded corners.
+- Videos are constrained to a compact responsive frame.
+- Pin messages for 6, 12 or 24 hours; a pinned banner appears above messages.
+  The banner jumps to the message and includes an unpin control.
+- Wallpaper upload uses a visible device picker, image resizing/compression,
+  an 8 MB post-compression limit, explicit upload errors and automatic apply.
+- Theme controls are reorganized into dark/light modes and colour atmospheres.
+- Text messages now receive expiry timestamps when disappearing messages are enabled.
+
+IMPORTANT
+---------
+The SQL file is a required V2 migration. Do not upload V2 and expect pin expiry
+or keyboard-selected reactions to work until this SQL has been applied.
+
+TEST STATUS
+-----------
+JavaScript syntax check passed with Node.js.
+HTML parsing passed.
+CSS brace-balance check passed.
+This is static validation, not a live browser, Android, storage-policy or
+multi-account end-to-end test. Test the upload, reaction replacement and
+pin visibility with two member accounts before treating the release as final.
