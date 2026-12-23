@@ -102,14 +102,12 @@ function setTheme() {
           return;
         }
         const wallpaper = result.data.signedUrl;
-        app.style.backgroundImage = `
-          linear-gradient(rgba(4,10,18,.30), rgba(4,10,18,.30)),
-          url("${wallpaper}"),
-          url("${wallpaper}")
-        `;
-        app.style.backgroundSize = "cover, contain, cover";
+        app.style.backgroundImage =
+          `linear-gradient(rgba(4,10,18,.22), rgba(4,10,18,.26)), url("${wallpaper}")`;
+        app.style.backgroundSize = "cover";
         app.style.backgroundPosition = "center center";
         app.style.backgroundRepeat = "no-repeat";
+        app.style.backgroundAttachment = "fixed";
       })
       .catch(error => {
         console.error("Wallpaper load failed", error);
@@ -317,8 +315,8 @@ async function loadMessages(shouldScroll = true) {
           ? "" : `<p class="message-text">${esc(body)}</p>`}
         ${media}
         <div class="message-meta">${fmt(message.created_at)}${message.edited_at ? " · edited" : ""}${isPinned ? " · Pinned" : ""}${read ? " · ✓✓" : ""}</div>
-        ${reactions ? `<div class="reaction-line">${reactions}</div>` : ""}
       </div>
+      ${reactions ? `<div class="reaction-line">${reactions}</div>` : ""}
     </article>`;
   }).join("") || '<div class="empty-state">No messages yet. Say hello 👋</div>';
 
