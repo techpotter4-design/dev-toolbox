@@ -67,20 +67,17 @@ function setTheme() {
         if (r.error) {
           toast("Wallpaper could not load: " + r.error.message);
           return;
-        }
+     const wallpaper = r.data.signedUrl;
 
-        app.style.backgroundImage =
-          `url("${r.data.signedUrl}")`;
+app.style.backgroundImage = `
+  linear-gradient(rgba(4,10,18,.30), rgba(4,10,18,.30)),
+  url("${wallpaper}"),
+  url("${wallpaper}")
+`;
 
-        app.style.backgroundSize = "contain";
-        app.style.backgroundPosition = "center center";
-        app.style.backgroundRepeat = "no-repeat";
-      })
-      .catch(e => {
-        toast("Wallpaper loading failed: " + e.message);
-      });
-  }
-}
+app.style.backgroundSize = "cover, contain, cover";
+app.style.backgroundPosition = "center center";
+app.style.backgroundRepeat = "no-repeat";
 
 async function loadSettings(){const r=await db.from("community_chat_user_settings").select("*").eq("user_id",user.id).eq("conversation_id",conversationId).maybeSingle();if(r.error&&r.error.code!=="42P01")throw r.error;settings=r.data||{theme_mode:"dark",wallpaper_color:"forest",wallpaper_effect:"none"};setTheme();$("muteMenuItem").textContent=settings.muted_until&&new Date(settings.muted_until)>new Date()?"Unmute notifications":"Mute notifications"}
 async function saveSettings(patch){settings={...settings,...patch,updated_at:new Date().toISOString()};const r=await db.from("community_chat_user_settings").upsert({user_id:user.id,conversation_id:conversationId,...settings},{onConflict:"user_id,conversation_id"});if(r.error)throw r.error;setTheme();$("muteMenuItem").textContent=settings.muted_until&&new Date(settings.muted_until)>new Date()?"Unmute notifications":"Mute notifications"}
