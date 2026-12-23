@@ -140,3 +140,8 @@
     max-width: min(100%, 250px);
   }
 }
+.chat-app[style*="background-image"] {
+  background-size: cover, contain, cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
