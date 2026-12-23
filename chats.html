@@ -1,1 +1,85 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091810"><title>Chat · DevToolbox</title><link rel="stylesheet" href="chats-v3.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><main class="chat-app" id="chatApp"><header><button id="backButton" aria-label="Back">‹</button><div class="avatar" id="peerAvatar">C</div><div class="peer"><b id="peerName">Conversation</b><small id="peerStatus">Connecting…</small></div><button id="menuButton" aria-label="Chat options">⋮</button></header><nav id="conversationMenu" hidden><button data-menu="wallpaper">Change wallpaper</button><button data-menu="search">Search messages</button></nav><section id="messageScroll"><div id="messageList" class="messages">Loading chat…</div></section><div id="replyStrip" hidden>Replying to <span id="replyText"></span><button id="cancelReply">×</button></div><form id="composer"><button type="button" id="stickerButton" aria-label="Stickers"><svg viewBox="0 0 24 24"><path d="M20 13V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7m-5-10h.1M16 9h.1M8 14c2 2 4 2 6 0m0 7 7-7h-5a2 2 0 0 0-2 2z"/></svg></button><label class="upload">＋<input id="uploadInput" type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt"></label><textarea id="messageInput" rows="1" maxlength="5000" placeholder="Message…"></textarea><button type="button" id="micButton" aria-label="Record voice">♩</button><button type="submit" class="send">➤</button></form><div id="recordingBar" hidden>Recording… <button id="stopRecording">Stop &amp; send</button><button id="cancelRecording">Cancel</button></div></main><div id="photoViewer" hidden><button id="closePhoto">×</button><img id="photoViewerImage" alt="Full-size chat photo"></div><div id="toast" role="status"></div><script src="chats-v3.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08131f">
+  <meta name="description" content="DevToolbox Chats">
+  <title>Chats · DevToolbox</title>
+  <link rel="stylesheet" href="chats.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <main class="chat-app" id="chatApp">
+    <header class="chat-header">
+      <button class="icon-btn back-btn" id="backButton" aria-label="Back"><i data-lucide="arrow-left"></i></button>
+      <div class="peer-avatar" id="peerAvatar">D</div>
+      <div class="peer-info"><strong id="peerName">Conversation</strong><span id="peerStatus">Connecting…</span></div>
+      <button class="icon-btn" id="notificationButton" aria-label="Notifications"><i data-lucide="bell"></i><b class="notification-dot" id="notificationDot" hidden></b></button>
+      <button class="icon-btn" id="themeButton" aria-label="Change theme"><i data-lucide="palette"></i></button>
+      <button class="icon-btn" id="menuButton" aria-label="Chat menu"><i data-lucide="more-vertical"></i></button>
+    </header>
+
+    <section class="chat-stage" id="chatStage">
+      <div class="wallpaper-overlay" id="wallpaperOverlay"></div>
+      <div class="pinned-banner" id="pinnedBanner" hidden><i data-lucide="pin"></i><span id="pinnedText">Pinned message</span><button id="clearPin" aria-label="Unpin"><i data-lucide="x"></i></button></div>
+      <section class="message-scroll" id="messageScroll" aria-live="polite">
+        <div class="message-list" id="messageList"><div class="loading-state">Loading your conversation…</div></div>
+      </section>
+    </section>
+
+    <div class="reply-strip" id="replyStrip" hidden><div><small>Replying to</small><span id="replyText"></span></div><button id="cancelReply" aria-label="Cancel reply"><i data-lucide="x"></i></button></div>
+    <div class="upload-progress" id="uploadProgress" hidden><span id="uploadProgressText">Preparing upload…</span><div><i id="uploadProgressBar"></i></div></div>
+    <form class="composer" id="composer">
+      <button type="button" class="composer-btn" id="stickerButton" aria-label="Stickers"><i data-lucide="smile"></i></button>
+      <button type="button" class="composer-btn" id="attachmentButton" aria-label="Attach media"><i data-lucide="paperclip"></i></button>
+      <textarea id="messageInput" rows="1" maxlength="5000" placeholder="Message…" autocomplete="off"></textarea>
+      <button type="button" class="composer-btn mic-btn" id="micButton" aria-label="Record audio"><i data-lucide="mic"></i></button>
+      <button type="submit" class="send-btn" id="sendButton" aria-label="Send message"><i data-lucide="send"></i></button>
+    </form>
+
+    <input id="mediaInput" type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" hidden>
+    <input id="wallpaperInput" type="file" accept="image/*" hidden>
+
+    <div class="popover-backdrop" id="popoverBackdrop" hidden></div>
+    <aside class="menu-popover" id="chatMenu" hidden>
+      <button data-menu-action="wallpaper"><i data-lucide="image"></i> Wallpaper</button>
+      <button data-menu-action="disappearing"><i data-lucide="timer"></i> Disappearing messages</button>
+      <button data-menu-action="media"><i data-lucide="images"></i> Media</button>
+      <button data-menu-action="links"><i data-lucide="link"></i> Links</button>
+      <button data-menu-action="documents"><i data-lucide="file-text"></i> Documents</button>
+      <button data-menu-action="mute"><i data-lucide="bell-off"></i> Mute conversation</button>
+      <button data-menu-action="clear"><i data-lucide="eraser"></i> Clear chat</button>
+      <button data-menu-action="block"><i data-lucide="ban"></i> Block member</button>
+      <button data-menu-action="report"><i data-lucide="flag"></i> Report conversation</button>
+      <button data-menu-action="export"><i data-lucide="download"></i> Export chat</button>
+    </aside>
+
+    <section class="sheet" id="themeSheet" hidden><div class="sheet-handle"></div><div class="sheet-head"><h2>Chat appearance</h2><button class="icon-btn" data-close-sheet><i data-lucide="x"></i></button></div><div class="theme-options"><button data-theme="dark"><span class="theme-swatch swatch-dark"></span><b>Dark</b></button><button data-theme="light"><span class="theme-swatch swatch-light"></span><b>Light</b></button><button data-theme="system"><span class="theme-swatch swatch-system"></span><b>System</b></button></div><p class="sheet-note">Your theme choice applies only to this conversation.</p></section>
+
+    <section class="sheet" id="notificationSheet" hidden><div class="sheet-handle"></div><div class="sheet-head"><h2>Notifications</h2><button class="icon-btn" data-close-sheet><i data-lucide="x"></i></button></div><button class="primary-btn push-enable" id="enablePushButton">Enable phone notifications</button><div class="notification-list" id="notificationList"><div class="empty-state">No new notifications.</div></div></section>
+
+    <section class="sheet" id="stickerSheet" hidden><div class="sheet-handle"></div><div class="sheet-head"><h2>Stickers</h2><div class="sheet-head-actions"><button class="icon-btn" id="addStickerButton" aria-label="Add sticker"><i data-lucide="plus"></i></button><button class="icon-btn" data-close-sheet><i data-lucide="x"></i></button></div></div><div class="sticker-grid" id="stickerGrid"><div class="empty-state">Your saved stickers will appear here.</div></div></section>
+
+    <section class="sheet" id="mediaSheet" hidden><div class="sheet-handle"></div><div class="sheet-head"><h2 id="mediaSheetTitle">Shared media</h2><button class="icon-btn" data-close-sheet><i data-lucide="x"></i></button></div><div class="shared-grid" id="sharedGrid"></div></section>
+
+    <section class="sheet editor-sheet" id="imageEditor" hidden><div class="sheet-handle"></div><div class="sheet-head"><h2>Edit photo</h2><button class="icon-btn" data-close-sheet><i data-lucide="x"></i></button></div><div class="editor-preview"><canvas id="editorCanvas"></canvas></div><div class="editor-tools"><button data-edit="crop"><i data-lucide="crop"></i><span>Fit</span></button><button data-edit="blur"><i data-lucide="pencil"></i><span>Blur brush</span></button><button data-edit="rotate"><i data-lucide="rotate-cw"></i><span>Rotate</span></button><button data-edit="reset"><i data-lucide="refresh-ccw"></i><span>Reset</span></button></div><div class="editor-actions"><button class="secondary-btn" id="cancelImageEdit">Cancel</button><button class="primary-btn" id="sendEditedImage">Send photo</button></div></section>
+
+    <section class="sheet" id="videoSheet" hidden><div class="sheet-handle"></div><div class="sheet-head"><h2>Video preview</h2><button class="icon-btn" data-close-sheet><i data-lucide="x"></i></button></div><video id="videoPreview" controls playsinline></video><div class="video-tools"><div class="trim-fields"><label>Start (sec)<input id="videoStart" type="number" min="0" step="0.1" value="0"></label><label>End (sec)<input id="videoEnd" type="number" min="0" step="0.1" value="0"></label></div><p>Leave the full duration to send the original video unchanged. Set a start and end time to trim a clip; trimming depends on browser recording support.</p></div><div class="editor-actions"><button class="secondary-btn" id="cancelVideo">Cancel</button><button class="primary-btn" id="sendVideo">Send video</button></div></section>
+
+    <section class="sheet" id="actionSheet" hidden><div class="sheet-handle"></div><div class="reaction-row" id="reactionRow"><button data-emoji="❤️">❤️</button><button data-emoji="😂">😂</button><button data-emoji="👍">👍</button><button data-emoji="😮">😮</button><button data-emoji="😢">😢</button><button data-emoji="🙏">🙏</button></div><div class="action-grid" id="actionGrid"><button data-action="reply"><i data-lucide="reply"></i>Reply</button><button data-action="forward"><i data-lucide="forward"></i>Forward</button><button data-action="copy"><i data-lucide="copy"></i>Copy</button><button data-action="edit"><i data-lucide="pencil"></i>Edit</button><button data-action="delete"><i data-lucide="trash-2"></i>Delete</button><button data-action="pin"><i data-lucide="pin"></i>Pin</button><button data-action="star"><i data-lucide="star"></i>Star</button><button data-action="more"><i data-lucide="more-horizontal"></i>More</button></div></section>
+
+    <section class="sheet" id="moreActionSheet" hidden><div class="sheet-handle"></div><div class="sheet-head"><h2>More message actions</h2><button class="icon-btn" data-close-sheet><i data-lucide="x"></i></button></div><div class="action-list"><button data-action="copy-caption"><i data-lucide="copy"></i>Copy caption</button><button data-action="save-sticker"><i data-lucide="bookmark"></i>Save sticker</button><button data-action="download"><i data-lucide="download"></i>Download attachment</button><button data-action="share"><i data-lucide="share-2"></i>Share</button></div></section>
+
+    <section class="sheet" id="forwardSheet" hidden><div class="sheet-handle"></div><div class="sheet-head"><h2>Forward message</h2><button class="icon-btn" data-close-sheet><i data-lucide="x"></i></button></div><div class="forward-list" id="forwardList"><div class="empty-state">Loading your chats…</div></div></section>
+
+    <section class="sheet" id="settingsSheet" hidden><div class="sheet-handle"></div><div class="sheet-head"><h2 id="settingsTitle">Chat setting</h2><button class="icon-btn" data-close-sheet><i data-lucide="x"></i></button></div><div id="settingsContent"></div></section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="lightbox" id="lightbox" hidden><button id="closeLightbox" aria-label="Close image"><i data-lucide="x"></i></button><img id="lightboxImage" alt="Shared image"></div>
+  </main>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
+  <script src="chats.js"></script>
+</body>
+</html>

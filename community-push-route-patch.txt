@@ -1,0 +1,13 @@
+GITHUB SOURCE PARITY PATCH — community-push-function.ts
+======================================================
+
+The live Supabase Edge Function community-push is already deployed as version 4 and now opens Chats directly.
+The GitHub connector rejected the source-file update with HTTP 403, so the repository copy still needs this one-line manual update before any future redeployment from GitHub.
+
+Find:
+const targetUrl = `/community.html?conversation=${encodeURIComponent(conversation.id)}`;
+
+Replace with:
+const targetUrl = `/chats.html?conversation=${encodeURIComponent(conversation.id)}&return=community.html`;
+
+Do not change the VAPID keys, webhook secret, service-role key, or other function logic.

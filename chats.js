@@ -1,1065 +1,127 @@
-(() => {
-"use strict";
-
-/* DevToolbox Community Chat — repaired V3 runtime.
-   Keeps the existing Supabase project, tables, storage bucket and page element IDs. */
-
-if (!window.supabase?.createClient) {
-  const list = document.getElementById("messageList");
-  if (list) list.innerHTML = '<div class="empty-state" role="alert">Chat service library failed to load. Check your connection, then reload this page.</div>';
-  const status = document.getElementById("peerStatus");
-  if (status) status.textContent = "Service unavailable";
-  return;
+(()=>{'use strict';
+const SUPABASE_URL='https://xrkqcvhjbpwlimchkodo.supabase.co';
+const SUPABASE_KEY='sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2';
+const BUCKET='community-media';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
+const conversationId=params.get('conversation'),returnTo=params.get('return')==='dashboard.html'?'dashboard.html':'community.html';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime=v=>new Date(v).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const fmtDate=v=>new Date(v).toLocaleDateString([],{month:'short',day:'numeric'});
+const fileSize=n=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(1)} MB`;
+let user=null,conversation=null,participants=[],peer=null,blockedByMe=false,messages=[],settings=null,activeMessage=null,replyTo=null,channel=null,notificationChannel=null,presenceChannel=null,mediaToSend=null,editorImage=null,editorImageUrl=null,editorRotation=0,editorTool='crop',blurPoints=[],recording=null,recordStream=null,recordChunks=[],toastTimer=null,rendering=false,pressTimer=null,pressStart=null,pressTriggered=false,refreshQueued=false;
+const toast=message=>{const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)};
+const fail=e=>{console.error(e);toast(e?.message||'Something went wrong. Please try again.')};
+function icons(){if(window.lucide?.createIcons)window.lucide.createIcons()}
+function showSheet(id){closeAllSheets();$(id).hidden=false;icons()}
+function closeAllSheets(){document.querySelectorAll('.sheet').forEach(s=>s.hidden=true);$('popoverBackdrop').hidden=true}
+function closeMenu(){$('chatMenu').hidden=true;$('popoverBackdrop').hidden=true}
+function requireConversation(){if(!conversationId)throw new Error('No conversation was selected. Return to Chats and open a member conversation.')}
+async function signedUrl(path,expires=3600){if(!path)return '';const r=await db.storage.from(BUCKET).createSignedUrl(path,expires);if(r.error)throw r.error;return r.data.signedUrl}
+async function getProfile(id){const r=await db.from('community_profiles').select('id,username,display_name,avatar_path,show_online').eq('id',id).maybeSingle();if(r.error)throw r.error;return r.data}
+async function init(){requireConversation();const auth=await db.auth.getUser();if(auth.error)throw auth.error;user=auth.data.user;if(!user){location.replace('index.html');return}
+ const c=await db.from('community_conversations').select('id,kind,title,disappearing_seconds').eq('id',conversationId).single();if(c.error)throw c.error;conversation=c.data;
+ const p=await db.from('community_participants').select('user_id,role').eq('conversation_id',conversationId);if(p.error)throw p.error;participants=p.data||[];if(!participants.some(x=>x.user_id===user.id))throw new Error('You do not have access to this conversation.');
+ const other=participants.find(x=>x.user_id!==user.id);if(other)peer=await getProfile(other.user_id);
+ const title=conversation.kind==='group'?(conversation.title||'Community group'):(peer?.display_name||peer?.username||'Member');$('peerName').textContent=title;$('peerAvatar').textContent=(title.trim()[0]||'D').toUpperCase();
+ if(peer?.avatar_path){try{$('peerAvatar').innerHTML=`<img src="${esc(await signedUrl(peer.avatar_path))}" alt="">`}catch(e){console.warn('Avatar unavailable',e)}}
+ $('peerStatus').textContent=conversation.kind==='group'?`${participants.length} members`:'Member';
+ if(peer?.id){const bl=await db.from('community_chat_blocks').select('blocked_user_id').eq('blocker_id',user.id).eq('blocked_user_id',peer.id).maybeSingle();if(!bl.error)blockedByMe=!!bl.data;const blockBtn=document.querySelector('[data-menu-action="block"]');if(blockBtn)blockBtn.lastChild.textContent=blockedByMe?' Unblock member':' Block member'}
+ await loadSettings();await loadMessages();await loadPinned();await loadNotifications();await loadStickers();bind();subscribeRealtime();setupPresence();icons();
 }
-
-const SUPABASE_URL = "https://xrkqcvhjbpwlimchkodo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2";
-const BUCKET = "community-media";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
-
-const $ = id => document.getElementById(id);
-const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-}[char]));
-const fmt = value => new Date(value).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
-const params = new URLSearchParams(location.search);
-const conversationId = params.get("conversation");
-const returnTo = params.get("return") || "community.html";
-
-let user, conversation, participants = [], messages = [], replyId = null;
-let channel = null, settings = {}, recorder = null, recordStream = null;
-let recorded = [], toastTimer = null, pinExpiryTimer = null, loading = false;
-
-function toast(message) {
-  const node = $("toast");
-  if (!node) return;
-  node.textContent = message;
-  node.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => node.classList.remove("show"), 2800);
+async function loadSettings(){const r=await db.from('community_chat_user_settings').select('*').eq('user_id',user.id).eq('conversation_id',conversationId).maybeSingle();if(r.error)throw r.error;settings=r.data||{theme_mode:'dark',wallpaper_color:'forest',wallpaper_effect:'none',wallpaper_path:null,muted_until:null,cleared_at:null};applyTheme(settings.theme_mode||'dark');if(settings.wallpaper_path){try{const url=await signedUrl(settings.wallpaper_path);$('wallpaperOverlay').style.backgroundImage=`url("${url}")`;if(settings.wallpaper_effect&&settings.wallpaper_effect!=='none')$('wallpaperOverlay').classList.add('animated')}catch(e){console.warn('Wallpaper unavailable',e)}}}
+function applyTheme(mode){document.documentElement.classList.remove('theme-light','theme-system');if(mode==='light')document.documentElement.classList.add('theme-light');else if(mode==='system')document.documentElement.classList.add('theme-system');}
+async function saveSettings(patch){const row={user_id:user.id,conversation_id:conversationId,...patch,updated_at:new Date().toISOString()};const r=await db.from('community_chat_user_settings').upsert(row,{onConflict:'user_id,conversation_id'});if(r.error)throw r.error;settings={...settings,...patch};}
+async function loadMessages(){if(rendering){refreshQueued=true;return}rendering=true;try{let q=db.from('community_messages').select('id,conversation_id,sender_id,body,message_type,created_at,edited_at,deleted_at,reply_to,forwarded_from,expires_at,community_attachments(id,storage_path,file_name,mime_type,file_size)').eq('conversation_id',conversationId).order('created_at',{ascending:true}).limit(500);if(settings?.cleared_at)q=q.gt('created_at',settings.cleared_at);q=q.or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`);const r=await q;if(r.error)throw r.error;messages=r.data||[];const ids=messages.map(m=>m.id);let reactions=[],reads=[];if(ids.length){const [rr,rd]=await Promise.all([db.from('community_message_reactions').select('message_id,user_id,emoji').in('message_id',ids),db.from('community_message_reads').select('message_id,user_id,read_at').in('message_id',ids)]);if(!rr.error)reactions=rr.data||[];if(!rd.error)reads=rd.data||[]}
+ const oldBottom=$('messageScroll').scrollHeight-$('messageScroll').scrollTop-$('messageScroll').clientHeight<100;const rows=[];
+ for(const m of messages){const mine=m.sender_id===user.id,att=m.community_attachments?.[0],msgReactions=reactions.filter(x=>x.message_id===m.id),readByOther=reads.some(x=>x.message_id===m.id&&x.user_id!==user.id);let content='';
+ if(m.deleted_at)content='<div class="body"><em>This message was deleted</em></div>';
+ else if(m.message_type==='sticker'&&att){const u=await signedUrl(att.storage_path);content=`<img class="sticker-message" src="${esc(u)}" alt="Sticker" loading="lazy">`}
+ else if(att){const u=await signedUrl(att.storage_path),mime=att.mime_type||'';if(mime.startsWith('image/'))content=`<img class="photo-message" src="${esc(u)}" data-preview="${esc(u)}" alt="${esc(att.file_name)}" loading="lazy" decoding="async">`;
+ else if(mime.startsWith('video/'))content=`<video class="video-message" controls playsinline preload="metadata" src="${esc(u)}"></video>`;
+ else if(mime.startsWith('audio/'))content=`<div class="audio-card"><audio controls preload="metadata" src="${esc(u)}"></audio></div>`;
+ else content=`<a class="file-card" href="${esc(u)}" target="_blank" rel="noopener"><span class="file-icon"><i data-lucide="file-text"></i></span><span>${esc(att.file_name)}<small>${fileSize(Number(att.file_size||0))}</small></span></a>`;
+ if(m.body&&m.message_type!=='sticker')content+=`<div class="message-caption">${esc(m.body)}</div>`;
+ }else content=`<div class="body">${esc(m.body)}</div>`;
+ const quoted=m.reply_to?messages.find(x=>x.id===m.reply_to):null;const quote=quoted?`<div class="reply-quote"><b>${quoted.sender_id===user.id?'You':'Reply'}</b>${esc(quoted.body||'Attachment')}</div>`:'';
+ const reaction=msgReactions.length?`<div class="reaction-chip">${msgReactions.map(x=>esc(x.emoji)).join(' ')} <small>${msgReactions.length}</small></div>`:'';
+ rows.push(`<article class="message-row ${mine?'mine':''}" data-id="${m.id}" data-kind="${esc(m.message_type)}"><div class="bubble">${quote}${content}<div class="meta"><span>${m.edited_at?'Edited · ':''}${fmtTime(m.created_at)}</span>${mine?`<span class="read-state">${readByOther?'Seen':'Sent'}</span>`:''}</div></div>${reaction}</article>`);
+ }
+ $('messageList').innerHTML=rows.join('')||'<div class="empty-state">No messages yet. Start the conversation 👋</div>';icons();if(oldBottom)$('messageScroll').scrollTop=$('messageScroll').scrollHeight;await markRead(messages.filter(m=>m.sender_id!==user.id));
+ }finally{rendering=false;if(refreshQueued){refreshQueued=false;loadMessages().catch(fail)}}}
+async function markRead(rows){for(const m of rows){const r=await db.from('community_message_reads').upsert({message_id:m.id,user_id:user.id,read_at:new Date().toISOString()},{onConflict:'message_id,user_id'});if(r.error)console.warn('Read receipt not saved',r.error.message)}}
+async function createNotifications(body,type='message'){const recipients=participants.map(p=>p.user_id).filter(id=>id!==user.id);if(!recipients.length)return;const title=conversation.kind==='group'?(conversation.title||'Group'):((await getProfile(user.id))?.display_name||'New message');const rows=recipients.map(id=>({user_id:id,actor_id:user.id,conversation_id:conversationId,notification_type:type,title,body:String(body||'').slice(0,240)}));const r=await db.from('community_notifications').insert(rows);if(r.error)console.warn('In-app notification could not be saved:',r.error.message)}
+async function sendMessage(body,type='text',extra={}){const text=String(body??'').trim();if(!text&&!extra.allowEmpty)return;if(!navigator.onLine)throw new Error('You are offline. Check your connection and try again.');const expiresAt=conversation.disappearing_seconds?new Date(Date.now()+conversation.disappearing_seconds*1000).toISOString():null;const row={conversation_id:conversationId,sender_id:user.id,body:text,message_type:type,reply_to:replyTo,expires_at:expiresAt,...extra};const r=await db.from('community_messages').insert(row).select('id').single();if(r.error)throw r.error;replyTo=null;$('replyStrip').hidden=true;$('messageInput').value='';resizeComposer();await createNotifications(type==='text'?text:`Sent ${type}`);await loadMessages();return r.data;}
+async function uploadStorageObject(path,file){if(file.size<=6*1024*1024){return await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false})}if(!window.tus?.Upload)throw new Error('Large-file upload support did not load. Refresh and try again.');const sessionResult=await db.auth.getSession();if(sessionResult.error)throw sessionResult.error;const token=sessionResult.data.session?.access_token;if(!token)throw new Error('Your session expired. Sign in again.');return await new Promise((resolve,reject)=>{const upload=new window.tus.Upload(file,{endpoint:`${SUPABASE_URL}/storage/v1/upload/resumable`,retryDelays:[0,1000,3000,5000,10000],headers:{authorization:`Bearer ${token}`,apikey:SUPABASE_KEY},metadata:{bucketName:BUCKET,objectName:path,contentType:file.type,cacheControl:'3600'},chunkSize:6*1024*1024,onError:reject,onProgress:(sent,total)=>{$('uploadProgressBar').style.width=`${Math.max(1,Math.round(sent/total*65))}%`},onSuccess:()=>resolve({data:{path},error:null})});upload.start()})}
+async function uploadAttachment(file,kind='file',caption=''){if(!file) return;if(file.size>25*1024*1024)throw new Error('This file is larger than the current 25 MB storage limit.');if(!file.type)throw new Error('This file type could not be identified.');const safeName=file.name.replace(/[^\w.-]/g,'_').slice(-100),path=`${conversationId}/${user.id}/${Date.now()}-${safeName}`;$('uploadProgress').hidden=false;$('uploadProgressText').textContent='Uploading securely…';$('uploadProgressBar').style.width='12%';const up=await uploadStorageObject(path,file);if(up.error)throw up.error;$('uploadProgressBar').style.width='72%';const expiresAt=conversation.disappearing_seconds?new Date(Date.now()+conversation.disappearing_seconds*1000).toISOString():null;const message=await db.from('community_messages').insert({conversation_id:conversationId,sender_id:user.id,body:caption,message_type:kind,reply_to:replyTo,expires_at:expiresAt}).select('id').single();if(message.error){await db.storage.from(BUCKET).remove([path]);throw message.error}const attach=await db.from('community_attachments').insert({message_id:message.data.id,conversation_id:conversationId,uploader_id:user.id,storage_path:path,file_name:file.name,mime_type:file.type,file_size:file.size});if(attach.error)throw attach.error;$('uploadProgressBar').style.width='100%';$('uploadProgressText').textContent='Upload complete';replyTo=null;$('replyStrip').hidden=true;await createNotifications(`Sent ${kind}`);await loadMessages();setTimeout(()=>$('uploadProgress').hidden=true,700)}
+function openFloatingActions(id,row){closeFloatingActions();activeMessage=messages.find(m=>m.id===id);if(!activeMessage)return;document.querySelectorAll('.message-row.selected').forEach(x=>x.classList.remove('selected'));row.classList.add('selected');const bar=document.createElement('div');bar.className='floating-actions';bar.id='floatingActions';bar.innerHTML=`<div class="float-reactions"><button data-react="❤️">❤️</button><button data-react="😂">😂</button><button data-react="👍">👍</button><button data-react="😮">😮</button><button data-react="😢">😢</button><button data-react="🙏">🙏</button></div><div class="float-action-grid"><button data-float="reply"><i data-lucide="reply"></i><small>Reply</small></button><button data-float="forward"><i data-lucide="forward"></i><small>Forward</small></button><button data-float="copy"><i data-lucide="copy"></i><small>Copy</small></button><button data-float="edit"><i data-lucide="pencil"></i><small>Edit</small></button><button data-float="delete"><i data-lucide="trash-2"></i><small>Delete</small></button><button data-float="pin"><i data-lucide="pin"></i><small>Pin</small></button><button data-float="star"><i data-lucide="star"></i><small>Star</small></button><button data-float="more"><i data-lucide="more-horizontal"></i><small>More</small></button></div>`;document.body.append(bar);const rect=row.getBoundingClientRect(),h=bar.offsetHeight,w=bar.offsetWidth;let left=Math.max(8,Math.min(innerWidth-w-8,rect.left+rect.width/2-w/2));let top=rect.top-h-9;if(top<8)top=Math.min(innerHeight-h-8,rect.bottom+9);bar.style.left=`${left}px`;bar.style.top=`${top}px`;bar.addEventListener('click',e=>{const react=e.target.closest('[data-react]'),act=e.target.closest('[data-float]');if(react)reactTo(id,react.dataset.react).catch(fail);if(act){if(act.dataset.float==='reply')doAction('reply',id).catch(fail);if(act.dataset.float==='forward')openForward(id).catch(fail);if(['copy','edit','delete','pin','star'].includes(act.dataset.float))doAction(act.dataset.float,id).catch(fail);if(act.dataset.float==='more')openMoreActions(id)}});icons();}
+function closeFloatingActions(){document.getElementById('floatingActions')?.remove();document.querySelectorAll('.message-row.selected').forEach(x=>x.classList.remove('selected'));}
+function beginPress(e,row){if(e.pointerType==='mouse'&&e.button!==0)return;pressTriggered=false;pressStart={x:e.clientX,y:e.clientY};clearTimeout(pressTimer);pressTimer=setTimeout(()=>{pressTriggered=true;openFloatingActions(row.dataset.id,row);if(navigator.vibrate)navigator.vibrate(18)},460)}
+function movePress(e){if(!pressStart)return;if(Math.hypot(e.clientX-pressStart.x,e.clientY-pressStart.y)>12){clearTimeout(pressTimer);pressStart=null}}
+function endPress(){clearTimeout(pressTimer);pressStart=null}
+async function reactTo(id,emoji){const existing=await db.from('community_message_reactions').select('id,emoji').eq('message_id',id).eq('user_id',user.id).maybeSingle();if(existing.error)throw existing.error;if(existing.data?.emoji===emoji){const d=await db.from('community_message_reactions').delete().eq('id',existing.data.id);if(d.error)throw d.error}else if(existing.data){const u=await db.from('community_message_reactions').update({emoji}).eq('id',existing.data.id);if(u.error)throw u.error}else{const i=await db.from('community_message_reactions').insert({message_id:id,user_id:user.id,emoji});if(i.error)throw i.error}closeFloatingActions();await loadMessages()}
+async function doAction(action,id){const m=messages.find(x=>x.id===id);if(!m)return;closeFloatingActions();try{if(action==='reply'){replyTo=id;$('replyText').textContent=m.body||'Attachment';$('replyStrip').hidden=false;$('messageInput').focus();return}
+ if(action==='copy'){if(!m.body)throw new Error('There is no text to copy.');await navigator.clipboard.writeText(m.body);toast('Message copied');return}
+ if(action==='edit'){if(m.sender_id!==user.id)throw new Error('You can only edit your own messages.');if(m.message_type!=='text')throw new Error('Only text messages can be edited.');if(Date.now()-new Date(m.created_at).getTime()>60000)throw new Error('The 60-second edit window has expired.');const value=prompt('Edit your message:',m.body);if(value===null)return;if(!value.trim())throw new Error('A message cannot be empty.');const r=await db.from('community_messages').update({body:value.trim(),edited_at:new Date().toISOString()}).eq('id',id).eq('sender_id',user.id);if(r.error)throw r.error;await loadMessages();return}
+ if(action==='delete'){if(m.sender_id!==user.id)throw new Error('You can only delete your own messages.');if(!confirm('Delete this message for everyone?'))return;const r=await db.from('community_messages').update({deleted_at:new Date().toISOString(),body:''}).eq('id',id).eq('sender_id',user.id);if(r.error)throw r.error;await loadMessages();return}
+ if(action==='pin'){const r=await db.from('community_conversation_pins').upsert({conversation_id:conversationId,message_id:id,pinned_by:user.id,expires_at:new Date(Date.now()+7*86400000).toISOString()},{onConflict:'conversation_id'});if(r.error)throw r.error;await loadPinned();toast('Message pinned');return}
+ if(action==='star'){const r=await db.from('community_message_marks').upsert({user_id:user.id,message_id:id,mark_type:'star'},{onConflict:'user_id,message_id,mark_type'});if(r.error)throw r.error;toast('Message saved');return}
+ if(action==='forward'){await openForward(id);return}
+ if(action==='more'){openMoreActions(id);return}
+ if(action==='share'){const text=m.body||'Shared from DevToolbox Chats';if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast('Copied for sharing')}return}
+ if(action==='copy-caption'){if(!m.body)throw new Error('This message has no caption.');await navigator.clipboard.writeText(m.body);toast('Caption copied');return}
+ if(action==='download'){const att=m.community_attachments?.[0];if(!att)throw new Error('No attachment is available.');const u=await signedUrl(att.storage_path);const a=document.createElement('a');a.href=u;a.download=att.file_name;a.rel='noopener';a.click();return}
+ if(action==='save-sticker'){const att=m.community_attachments?.[0];if(!att)throw new Error('This message has no sticker file.');const sourceUrl=await signedUrl(att.storage_path);const sourceResponse=await fetch(sourceUrl);if(!sourceResponse.ok)throw new Error('Could not copy this sticker into your personal collection.');const sourceBlob=await sourceResponse.blob();const stickerPath=`stickers/${user.id}/${Date.now()}-${(att.file_name||'sticker.png').replace(/[^\w.-]/g,'_')}`;const copied=await uploadStorageObject(stickerPath,new File([sourceBlob],(att.file_name||'sticker.png'),{type:att.mime_type||'image/png'}));if(copied.error)throw copied.error;const r=await db.from('community_stickers').insert({user_id:user.id,storage_path:stickerPath,caption:m.body||''}).select('id').single();if(r.error)throw r.error;const s=await db.from('community_saved_stickers').insert({user_id:user.id,sticker_id:r.data.id});if(s.error)throw s.error;toast('Sticker saved');return}
+ }catch(e){fail(e)}}
+function openMoreActions(id){activeMessage=messages.find(m=>m.id===id);showSheet('moreActionSheet')}
+async function openForward(id){activeMessage=messages.find(m=>m.id===id);showSheet('forwardSheet');$('forwardList').innerHTML='<div class="empty-state">Loading your conversations…</div>';const p=await db.from('community_participants').select('conversation_id').eq('user_id',user.id);if(p.error)throw p.error;const ids=(p.data||[]).map(x=>x.conversation_id).filter(x=>x!==conversationId);if(!ids.length){$('forwardList').innerHTML='<div class="empty-state">No other conversations found.</div>';return}const c=await db.from('community_conversations').select('id,kind,title').in('id',ids).order('updated_at',{ascending:false}).limit(60);if(c.error)throw c.error;const html=[];for(const item of c.data||[]){let label=item.title||'Direct message';if(item.kind!=='group'){const pp=await db.from('community_participants').select('user_id').eq('conversation_id',item.id);const other=pp.data?.find(x=>x.user_id!==user.id);if(other){const pr=await getProfile(other.user_id);label=pr?.display_name||pr?.username||label}}html.push(`<div class="forward-item"><div><b>${esc(label)}</b><small>${item.kind==='group'?'Group':'Direct message'}</small></div><button data-forward-to="${item.id}">Send</button></div>`)}$('forwardList').innerHTML=html.join('')||'<div class="empty-state">No conversations found.</div>';}
+async function forwardTo(target){if(!activeMessage)return;const m=activeMessage;const inserted=await db.from('community_messages').insert({conversation_id:target,sender_id:user.id,body:m.body||'',message_type:m.message_type,forwarded_from:m.id}).select('id').single();if(inserted.error)throw inserted.error;const att=m.community_attachments?.[0];if(att){const source=await signedUrl(att.storage_path);const response=await fetch(source);if(!response.ok)throw new Error('Could not retrieve the attachment for forwarding.');const blob=await response.blob();const path=`${target}/${user.id}/${Date.now()}-${(att.file_name||'forwarded-file').replace(/[^\w.-]/g,'_')}`;const copied=await uploadStorageObject(path,new File([blob],att.file_name||'forwarded-file',{type:att.mime_type||blob.type}));if(copied.error)throw copied.error;const attached=await db.from('community_attachments').insert({message_id:inserted.data.id,conversation_id:target,uploader_id:user.id,storage_path:path,file_name:att.file_name,mime_type:att.mime_type||blob.type,file_size:att.file_size||blob.size});if(attached.error)throw attached.error}const people=await db.from('community_participants').select('user_id').eq('conversation_id',target);if(!people.error){const recipients=(people.data||[]).map(x=>x.user_id).filter(x=>x!==user.id);if(recipients.length)await db.from('community_notifications').insert(recipients.map(id=>({user_id:id,actor_id:user.id,conversation_id:target,notification_type:'message',title:'Forwarded message',body:'You have a forwarded message.'}))) }toast('Message forwarded');closeAllSheets()}
+async function loadPinned(){const r=await db.from('community_conversation_pins').select('message_id').eq('conversation_id',conversationId).maybeSingle();if(r.error){console.warn(r.error);return}if(!r.data){$('pinnedBanner').hidden=true;return}const m=messages.find(x=>x.id===r.data.message_id);$('pinnedText').textContent=m?.body||'Pinned attachment';$('pinnedBanner').hidden=false}
+async function enablePhonePush(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw new Error('This browser does not support phone notifications. Use Chrome on Android over HTTPS.');const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('Notification permission was not granted.');const reg=await navigator.serviceWorker.register('./sw.js');const ready=await navigator.serviceWorker.ready;const key='BLabBYt98iXZZWBw9xAr3ZHSS9zXrw1NZPzmqgp8GVQKZ549HZaewTFFE1PQYCkPGkxhzg8vBxL-w6xIrbp02zk';const base64=key.replace(/-/g,'+').replace(/_/g,'/');const bytes=Uint8Array.from(atob(base64+'='.repeat((4-base64.length%4)%4)),c=>c.charCodeAt(0));let sub=await ready.pushManager.getSubscription();if(!sub)sub=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});const json=sub.toJSON();const r=await db.from('community_push_subscriptions').upsert({user_id:user.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth,updated_at:new Date().toISOString()},{onConflict:'endpoint'});if(r.error)throw r.error;toast('Phone notifications enabled on this device');}
+async function loadNotifications(){const r=await db.from('community_notifications').select('id,title,body,notification_type,created_at,read_at,conversation_id').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);if(r.error){console.warn('Notifications unavailable',r.error);return}const rows=r.data||[],unread=rows.filter(x=>!x.read_at);$('notificationDot').hidden=!unread.length;$('notificationList').innerHTML=rows.length?rows.map(n=>`<button class="notification-item" data-notification="${n.id}" data-conversation="${n.conversation_id||''}"><div><b>${esc(n.title)}</b><p>${esc(n.body)}</p><small>${fmtDate(n.created_at)} · ${fmtTime(n.created_at)}</small></div>${n.read_at?'':'<span class="unread-mark"></span>'}</button>`).join(''):'<div class="empty-state">No notifications yet.</div>'}
+async function loadStickers(){const r=await db.from('community_saved_stickers').select('sticker_id,community_stickers(id,storage_path,caption)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(60);if(r.error){console.warn('Sticker list unavailable',r.error);return}const rows=r.data||[];const html=[];for(const row of rows){const st=row.community_stickers;if(!st)continue;const u=await signedUrl(st.storage_path);html.push(`<button class="sticker-item" data-send-sticker="${st.id}" data-path="${esc(st.storage_path)}"><img src="${esc(u)}" alt="Saved sticker"><small>${esc(st.caption||'Sticker')}</small></button>`)}$('stickerGrid').innerHTML=html.join('')||'<div class="empty-state">No saved stickers yet. Add one with the + button.</div>'}
+async function showShared(type){const q=await db.from('community_messages').select('id,body,message_type,created_at,community_attachments(storage_path,file_name,mime_type)').eq('conversation_id',conversationId).order('created_at',{ascending:false}).limit(250);if(q.error)throw q.error;let rows=q.data||[];if(type==='media')rows=rows.filter(m=>m.community_attachments?.some(a=>a.mime_type?.startsWith('image/')||a.mime_type?.startsWith('video/')));if(type==='links')rows=rows.filter(m=>/https?:\/\//i.test(m.body||''));if(type==='documents')rows=rows.filter(m=>m.community_attachments?.some(a=>!a.mime_type?.startsWith('image/')&&!a.mime_type?.startsWith('video/')&&!a.mime_type?.startsWith('audio/')));const html=[];for(const m of rows){const a=m.community_attachments?.[0];if(type==='links'&&!a){const urls=(m.body||'').match(/https?:\/\/[^\s<]+/gi)||[];for(const raw of urls){const href=raw.replace(/[),.]+$/,'');html.push(`<a class="shared-item link-shared" href="${esc(href)}" target="_blank" rel="noopener"><span class="file-icon"><i data-lucide="external-link"></i></span><span>${esc(href)}</span></a>`)}continue}if(!a)continue;const u=await signedUrl(a.storage_path);html.push(`<a class="shared-item" href="${esc(u)}" target="_blank" rel="noopener">${a.mime_type?.startsWith('video/')?`<video src="${esc(u)}" muted></video>`:`<img src="${esc(u)}" alt="${esc(a.file_name)}">`}<span>${esc(a.file_name)}</span></a>`)}$('sharedGrid').innerHTML=html.join('')||'<div class="empty-state">Nothing shared here yet.</div>';icons();$('mediaSheetTitle').textContent=type==='media'?'Shared media':type==='links'?'Shared links':'Shared documents';showSheet('mediaSheet')}
+function openSettings(title,html){$('settingsTitle').textContent=title;$('settingsContent').innerHTML=html;showSheet('settingsSheet');icons()}
+async function menuAction(action){closeMenu();try{if(action==='wallpaper'){$('wallpaperInput').click();return}if(action==='disappearing'){openSettings('Disappearing messages',`<div class="action-list"><button data-disappear="0">Off</button><button data-disappear="10800">3 hours</button><button data-disappear="21600">6 hours</button><button data-disappear="86400">24 hours</button></div>`);return}if(['media','links','documents'].includes(action)){await showShared(action);return}if(action==='mute'){const until=settings?.muted_until&&new Date(settings.muted_until)>new Date()?null:new Date(Date.now()+8*3600000).toISOString();await saveSettings({muted_until:until});toast(until?'Conversation muted for 8 hours':'Conversation unmuted');return}if(action==='clear'){if(!confirm('Clear this chat from your view? This does not delete the other member’s copy.'))return;await saveSettings({cleared_at:new Date().toISOString()});await loadMessages();toast('Chat cleared from your view');return}if(action==='block'){if(!peer?.id)throw new Error('Blocking is available for direct conversations only.');if(blockedByMe){const u=await db.from('community_chat_blocks').delete().eq('blocker_id',user.id).eq('blocked_user_id',peer.id);if(u.error)throw u.error;blockedByMe=false;toast('Member unblocked')}else{if(!confirm('Block this member? New messages between you will be prevented.'))return;const b=await db.from('community_chat_blocks').insert({blocker_id:user.id,blocked_user_id:peer.id});if(b.error)throw b.error;blockedByMe=true;toast('Member blocked')}const btn=document.querySelector('[data-menu-action="block"]');if(btn)btn.lastChild.textContent=blockedByMe?' Unblock member':' Block member';return}if(action==='report'){const reason=prompt('Tell us why you are reporting this conversation:');if(!reason?.trim())return;const r=await db.from('community_reports').insert({reporter_id:user.id,reported_user_id:peer?.id||null,conversation_id:conversationId,reason:reason.trim()});if(r.error)throw r.error;toast('Report submitted');return}if(action==='export'){await exportChat();return}}catch(e){fail(e)}}
+async function exportChat(){const lines=messages.map(m=>`[${new Date(m.created_at).toLocaleString()}] ${m.sender_id===user.id?'You':'Member'}: ${m.deleted_at?'[deleted]':m.body||`[${m.message_type}]`}`);const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`devtoolbox-chat-${conversationId.slice(0,8)}.txt`;a.click();URL.revokeObjectURL(url)}
+function openImageEditor(file){mediaToSend=file;editorImageUrl=URL.createObjectURL(file);editorImage=new Image();editorImage.onload=()=>{editorRotation=0;blurPoints=[];drawEditor();showSheet('imageEditor')};editorImage.onerror=()=>toast('This image could not be opened for editing.');editorImage.src=editorImageUrl}
+function drawEditor(){const canvas=$('editorCanvas'),ctx=canvas.getContext('2d');let w=editorImage.naturalWidth,h=editorImage.naturalHeight;if(editorRotation%180){[w,h]=[h,w]}const scale=Math.min(1,2048/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(editorRotation*Math.PI/180);ctx.drawImage(editorImage,-(editorImage.naturalWidth*scale)/2,-(editorImage.naturalHeight*scale)/2,editorImage.naturalWidth*scale,editorImage.naturalHeight*scale);ctx.restore();const snapshot=document.createElement('canvas');snapshot.width=canvas.width;snapshot.height=canvas.height;snapshot.getContext('2d').drawImage(canvas,0,0);for(const p of blurPoints){ctx.save();ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,p.r*canvas.width,0,Math.PI*2);ctx.clip();ctx.filter='blur(14px)';ctx.drawImage(snapshot,0,0);ctx.restore()}}
+function bindEditor(){document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{editorTool=b.dataset.edit;document.querySelectorAll('[data-edit]').forEach(x=>x.classList.toggle('active',x===b));if(editorTool==='rotate'){editorRotation=(editorRotation+90)%360;drawEditor()}else if(editorTool==='reset'){editorRotation=0;blurPoints=[];drawEditor()}else if(editorTool==='crop'){drawEditor();toast('Fit mode keeps the full original photo visible.')}else if(editorTool==='blur')toast('Paint over private details to blur them.')}));const canvas=$('editorCanvas');let painting=false;canvas.addEventListener('pointerdown',e=>{if(editorTool!=='blur')return;painting=true;canvas.setPointerCapture(e.pointerId);const r=canvas.getBoundingClientRect();blurPoints.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,r:.045});drawEditor()});canvas.addEventListener('pointermove',e=>{if(!painting||editorTool!=='blur')return;const r=canvas.getBoundingClientRect();blurPoints.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,r:.045});drawEditor()});canvas.addEventListener('pointerup',()=>painting=false);canvas.addEventListener('pointercancel',()=>painting=false);}
+async function sendEditedPhoto(){const canvas=$('editorCanvas');const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));if(!blob)throw new Error('Could not process this photo.');const file=new File([blob],`edited-${Date.now()}.jpg`,{type:'image/jpeg'});closeAllSheets();await uploadAttachment(file,'image');if(editorImageUrl)URL.revokeObjectURL(editorImageUrl);editorImage=null;}
+function openVideoPreview(file){mediaToSend=file;$('videoPreview').src=URL.createObjectURL(file);$('videoStart').value='0';$('videoEnd').value='0';$('videoPreview').onloadedmetadata=()=>{$('videoEnd').value=String(Number($('videoPreview').duration.toFixed(1)))};showSheet('videoSheet')}
+async function trimVideoFile(file,start,end){const video=$('videoPreview');const capture=video.captureStream?.()||video.mozCaptureStream?.();if(!capture||!window.MediaRecorder)throw new Error('This browser cannot export a trimmed video. Send the original clip instead.');const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':(MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':'video/webm');return await new Promise((resolve,reject)=>{let chunks=[];let recorder;try{recorder=MediaRecorder.isTypeSupported(mime)?new MediaRecorder(capture,{mimeType:mime}):new MediaRecorder(capture)}catch(e){capture.getTracks().forEach(t=>t.stop());reject(new Error('Video trimming is not supported by this browser.'));return}recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onerror=()=>{capture.getTracks().forEach(t=>t.stop());reject(new Error('The video trim failed. Try sending the original clip.'))};recorder.onstop=()=>{capture.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});if(!blob.size){reject(new Error('The trimmed video was empty.'));return}resolve(new File([blob],`trimmed-${Date.now()}.webm`,{type:blob.type}))};const begin=()=>{recorder.start();video.play().catch(reject)};video.pause();video.ontimeupdate=()=>{if(video.currentTime>=end){video.pause();video.ontimeupdate=null;if(recorder.state!=='inactive')recorder.stop()}};if(Math.abs(video.currentTime-start)<0.05)begin();else video.addEventListener('seeked',begin,{once:true});video.currentTime=start})}
+async function sendVideo(){let file=mediaToSend;if(!file)return;const duration=Number($('videoPreview').duration)||0,start=Math.max(0,Number($('videoStart').value)||0),end=Math.min(duration,Number($('videoEnd').value)||duration);if(start>0||end<duration-.25){if(end<=start)throw new Error('The video end time must be after the start time.');file=await trimVideoFile(file,start,end)}closeAllSheets();await uploadAttachment(file,'video');$('videoPreview').pause();URL.revokeObjectURL($('videoPreview').src);$('videoPreview').removeAttribute('src');$('videoPreview').load();mediaToSend=null}
+async function handleSelectedFile(file){if(!file)return;if(file.type.startsWith('image/')){openImageEditor(file);return}if(file.type.startsWith('video/')){openVideoPreview(file);return}if(file.type.startsWith('audio/')){await uploadAttachment(file,'audio');return}await uploadAttachment(file,'file')}
+async function addSticker(file){if(!file||!file.type.startsWith('image/'))throw new Error('Choose an image file for your sticker.');if(file.size>8*1024*1024)throw new Error('Sticker must be smaller than 8 MB.');const path=`stickers/${user.id}/${Date.now()}-${file.name.replace(/[^\w.-]/g,'_')}`;const up=await uploadStorageObject(path,file);if(up.error)throw up.error;const st=await db.from('community_stickers').insert({user_id:user.id,storage_path:path,caption:file.name}).select('id').single();if(st.error)throw st.error;const sv=await db.from('community_saved_stickers').insert({user_id:user.id,sticker_id:st.data.id});if(sv.error)throw sv.error;await loadStickers();toast('Sticker added to your collection')}
+async function sendSticker(id,path){const fileName=path.split('/').pop()||'sticker.png';const url=await signedUrl(path);const response=await fetch(url);if(!response.ok)throw new Error('Could not retrieve this sticker.');const blob=await response.blob();const file=new File([blob],fileName,{type:blob.type||'image/png'});await uploadAttachment(file,'sticker')}
+async function setWallpaper(file){if(!file||!file.type.startsWith('image/'))throw new Error('Choose an image wallpaper.');if(file.size>12*1024*1024)throw new Error('Wallpaper must be smaller than 12 MB.');const path=`${conversationId}/${user.id}/wallpaper-${Date.now()}.${(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'')}`;const up=await uploadStorageObject(path,file);if(up.error)throw up.error;await saveSettings({wallpaper_path:path,wallpaper_effect:'slow-drift'});const url=await signedUrl(path);$('wallpaperOverlay').style.backgroundImage=`url("${url}")`;$('wallpaperOverlay').classList.add('animated');toast('Wallpaper updated')}
+async function startRecording(){if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Audio recording is not supported by this browser.');recordStream=await navigator.mediaDevices.getUserMedia({audio:true});recording=new MediaRecorder(recordStream);recordChunks=[];recording.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recording.onstop=async()=>{const blob=new Blob(recordChunks,{type:recording.mimeType||'audio/webm'});recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;if(blob.size)await uploadAttachment(new File([blob],`voice-${Date.now()}.webm`,{type:blob.type}),'audio')};recording.start();$('micButton').classList.add('recording');$('micButton').title='Recording… tap to stop';toast('Recording… tap the microphone again to send')}
+function stopRecording(){if(recording&&recording.state!=='inactive'){recording.stop();recording=null}$('micButton').classList.remove('recording');$('micButton').title='Record audio'}
+function broadcastTyping(){if(!channel)return;clearTimeout(typingSendTimer);typingSendTimer=setTimeout(()=>channel.send({type:'broadcast',event:'typing',payload:{user_id:user.id}}),120)}
+function resizeComposer(){const el=$('messageInput');el.style.height='42px';el.style.height=Math.min(el.scrollHeight,116)+'px'}
+function subscribeRealtime(){channel=db.channel(`chats-${conversationId}`).on('postgres_changes',{event:'*',schema:'public',table:'community_messages',filter:`conversation_id=eq.${conversationId}`},()=>loadMessages().catch(fail)).on('postgres_changes',{event:'*',schema:'public',table:'community_message_reactions'},()=>loadMessages().catch(fail)).on('postgres_changes',{event:'*',schema:'public',table:'community_message_reads'},()=>loadMessages().catch(fail)).on('broadcast',{event:'typing'},payload=>{if(payload.payload?.user_id===peer?.id){$('peerStatus').textContent='Typing…';clearTimeout(typingRestoreTimer);typingRestoreTimer=setTimeout(()=>$('peerStatus').textContent='Member',1800)}}).subscribe();notificationChannel=db.channel(`chat-notifications-${user.id}`).on('postgres_changes',{event:'INSERT',schema:'public',table:'community_notifications',filter:`user_id=eq.${user.id}`},()=>loadNotifications().catch(fail)).subscribe()}
+function setupPresence(){presenceChannel=db.channel(`chat-presence-${conversationId}`,{config:{presence:{key:user.id}}});presenceChannel.on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();if(peer?.id&&state[peer.id])$('peerStatus').textContent='Online'}).subscribe(async status=>{if(status==='SUBSCRIBED'){await presenceChannel.track({user_id:user.id,online_at:new Date().toISOString()})}})}
+function bind(){ $('backButton').onclick=()=>location.href=returnTo;$('menuButton').onclick=()=>{$('chatMenu').hidden=!$('chatMenu').hidden;$('popoverBackdrop').hidden=$('chatMenu').hidden};$('popoverBackdrop').onclick=closeMenu;
+ $('chatMenu').addEventListener('click',e=>{const b=e.target.closest('[data-menu-action]');if(b)menuAction(b.dataset.menuAction)});
+ $('composer').onsubmit=async e=>{e.preventDefault();try{await sendMessage($('messageInput').value)}catch(err){fail(err)}};$('messageInput').addEventListener('input',()=>{resizeComposer();broadcastTyping()});$('cancelReply').onclick=()=>{replyTo=null;$('replyStrip').hidden=true};
+ $('attachmentButton').onclick=()=>$('mediaInput').click();$('mediaInput').onchange=async e=>{try{await handleSelectedFile(e.target.files?.[0])}catch(err){fail(err)}e.target.value=''};
+ $('wallpaperInput').onchange=async e=>{try{await setWallpaper(e.target.files?.[0])}catch(err){fail(err)}e.target.value=''};
+ $('themeButton').onclick=()=>showSheet('themeSheet');$('notificationButton').onclick=()=>{loadNotifications().catch(fail);showSheet('notificationSheet')};$('enablePushButton').onclick=()=>enablePhonePush().catch(fail);$('stickerButton').onclick=()=>{loadStickers().catch(fail);showSheet('stickerSheet')};$('addStickerButton').onclick=()=>{const input=document.createElement('input');input.type='file';input.accept='image/*';input.onchange=()=>addSticker(input.files?.[0]).catch(fail);input.click()};
+ $('micButton').onclick=()=>{if(recording)stopRecording();else startRecording().catch(fail)};
+ $('messageList').addEventListener('pointerdown',e=>{const row=e.target.closest('.message-row');if(row)beginPress(e,row)});$('messageList').addEventListener('pointermove',movePress);$('messageList').addEventListener('pointerup',endPress);$('messageList').addEventListener('pointercancel',endPress);$('messageList').addEventListener('contextmenu',e=>{const row=e.target.closest('.message-row');if(row){e.preventDefault();openFloatingActions(row.dataset.id,row)}});
+ $('messageList').addEventListener('click',e=>{if(pressTriggered){pressTriggered=false;return}const img=e.target.closest('[data-preview]');if(img){$('lightboxImage').src=img.dataset.preview;$('lightbox').hidden=false;return}});
+ $('closeLightbox').onclick=()=>$('lightbox').hidden=true;$('clearPin').onclick=async()=>{const r=await db.from('community_conversation_pins').delete().eq('conversation_id',conversationId);if(r.error)fail(r.error);else{$('pinnedBanner').hidden=true;toast('Pin removed')}};
+ document.querySelectorAll('[data-close-sheet]').forEach(b=>b.onclick=closeAllSheets);document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=async()=>{try{await saveSettings({theme_mode:b.dataset.theme});applyTheme(b.dataset.theme);closeAllSheets()}catch(e){fail(e)}});
+ $('reactionRow').addEventListener('click',e=>{const b=e.target.closest('[data-emoji]');if(b&&activeMessage)reactTo(activeMessage.id,b.dataset.emoji).catch(fail)});
+ $('actionGrid').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b&&activeMessage)doAction(b.dataset.action,activeMessage.id).catch(fail)});
+ $('moreActionSheet').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b&&activeMessage)doAction(b.dataset.action,activeMessage.id).catch(fail)});
+ $('forwardList').addEventListener('click',e=>{const b=e.target.closest('[data-forward-to]');if(b)forwardTo(b.dataset.forwardTo).catch(fail)});
+ $('settingsContent').addEventListener('click',async e=>{const b=e.target.closest('[data-disappear]');if(!b)return;try{const seconds=Number(b.dataset.disappear);const r=await db.from('community_conversations').update({disappearing_seconds:seconds}).eq('id',conversationId);if(r.error)throw r.error;conversation.disappearing_seconds=seconds;closeAllSheets();toast(seconds?`Disappearing messages set to ${seconds/3600} hours`:'Disappearing messages turned off')}catch(err){fail(err)}});
+ $('stickerGrid').addEventListener('click',e=>{const b=e.target.closest('[data-send-sticker]');if(b)sendSticker(b.dataset.sendSticker,b.dataset.path).catch(fail)});
+ $('notificationList').addEventListener('click',async e=>{const b=e.target.closest('[data-notification]');if(!b)return;const r=await db.from('community_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.notification);if(r.error)fail(r.error);await loadNotifications();if(b.dataset.conversation&&b.dataset.conversation!==conversationId)location.href=`chats.html?conversation=${encodeURIComponent(b.dataset.conversation)}&return=${encodeURIComponent(returnTo)}`});
+ $('cancelImageEdit').onclick=()=>{closeAllSheets();if(editorImageUrl)URL.revokeObjectURL(editorImageUrl);editorImage=null};$('sendEditedImage').onclick=()=>sendEditedPhoto().catch(fail);$('sendVideo').onclick=()=>sendVideo().catch(fail);$('cancelVideo').onclick=()=>{closeAllSheets();$('videoPreview').pause();URL.revokeObjectURL($('videoPreview').src);$('videoPreview').removeAttribute('src');$('videoPreview').load()};
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#floatingActions')&&!e.target.closest('.message-row'))closeFloatingActions()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAllSheets();closeMenu();closeFloatingActions();$('lightbox').hidden=true}});bindEditor();
 }
-function safe(task) {
-  Promise.resolve().then(task).catch(error => {
-    console.error("[DevToolbox chat]", error);
-    toast(error?.message || "Something went wrong. Please try again.");
-  });
-}
-function goBack() { location.href = returnTo; }
-function setStatus(message) {
-  const node = $("peerStatus");
-  if (node) node.textContent = message;
-}
-function showLoading(message = "Loading conversation…") {
-  const list = $("messageList");
-  if (list) list.innerHTML = `<div class="loading-state" role="status">${esc(message)}</div>`;
-  setStatus("Connecting…");
-}
-function showFatalError(error) {
-  const message = error?.message || "Could not open this conversation.";
-  const list = $("messageList");
-  if (list) {
-    list.innerHTML = `<div class="empty-state" role="alert">
-      <strong>Couldn't load this conversation.</strong>
-      <p>${esc(message)}</p>
-      <button class="secondary" id="retryChat">Try again</button>
-      <button class="secondary" id="errorBack">Go back</button>
-    </div>`;
-    $("retryChat")?.addEventListener("click", () => safe(init));
-    $("errorBack")?.addEventListener("click", goBack);
-  }
-  setStatus("Connection problem");
-}
-
-function setTheme() {
-  const app = $("chatApp");
-  if (!app) return;
-
-  app.classList.toggle("theme-light", settings.theme_mode === "light");
-  app.classList.remove("effect-network", "effect-grid", "effect-aurora");
-  if (settings.wallpaper_effect && settings.wallpaper_effect !== "none") {
-    app.classList.add("effect-" + settings.wallpaper_effect);
-  }
-
-  const colors = {
-    blue:"#102d4b", brown:"#3b281e", black:"#080a0d", white:"#e9eee9",
-    red:"#451b22", green:"#102b20", indigo:"#211d48", violet:"#321b46",
-    gray:"#30343a", emerald:"#064c3b", glowing:"#102e36", forest:"#091810"
-  };
-  app.style.backgroundColor = colors[settings.wallpaper_color || "forest"] || "#091810";
-  app.style.backgroundImage = "";
-  app.style.backgroundSize = "";
-  app.style.backgroundPosition = "";
-  app.style.backgroundRepeat = "";
-
-  if (settings.wallpaper_path) {
-    db.storage.from(BUCKET)
-      .createSignedUrl(settings.wallpaper_path, 3600)
-      .then(result => {
-        if (result.error) {
-          toast("Wallpaper could not load: " + result.error.message);
-          return;
-        }
-        const wallpaper = result.data.signedUrl;
-        app.style.backgroundImage =
-          `linear-gradient(rgba(4,10,18,.22), rgba(4,10,18,.26)), url("${wallpaper}")`;
-        app.style.backgroundSize = "cover";
-        app.style.backgroundPosition = "center center";
-        app.style.backgroundRepeat = "no-repeat";
-        app.style.backgroundAttachment = "fixed";
-      })
-      .catch(error => {
-        console.error("Wallpaper load failed", error);
-        toast("Wallpaper could not be loaded.");
-      });
-  }
-}
-
-async function loadSettings() {
-  const result = await db.from("community_chat_user_settings")
-    .select("*").eq("user_id", user.id)
-    .eq("conversation_id", conversationId).maybeSingle();
-  if (result.error && result.error.code !== "42P01") throw result.error;
-  settings = result.data || {
-    theme_mode:"dark", wallpaper_color:"forest", wallpaper_effect:"none"
-  };
-  setTheme();
-  const mute = $("muteMenuItem");
-  if (mute) mute.textContent =
-    settings.muted_until && new Date(settings.muted_until) > new Date()
-      ? "Unmute notifications" : "Mute notifications";
-}
-
-async function saveSettings(patch) {
-  settings = {...settings, ...patch, updated_at:new Date().toISOString()};
-  const result = await db.from("community_chat_user_settings").upsert({
-    user_id:user.id, conversation_id:conversationId, ...settings
-  }, {onConflict:"user_id,conversation_id"});
-  if (result.error) throw result.error;
-  setTheme();
-  const mute = $("muteMenuItem");
-  if (mute) mute.textContent =
-    settings.muted_until && new Date(settings.muted_until) > new Date()
-      ? "Unmute notifications" : "Mute notifications";
-}
-
-async function loadConversation() {
-  const participantResult = await db.from("community_participants")
-    .select("user_id,role").eq("conversation_id", conversationId);
-  if (participantResult.error) throw participantResult.error;
-  participants = participantResult.data || [];
-  if (!participants.some(item => item.user_id === user.id)) {
-    throw new Error("You are not a member of this conversation.");
-  }
-
-  const conversationResult = await db.from("community_conversations")
-    .select("*").eq("id", conversationId).single();
-  if (conversationResult.error) throw conversationResult.error;
-  conversation = conversationResult.data;
-
-  const ids = participants.map(item => item.user_id);
-  const profileResult = await db.from("community_profiles")
-    .select("id,username,display_name,avatar_path").in("id", ids);
-  if (profileResult.error) throw profileResult.error;
-
-  const peer = profileResult.data.find(item => item.id !== user.id);
-  const title = conversation.kind === "group"
-    ? (conversation.title || "Community group")
-    : (peer?.display_name || peer?.username || "Member");
-
-  $("peerName").textContent = title;
-  setStatus(conversation.kind === "group"
-    ? `${participants.length} members` : "DevToolbox Community");
-  $("peerAvatar").textContent = (title.trim()[0] || "C").toUpperCase();
-
-  if (peer?.avatar_path) {
-    const avatar = await db.storage.from(BUCKET)
-      .createSignedUrl(peer.avatar_path, 3600);
-    if (!avatar.error) {
-      $("peerAvatar").innerHTML =
-        `<img src="${esc(avatar.data.signedUrl)}" alt="${esc(title)}">`;
-    }
-  }
-
-  if (conversation.kind === "group" &&
-      conversation.posting_mode === "admins" &&
-      !["owner","admin"].includes(
-        participants.find(item => item.user_id === user.id)?.role
-      )) {
-    $("groupNotice").hidden = false;
-    $("groupNotice").textContent = "Only group admins can publish messages.";
-  }
-}
-
-function renderAttachment(attachment, url) {
-  if (!attachment || !url) return "";
-  const mime = attachment.mime_type || "";
-  if (mime.startsWith("image/")) {
-    return `<img class="message-media" loading="lazy" src="${esc(url)}"
-      alt="${esc(attachment.file_name || "Image")}">`;
-  }
-  if (mime.startsWith("video/")) {
-    return `<div class="video-frame"><video class="message-media video"
-      controls playsinline preload="metadata" src="${esc(url)}"></video></div>`;
-  }
-  if (mime.startsWith("audio/")) {
-    return `<audio class="message-media audio" controls preload="metadata"
-      src="${esc(url)}"></audio>`;
-  }
-  return `<a class="file-link" href="${esc(url)}" target="_blank"
-    rel="noopener">▤ ${esc(attachment.file_name || "Download file")}</a>`;
-}
-
-async function loadMessages(shouldScroll = true) {
-  const query = await db.from("community_messages")
-    .select("id,conversation_id,sender_id,body,message_type,created_at,edited_at,deleted_at,reply_to,expires_at,community_attachments(id,storage_path,file_name,mime_type,file_size),community_message_reactions(emoji,user_id),community_message_reads(user_id,read_at)")
-    .eq("conversation_id", conversationId)
-    .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
-    .order("created_at", {ascending:true}).limit(500);
-  if (query.error) throw query.error;
-
-  let rows = query.data || [];
-  const clearResult = await db.from("community_chat_user_settings")
-    .select("cleared_at").eq("user_id", user.id)
-    .eq("conversation_id", conversationId).maybeSingle();
-  if (clearResult.error) throw clearResult.error;
-  if (clearResult.data?.cleared_at) {
-    rows = rows.filter(item => item.created_at > clearResult.data.cleared_at);
-  }
-  messages = rows;
-
-  const senderIds = [...new Set(rows.map(item => item.sender_id))];
-  const profiles = senderIds.length
-    ? await db.from("community_profiles")
-        .select("id,display_name,username").in("id", senderIds)
-    : {data:[], error:null};
-  if (profiles.error) throw profiles.error;
-  const names = new Map((profiles.data || []).map(item => [
-    item.id, item.display_name || item.username || "Member"
-  ]));
-
-  const paths = [...new Set(rows.map(item =>
-    item.community_attachments?.[0]?.storage_path).filter(Boolean))];
-  const urls = {};
-  await Promise.all(paths.map(async path => {
-    const signed = await db.storage.from(BUCKET).createSignedUrl(path, 3600);
-    if (!signed.error) urls[path] = signed.data.signedUrl;
-  }));
-
-  const pinResult = await db.from("community_conversation_pins")
-    .select("message_id,expires_at,created_at")
-    .eq("conversation_id", conversationId).maybeSingle();
-  if (pinResult.error) throw pinResult.error;
-  const pin = pinResult.data &&
-    new Date(pinResult.data.expires_at).getTime() > Date.now()
-      ? pinResult.data : null;
-  const pinMessage = pin ? rows.find(item => item.id === pin.message_id) : null;
-  const banner = $("pinnedBanner");
-
-  clearTimeout(pinExpiryTimer);
-  if (pin) {
-    pinExpiryTimer = setTimeout(
-      () => safe(() => loadMessages(false)),
-      Math.max(1000, new Date(pin.expires_at).getTime() - Date.now() + 1000)
-    );
-  }
-
-  if (banner) {
-    if (pinMessage) {
-      banner.hidden = false;
-      banner.innerHTML = `
-        <button class="pinned-jump" data-jump-pin="${esc(pinMessage.id)}">
-          <span class="pin-symbol">⌖</span>
-          <span><b>Pinned message</b><small>${esc(
-            pinMessage.body || pinMessage.community_attachments?.[0]?.file_name || "Attachment"
-          )}</small></span>
-        </button>
-        <button class="pin-unpin" data-unpin="${esc(pinMessage.id)}"
-          aria-label="Unpin message">×</button>`;
-    } else {
-      banner.hidden = true;
-      banner.innerHTML = "";
-    }
-  }
-
-  const list = $("messageList");
-  list.innerHTML = rows.map(message => {
-    const mine = message.sender_id === user.id;
-    const attachment = message.community_attachments?.[0];
-    const media = renderAttachment(
-      attachment, attachment ? urls[attachment.storage_path] : ""
-    );
-    const quoted = rows.find(item => item.id === message.reply_to);
-    const counts = {};
-    (message.community_message_reactions || []).forEach(item => {
-      counts[item.emoji] = (counts[item.emoji] || 0) + 1;
-    });
-    const reactions = Object.entries(counts).map(([emoji,count]) =>
-      `<span class="reaction-chip" aria-label="${count} reaction${count === 1 ? "" : "s"}">${esc(emoji)}${count > 1 ? `<small>${count}</small>` : ""}</span>`
-    ).join("");
-    const body = message.deleted_at
-      ? "This message was deleted." : (message.body || "");
-    const isPinned = !!pin && pin.message_id === message.id;
-    const read = mine && (message.community_message_reads || [])
-      .some(item => item.user_id !== user.id);
-
-    return `<article class="message-row ${mine ? "mine" : ""}"
-      data-message="${esc(message.id)}" tabindex="0">
-      <div class="message-bubble${reactions ? " has-reactions" : ""}">
-        ${!mine && conversation.kind === "group"
-          ? `<div class="sender-name">${esc(names.get(message.sender_id) || "Member")}</div>` : ""}
-        ${quoted ? `<div class="reply-strip"><div><small>Replying to</small>
-          <span>${esc(quoted.body || "Attachment")}</span></div></div>` : ""}
-        ${message.message_type === "sticker"
-          ? "" : `<p class="message-text">${esc(body)}</p>`}
-        ${media}
-        <div class="message-meta">${fmt(message.created_at)}${message.edited_at ? " · edited" : ""}${isPinned ? " · Pinned" : ""}${read ? " · ✓✓" : ""}</div>
-      </div>
-      ${reactions ? `<div class="reaction-line">${reactions}</div>` : ""}
-    </article>`;
-  }).join("") || '<div class="empty-state">No messages yet. Say hello 👋</div>';
-
-  if (shouldScroll) scrollLatest();
-  await markRead();
-}
-function scrollLatest() {
-  const area = $("messageScroll");
-  if (area) area.scrollTop = area.scrollHeight;
-}
-async function markRead() {
-  const receipts = messages.filter(item => item.sender_id !== user.id)
-    .map(item => ({
-      message_id:item.id, user_id:user.id, read_at:new Date().toISOString()
-    }));
-  if (!receipts.length) return;
-  const result = await db.from("community_message_reads")
-    .upsert(receipts, {onConflict:"message_id,user_id"});
-  if (result.error) console.warn("Read receipt update failed", result.error);
-}
-function canPost() {
-  const role = participants.find(item => item.user_id === user.id)?.role;
-  if (conversation.kind === "group" && conversation.posting_mode === "admins" &&
-      !["owner","admin"].includes(role)) {
-    toast("Only group admins can post here.");
-    return false;
-  }
-  return true;
-}
-function clearReply() {
-  replyId = null;
-  $("replyStrip").hidden = true;
-}
-async function sendMessage(value) {
-  const body = value.trim();
-  if (!body || !canPost()) return;
-  const result = await db.from("community_messages").insert({
-    conversation_id:conversationId, sender_id:user.id, body,
-    message_type:"text", reply_to:replyId,
-    expires_at:conversation.disappearing_seconds > 0
-      ? new Date(Date.now() + conversation.disappearing_seconds * 1000).toISOString()
-      : null
-  }).select().single();
-  if (result.error) throw result.error;
-  clearReply();
-  $("messageInput").value = "";
-  $("messageInput").style.height = "40px";
-  await loadMessages();
-}
-async function uploadFile(file, typeOverride) {
-  if (!file) return;
-  if (file.size > 25 * 1024 * 1024) throw new Error("Maximum attachment size is 25 MB.");
-  if (!canPost()) return;
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 140);
-  const path = `${conversationId}/${user.id}/${crypto.randomUUID()}-${safeName}`;
-  const upload = await db.storage.from(BUCKET).upload(path, file, {
-    upsert:false, contentType:file.type || "application/octet-stream"
-  });
-  if (upload.error) throw upload.error;
-  const kind = typeOverride ||
-    (file.type.startsWith("image/") ? "image" :
-     file.type.startsWith("video/") ? "video" :
-     file.type.startsWith("audio/") ? "audio" : "file");
-  const message = await db.from("community_messages").insert({
-    conversation_id:conversationId, sender_id:user.id, body:file.name || "Attachment",
-    message_type:kind, reply_to:replyId,
-    expires_at:conversation.disappearing_seconds > 0
-      ? new Date(Date.now() + conversation.disappearing_seconds * 1000).toISOString()
-      : null
-  }).select().single();
-  if (message.error) throw message.error;
-  const attachment = await db.from("community_attachments").insert({
-    message_id:message.data.id, conversation_id:conversationId,
-    uploader_id:user.id, storage_path:path,
-    file_name:file.name || "voice-message.webm",
-    mime_type:file.type || "application/octet-stream", file_size:file.size
-  });
-  if (attachment.error) throw attachment.error;
-  clearReply();
-  await loadMessages();
-}
-
-async function stickerStudio() {
-  const result = await db.from("community_stickers")
-    .select("id,user_id,storage_path,caption")
-    .order("created_at", {ascending:false}).limit(80);
-  if (result.error) throw result.error;
-  const saved = await db.from("community_saved_stickers")
-    .select("sticker_id").eq("user_id", user.id);
-  if (saved.error) throw saved.error;
-  const savedIds = new Set((saved.data || []).map(item => item.sticker_id));
-  const stickers = await Promise.all((result.data || []).map(async item => {
-    const signed = await db.storage.from(BUCKET).createSignedUrl(item.storage_path, 3600);
-    return {...item, url:signed.error ? "" : signed.data.signedUrl,
-      saved:savedIds.has(item.id)};
-  }));
-
-  showSheet("Stickers", `
-    <p>Tap a sticker to send it. Save favourites or upload your own PNG, WebP or GIF.</p>
-    <div class="choice-grid">${stickers.filter(item => item.url).map(item => `
-      <div class="sticker-card">
-        <img src="${esc(item.url)}" alt="${esc(item.caption || "Sticker")}"
-          style="width:100%;max-height:90px;object-fit:contain">
-        <button class="secondary" data-send-sticker data-path="${esc(item.storage_path)}">Send</button>
-        <button class="secondary" data-save-sticker="${esc(item.id)}">${item.saved ? "Saved" : "Save"}</button>
-      </div>`).join("") || "<p>No stickers available yet.</p>"}</div>
-    <label>Upload sticker<input id="stickerFile" type="file" accept="image/png,image/webp,image/gif"></label>
-    <input id="stickerCaption" maxlength="80" placeholder="Sticker caption">
-    <button class="primary" id="uploadSticker">Upload sticker</button>`, () => {
-      document.querySelectorAll("[data-send-sticker]").forEach(button => {
-        button.onclick = () => safe(() => sendSticker(button.dataset.path));
-      });
-      document.querySelectorAll("[data-save-sticker]").forEach(button => {
-        button.onclick = () => safe(async () => {
-          const savedResult = await db.from("community_saved_stickers").upsert({
-            user_id:user.id, sticker_id:button.dataset.saveSticker
-          }, {onConflict:"user_id,sticker_id"});
-          if (savedResult.error) throw savedResult.error;
-          button.textContent = "Saved";
-        });
-      });
-      $("uploadSticker").onclick = () => safe(async () => {
-        const file = $("stickerFile").files[0];
-        if (!file) return toast("Choose an image first.");
-        if (file.size > 8 * 1024 * 1024) throw new Error("Sticker must be under 8 MB.");
-        const path = `stickers/${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-        const upload = await db.storage.from(BUCKET).upload(path, file, {
-          upsert:false, contentType:file.type
-        });
-        if (upload.error) throw upload.error;
-        const insert = await db.from("community_stickers").insert({
-          user_id:user.id, storage_path:path, caption:$("stickerCaption").value.trim()
-        });
-        if (insert.error) throw insert.error;
-        toast("Sticker uploaded");
-        await stickerStudio();
-      });
-    });
-}
-async function sendSticker(path) {
-  if (!canPost()) return;
-  const message = await db.from("community_messages").insert({
-    conversation_id:conversationId, sender_id:user.id, body:"Sticker",
-    message_type:"sticker", reply_to:replyId,
-    expires_at:conversation.disappearing_seconds > 0
-      ? new Date(Date.now() + conversation.disappearing_seconds * 1000).toISOString()
-      : null
-  }).select().single();
-  if (message.error) throw message.error;
-  const download = await db.storage.from(BUCKET).download(path);
-  if (download.error) throw download.error;
-  const file = new File([download.data], "sticker.webp", {
-    type:download.data.type || "image/webp"
-  });
-  const target = `${conversationId}/${user.id}/${crypto.randomUUID()}-sticker.webp`;
-  const upload = await db.storage.from(BUCKET).upload(target, file, {
-    upsert:false, contentType:file.type
-  });
-  if (upload.error) throw upload.error;
-  const attachment = await db.from("community_attachments").insert({
-    message_id:message.data.id, conversation_id:conversationId,
-    uploader_id:user.id, storage_path:target, file_name:"sticker.webp",
-    mime_type:file.type, file_size:file.size
-  });
-  if (attachment.error) throw attachment.error;
-  clearReply();
-  closeSheet();
-  await loadMessages();
-}
-
-function showSheet(title, html, bind) {
-  $("sheetTitle").textContent = title;
-  $("sheetBody").innerHTML = html;
-  $("overlay").hidden = false;
-  if (bind) bind();
-}
-function closeSheet() {
-  $("overlay").hidden = true;
-  $("sheetBody").innerHTML = "";
-}
-function openMessageActions(id) {
-  const message = messages.find(item => item.id === id);
-  if (!message) return;
-  const actions = [
-    ["reply","Reply"], ["forward","Forward"], ["copy","Copy"],
-    ["react","React with emoji"],
-    ...(message.sender_id === user.id && !message.deleted_at
-      ? [["edit","Edit"],["delete","Delete"]] : []),
-    ["share","Share"], ["pin","Pin for…"], ["star","Star"]
-  ];
-  showSheet("Message actions", `<div class="portrait-actions">${
-    actions.map(([key,label]) =>
-      `<button type="button" data-message-choice="${key}">${label}</button>`
-    ).join("")
-  }</div>`, () => {
-    document.querySelectorAll("[data-message-choice]").forEach(button => {
-      button.onclick = () => safe(async () => {
-        const action = button.dataset.messageChoice;
-        closeSheet();
-        await messageAction(action, id);
-      });
-    });
-  });
-}
-async function messageAction(action, id) {
-  const message = messages.find(item => item.id === id);
-  if (!message) return;
-
-  if (action === "reply") {
-    replyId = id;
-    $("replyText").textContent = message.body || "Attachment";
-    $("replyStrip").hidden = false;
-    $("messageInput").focus();
-    return;
-  }
-  if (action === "copy") {
-    await navigator.clipboard.writeText(message.body || "");
-    toast("Message copied.");
-    return;
-  }
-  if (action === "react") {
-    showSheet("React with your keyboard", `
-      <p>Choose one emoji. Your reaction replaces your previous reaction on this message.</p>
-      <input id="reactionEmojiInput" type="text" inputmode="text" maxlength="12"
-        placeholder="Choose an emoji from your keyboard">
-      <button class="primary" id="saveKeyboardReaction">Add reaction</button>
-      <button class="secondary" id="removeKeyboardReaction">Remove my reaction</button>`, () => {
-      $("saveKeyboardReaction").onclick = () => safe(async () => {
-        const value = $("reactionEmojiInput").value.trim();
-        let emoji = "";
-        if (typeof Intl.Segmenter === "function") {
-          const segments = [...new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(value)];
-          emoji = segments.find(item => /\p{Extended_Pictographic}/u.test(item.segment))?.segment || "";
-        } else {
-          emoji = Array.from(value).find(char => /\p{Extended_Pictographic}/u.test(char)) || "";
-        }
-        if (!emoji) return toast("Choose an emoji from your keyboard.");
-        const result = await db.from("community_message_reactions").upsert({
-          message_id:id, user_id:user.id, emoji
-        }, {onConflict:"message_id,user_id"});
-        if (result.error) throw result.error;
-        closeSheet();
-        await loadMessages(false);
-      });
-      $("removeKeyboardReaction").onclick = () => safe(async () => {
-        const result = await db.from("community_message_reactions").delete()
-          .eq("message_id",id).eq("user_id",user.id);
-        if (result.error) throw result.error;
-        closeSheet();
-        await loadMessages(false);
-      });
-    });
-    return;
-  }
-  if (action === "edit") {
-    if (message.sender_id !== user.id) return toast("You can only edit your own messages.");
-    showSheet("Edit message", `<textarea id="editText" rows="5"></textarea>
-      <button class="primary" id="saveEdit">Save changes</button>`, () => {
-      $("editText").value = message.body || "";
-      $("saveEdit").onclick = () => safe(async () => {
-        const result = await db.from("community_messages").update({
-          body:$("editText").value.trim(), edited_at:new Date().toISOString()
-        }).eq("id",id).eq("sender_id",user.id);
-        if (result.error) throw result.error;
-        closeSheet();
-        await loadMessages(false);
-      });
-    });
-    return;
-  }
-  if (action === "delete") {
-    if (message.sender_id !== user.id) return toast("You can only delete your own messages.");
-    if (!confirm("Delete this message for everyone?")) return;
-    const result = await db.from("community_messages").update({
-      deleted_at:new Date().toISOString(), body:""
-    }).eq("id",id).eq("sender_id",user.id);
-    if (result.error) throw result.error;
-    await loadMessages(false);
-    return;
-  }
-  if (action === "share") {
-    const text = message.body || "Shared attachment";
-    if (navigator.share) await navigator.share({text});
-    else {
-      await navigator.clipboard.writeText(text);
-      toast("Message copied for sharing.");
-    }
-    return;
-  }
-  if (action === "pin") {
-    showSheet("Pin this message", `<p>Choose how long this message should stay at the top.</p>
-      <div class="pin-duration-list">
-        <button data-pin-hours="6">6 hours</button>
-        <button data-pin-hours="12">12 hours</button>
-        <button data-pin-hours="24">24 hours</button>
-      </div>`, () => {
-      document.querySelectorAll("[data-pin-hours]").forEach(button => {
-        button.onclick = () => safe(async () => {
-          const hours = Number(button.dataset.pinHours);
-          const result = await db.from("community_conversation_pins").upsert({
-            conversation_id:conversationId, message_id:id, pinned_by:user.id,
-            expires_at:new Date(Date.now()+hours*3600000).toISOString(),
-            created_at:new Date().toISOString()
-          }, {onConflict:"conversation_id"});
-          if (result.error) throw result.error;
-          closeSheet();
-          toast(`Pinned for ${hours} hours`);
-          await loadMessages(false);
-        });
-      });
-    });
-    return;
-  }
-  if (action === "star") {
-    const existing = await db.from("community_message_marks").select("message_id")
-      .eq("user_id",user.id).eq("message_id",id).eq("mark_type","star").maybeSingle();
-    if (existing.error) throw existing.error;
-    if (existing.data) {
-      const result = await db.from("community_message_marks").delete()
-        .eq("user_id",user.id).eq("message_id",id).eq("mark_type","star");
-      if (result.error) throw result.error;
-      toast("Star removed");
-    } else {
-      const result = await db.from("community_message_marks").insert({
-        user_id:user.id, message_id:id, mark_type:"star"
-      });
-      if (result.error) throw result.error;
-      toast("Message starred");
-    }
-    await loadMessages(false);
-    return;
-  }
-  if (action === "forward") {
-    const participantResult = await db.from("community_participants")
-      .select("conversation_id").eq("user_id",user.id).neq("conversation_id",conversationId);
-    if (participantResult.error) throw participantResult.error;
-    const ids = participantResult.data.map(item => item.conversation_id);
-    if (!ids.length) return toast("No other conversation available to forward to.");
-    const conversations = await db.from("community_conversations")
-      .select("id,title,kind").in("id",ids);
-    if (conversations.error) throw conversations.error;
-    showSheet("Forward message", conversations.data.map(item =>
-      `<button class="secondary forward-target" data-target="${esc(item.id)}">${
-        esc(item.title || (item.kind === "group" ? "Group" : "Conversation"))
-      }</button>`
-    ).join(""), () => {
-      document.querySelectorAll(".forward-target").forEach(button => {
-        button.onclick = () => safe(async () => {
-          const result = await db.from("community_messages").insert({
-            conversation_id:button.dataset.target, sender_id:user.id,
-            body:message.body || "Forwarded attachment",
-            message_type:message.message_type || "text"
-          }).select().single();
-          if (result.error) throw result.error;
-          closeSheet();
-          toast("Message forwarded.");
-        });
-      });
-    });
-  }
-}
-
-async function menuAction(action) {
-  $("conversationMenu").hidden = true;
-
-  if (action === "theme") {
-    const palettes = [
-      ["forest","#091810"],["midnight","#101b2b"],["ocean","#102d4b"],
-      ["plum","#321b46"],["slate","#30343a"],["snow","#e9eee9"]
-    ];
-    showSheet("Chat theme", `
-      <p>These settings are private to your account.</p>
-      <div class="theme-mode-grid">
-        <button class="choice" data-theme-mode="dark">Dark mode</button>
-        <button class="choice" data-theme-mode="light">Light mode</button>
-      </div><h3>Colour atmosphere</h3><div class="theme-palette">${
-        palettes.map(([name,color]) => `<button class="theme-chip" data-palette="${name}"
-          style="--swatch:${color}" aria-label="${name}"><span></span><small>${name}</small></button>`).join("")
-      }</div>`, () => {
-      document.querySelectorAll("[data-theme-mode]").forEach(button => {
-        button.onclick = () => safe(async () => {
-          await saveSettings({theme_mode:button.dataset.themeMode}); closeSheet();
-        });
-      });
-      document.querySelectorAll("[data-palette]").forEach(button => {
-        button.onclick = () => safe(async () => {
-          const palette = {forest:"forest",midnight:"black",ocean:"blue",plum:"violet",slate:"gray",snow:"white"};
-          await saveSettings({wallpaper_color:palette[button.dataset.palette],wallpaper_path:null});
-          closeSheet();
-        });
-      });
-    });
-    return;
-  }
-
-  if (action === "wallpaper") {
-    const colors = ["blue","brown","black","white","red","green","indigo","violet","gray","emerald","glowing","forest"];
-    showSheet("Wallpaper & background", `
-      <p>Choose a background colour, upload a photo, or add a subtle effect.</p>
-      <h3>Colours</h3><div class="choice-grid">${
-        colors.map(color => `<button class="choice" data-color="${color}">${color}</button>`).join("")
-      }</div>
-      <h3>Photo wallpaper</h3>
-      <label class="wallpaper-upload-button">Choose photo from device
-        <input id="wallpaperFile" class="wallpaper-file-input" type="file" accept="image/jpeg,image/png,image/webp,image/*">
-      </label>
-      <small id="wallpaperUploadStatus" class="upload-status">Photos are resized before upload.</small>
-      <button class="secondary" id="removeWallpaper">Remove photo wallpaper</button>
-      <h3>Effects</h3><div class="choice-grid">
-        <button class="choice" data-effect="none">None</button>
-        <button class="choice" data-effect="network">Network</button>
-        <button class="choice" data-effect="grid">Moving grid</button>
-        <button class="choice" data-effect="aurora">Aurora glow</button>
-      </div>`, () => {
-      document.querySelectorAll("[data-color]").forEach(button => {
-        button.onclick = () => safe(async () => {
-          await saveSettings({wallpaper_color:button.dataset.color,wallpaper_path:null});
-          closeSheet();
-        });
-      });
-      document.querySelectorAll("[data-effect]").forEach(button => {
-        button.onclick = () => safe(async () => {
-          await saveSettings({wallpaper_effect:button.dataset.effect}); closeSheet();
-        });
-      });
-      $("wallpaperFile").addEventListener("change", event => safe(async () => {
-        const file = event.target.files?.[0];
-        if (!file) return;
-        const status = $("wallpaperUploadStatus");
-        status.textContent = "Preparing photo…";
-        if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
-        if (file.size > 20*1024*1024) throw new Error("Choose an image smaller than 20 MB.");
-
-        let blob = file, contentType = file.type || "image/jpeg";
-        let extension = (file.name.split(".").pop() || "jpg").toLowerCase();
-        try {
-          const bitmap = await createImageBitmap(file);
-          const scale = Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1,Math.round(bitmap.width*scale));
-          canvas.height = Math.max(1,Math.round(bitmap.height*scale));
-          const context = canvas.getContext("2d");
-          if (!context) throw new Error("Image editor is unavailable.");
-          context.drawImage(bitmap,0,0,canvas.width,canvas.height);
-          bitmap.close?.();
-          const compressed = await new Promise(resolve => canvas.toBlob(resolve,"image/jpeg",.82));
-          if (compressed?.size) { blob=compressed; contentType="image/jpeg"; extension="jpg"; }
-        } catch (error) {
-          if (file.size > 8*1024*1024) throw new Error("Choose a JPG or PNG under 8 MB.");
-        }
-        if (blob.size > 8*1024*1024) throw new Error("Photo is still larger than 8 MB.");
-        status.textContent = "Uploading photo…";
-        const path = `${conversationId}/${user.id}/${crypto.randomUUID()}-wallpaper.${extension}`;
-        const upload = await db.storage.from(BUCKET).upload(path,blob,{
-          upsert:false,contentType,cacheControl:"3600"
-        });
-        if (upload.error) throw new Error("Wallpaper upload failed: "+upload.error.message);
-        await saveSettings({wallpaper_path:path});
-        closeSheet();
-        toast("Wallpaper saved and applied.");
-      }));
-      $("removeWallpaper").onclick = () => safe(async () => {
-        await saveSettings({wallpaper_path:null});
-        closeSheet(); toast("Photo wallpaper removed");
-      });
-    });
-    return;
-  }
-
-  if (action === "search") {
-    showSheet("Search messages", `<input id="searchQuery" placeholder="Search in this conversation">
-      <div id="searchResults"></div>`, () => {
-      $("searchQuery").oninput = () => {
-        const query = $("searchQuery").value.toLowerCase();
-        const matches = messages.filter(item => (item.body || "").toLowerCase().includes(query));
-        $("searchResults").innerHTML = matches.map(item =>
-          `<button class="secondary search-result" data-find="${esc(item.id)}">${esc((item.body || "Attachment").slice(0,160))}</button>`
-        ).join("") || "<p>No matching messages.</p>";
-        document.querySelectorAll("[data-find]").forEach(button => {
-          button.onclick = () => {
-            closeSheet();
-            document.querySelector(`[data-message="${button.dataset.find}"]`)
-              ?.scrollIntoView({block:"center",behavior:"smooth"});
-          };
-        });
-      };
-    });
-    return;
-  }
-
-  if (action === "mute") {
-    const muted = settings.muted_until && new Date(settings.muted_until) > new Date();
-    await saveSettings({muted_until:muted ? null : new Date(Date.now()+365*86400000).toISOString()});
-    toast(muted ? "Notifications unmuted" : "Conversation muted");
-    return;
-  }
-  if (action === "block") {
-    if (conversation.kind !== "private") return toast("Blocking is available in direct conversations.");
-    const peer = participants.find(item => item.user_id !== user.id)?.user_id;
-    if (!peer || !confirm("Block this member?")) return;
-    const result = await db.from("community_chat_blocks").upsert({
-      blocker_id:user.id, blocked_user_id:peer
-    }, {onConflict:"blocker_id,blocked_user_id"});
-    if (result.error) throw result.error;
-    toast("Member blocked");
-    return;
-  }
-  if (action === "report") {
-    const peer = participants.find(item => item.user_id !== user.id)?.user_id || null;
-    showSheet("Report conversation", `
-      <label>Why are you reporting this conversation?
-        <select id="reportReason"><option>Spam</option><option>Harassment or bullying</option>
-          <option>Scam or fraud</option><option>Inappropriate content</option><option>Other</option></select>
-      </label>
-      <textarea id="reportDetails" rows="3" placeholder="Add details (optional)"></textarea>
-      <button class="primary" id="submitReport">Submit report</button>`, () => {
-      $("submitReport").onclick = () => safe(async () => {
-        const result = await db.from("community_reports").insert({
-          reporter_id:user.id, reported_user_id:peer, conversation_id:conversationId,
-          reason:$("reportReason").value+": "+$("reportDetails").value, status:"pending"
-        });
-        if (result.error) throw result.error;
-        closeSheet(); toast("Report submitted");
-      });
-    });
-    return;
-  }
-  if (action === "disappear") {
-    showSheet("Disappearing messages", `
-      <p>New messages will expire after the selected period.</p>
-      <div class="choice-grid">
-        <button class="choice" data-seconds="0">Off</button>
-        <button class="choice" data-seconds="86400">1 day</button>
-        <button class="choice" data-seconds="259200">3 days</button>
-        <button class="choice" data-seconds="604800">1 week</button>
-      </div>`, () => {
-      document.querySelectorAll("[data-seconds]").forEach(button => {
-        button.onclick = () => safe(async () => {
-          const seconds = Number(button.dataset.seconds);
-          const result = await db.from("community_conversations")
-            .update({disappearing_seconds:seconds}).eq("id",conversationId);
-          if (result.error) throw result.error;
-          conversation.disappearing_seconds = seconds;
-          closeSheet(); toast("Disappearing-message setting updated");
-        });
-      });
-    });
-    return;
-  }
-  if (action === "export") {
-    const content = messages.map(item =>
-      `[${new Date(item.created_at).toLocaleString()}] ${item.sender_id === user.id ? "You" : "Member"}: ${item.deleted_at ? "[deleted]" : item.body || "[attachment]"}`
-    ).join("\n");
-    const blob = new Blob([content],{type:"text/plain"});
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href=url; anchor.download="devtoolbox-chat.txt"; anchor.click();
-    URL.revokeObjectURL(url);
-    return;
-  }
-  if (["media","links","documents"].includes(action)) {
-    let rows = messages.filter(item => item.community_attachments?.[0]);
-    if (action === "media") rows = rows.filter(item =>
-      /^(image|video|audio)\//.test(item.community_attachments[0].mime_type || ""));
-    if (action === "links") rows = messages.filter(item => /https?:\/\/\S+/i.test(item.body || ""));
-    if (action === "documents") rows = rows.filter(item =>
-      !/^(image|video|audio)\//.test(item.community_attachments[0].mime_type || ""));
-    showSheet(action[0].toUpperCase()+action.slice(1),
-      rows.map(item => `<p>${esc(item.community_attachments?.[0]?.file_name || item.body)}</p>`).join("")
-      || "<p>Nothing shared here yet.</p>");
-    return;
-  }
-  if (action === "clear") {
-    if (!confirm("Clear this conversation from your view? This will not delete messages for other members.")) return;
-    await saveSettings({cleared_at:new Date().toISOString()});
-    await loadMessages();
-    toast("Chat cleared from your view");
-  }
-}
-
-async function startRecording() {
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    throw new Error("Voice recording is not supported by this browser.");
-  }
-  recordStream = await navigator.mediaDevices.getUserMedia({audio:true});
-  recorded = [];
-  recorder = new MediaRecorder(recordStream);
-  recorder.ondataavailable = event => { if (event.data.size) recorded.push(event.data); };
-  recorder.onstop = async () => {
-    recordStream?.getTracks().forEach(track => track.stop());
-    recordStream = null;
-    const blob = new Blob(recorded,{type:recorder.mimeType || "audio/webm"});
-    if (blob.size) {
-      const file = new File([blob],`voice-${Date.now()}.webm`,{type:blob.type || "audio/webm"});
-      await safe(() => uploadFile(file,"voice"));
-    }
-  };
-  recorder.start();
-  $("recordingBar").hidden = false;
-  $("micButton").disabled = true;
-}
-function stopRecording(cancel = false) {
-  if (!recorder || recorder.state === "inactive") return;
-  if (cancel) recorder.onstop = () => recordStream?.getTracks().forEach(track => track.stop());
-  recorder.stop();
-  $("recordingBar").hidden = true;
-  $("micButton").disabled = false;
-}
-
-function bind() {
-  $("backButton").onclick = goBack;
-  $("menuButton").onclick = () =>
-    $("conversationMenu").hidden = !$("conversationMenu").hidden;
-  $("conversationMenu").onclick = event => {
-    const button = event.target.closest("[data-menu]");
-    if (button) safe(() => menuAction(button.dataset.menu));
-  };
-  $("composer").onsubmit = event => {
-    event.preventDefault();
-    safe(() => sendMessage($("messageInput").value));
-  };
-  $("messageInput").oninput = () => {
-    const input = $("messageInput");
-    input.style.height = "40px";
-    input.style.height = Math.min(input.scrollHeight,112)+"px";
-  };
-  $("uploadInput").onchange = event => {
-    const file = event.target.files?.[0];
-    if (file) safe(() => uploadFile(file));
-    event.target.value = "";
-  };
-  $("stickerButton").onclick = () => safe(stickerStudio);
-  $("micButton").onclick = () => safe(startRecording);
-  $("stopRecording").onclick = () => stopRecording(false);
-  $("cancelRecording").onclick = () => stopRecording(true);
-  $("cancelReply").onclick = clearReply;
-  $("closeSheet").onclick = closeSheet;
-  $("overlay").onclick = event => { if (event.target === $("overlay")) closeSheet(); };
-
-  let pressTimer = null, pressStart = null;
-  $("messageList").addEventListener("pointerdown", event => {
-    const row = event.target.closest(".message-row");
-    if (!row) return;
-    pressStart = {x:event.clientX,y:event.clientY};
-    pressTimer = setTimeout(() => openMessageActions(row.dataset.message),520);
-  });
-  ["pointerup","pointercancel","pointerleave"].forEach(type => {
-    $("messageList").addEventListener(type, () => {
-      clearTimeout(pressTimer); pressTimer = null; pressStart = null;
-    });
-  });
-  $("messageList").addEventListener("pointermove", event => {
-    if (pressStart && Math.hypot(event.clientX-pressStart.x,event.clientY-pressStart.y)>12) {
-      clearTimeout(pressTimer); pressTimer = null;
-    }
-  });
-  $("messageList").addEventListener("contextmenu", event => {
-    const row = event.target.closest(".message-row");
-    if (row) { event.preventDefault(); openMessageActions(row.dataset.message); }
-  });
-  $("messageList").addEventListener("click", event => {
-    const jump = event.target.closest("[data-jump-pin]");
-    const unpin = event.target.closest("[data-unpin]");
-    if (jump) {
-      document.querySelector(`[data-message="${jump.dataset.jumpPin}"]`)
-        ?.scrollIntoView({behavior:"smooth",block:"center"});
-      return;
-    }
-    if (unpin) safe(async () => {
-      const result = await db.from("community_conversation_pins").delete()
-        .eq("conversation_id",conversationId);
-      if (result.error) throw result.error;
-      await loadMessages(false); toast("Message unpinned");
-    });
-  });
-
-  document.addEventListener("click", event => {
-    if (!event.target.closest(".conversation-menu") && !event.target.closest("#menuButton")) {
-      $("conversationMenu").hidden = true;
-    }
-  });
-  window.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-      closeSheet();
-      $("conversationMenu").hidden = true;
-    }
-  });
-  window.addEventListener("pagehide", () => {
-    if (channel) db.removeChannel(channel);
-    clearTimeout(pinExpiryTimer);
-    if (recordStream) recordStream.getTracks().forEach(track => track.stop());
-  });
-}
-
-async function init() {
-  if (loading) return;
-  loading = true;
-  showLoading("Connecting to your conversation…");
-  try {
-    if (!conversationId) throw new Error("No conversation selected. Return to Community and open a chat.");
-    if (!window.supabase?.createClient) throw new Error("The chat service library did not load. Check your internet connection and reload.");
-    const auth = await db.auth.getUser();
-    if (auth.error) throw auth.error;
-    user = auth.data.user;
-    if (!user) {
-      location.replace("index.html");
-      return;
-    }
-
-    if (!init.bound) {
-      bind();
-      init.bound = true;
-    }
-    await loadConversation();
-    await loadSettings();
-    await loadMessages();
-
-    if (channel) await db.removeChannel(channel);
-    channel = db.channel("devtoolbox-chat-" + conversationId)
-      .on("postgres_changes", {
-        event:"*", schema:"public", table:"community_messages",
-        filter:"conversation_id=eq." + conversationId
-      }, () => safe(() => loadMessages(false)))
-      .on("postgres_changes", {
-        event:"*", schema:"public", table:"community_message_reactions"
-      }, () => safe(() => loadMessages(false)))
-      .on("postgres_changes", {
-        event:"*", schema:"public", table:"community_conversation_pins",
-        filter:"conversation_id=eq." + conversationId
-      }, () => safe(() => loadMessages(false)))
-      .subscribe(status => {
-        if (status === "SUBSCRIBED") setStatus(
-          conversation.kind === "group" ? `${participants.length} members` : "DevToolbox Community"
-        );
-        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setStatus("Reconnecting…");
-      });
-  } catch (error) {
-    showFatalError(error);
-    throw error;
-  } finally {
-    loading = false;
-  }
-}
-init().catch(error => console.error("Chat initialisation failed",error));
-
+window.addEventListener('pagehide',()=>{if(channel)db.removeChannel(channel);if(notificationChannel)db.removeChannel(notificationChannel);if(presenceChannel)db.removeChannel(presenceChannel);if(recordStream)recordStream.getTracks().forEach(t=>t.stop());clearTimeout(pressTimer)});
+init().catch(e=>{$('messageList').innerHTML=`<div class="empty-state">Chats could not open.<br>${esc(e.message)}</div>`;fail(e)});
 })();
