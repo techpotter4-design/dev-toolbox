@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08131f"><meta name="description" content="DevToolbox Community — connect with members, groups and Potter Tech Support.">
+<title>Community | DevToolbox</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="community-v2.css?v=community-dashboard-1">
+<link rel="stylesheet" href="community-push.css?v=community-dashboard-1">
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body data-community-page="home">
+
+<div class="app-shell" id="appShell">
+<header class="topbar"><a class="brand" href="dashboard.html"><span class="brand-mark">✦</span><span>DEV<span class="brand-gold">TOOLBOX</span><small>COMMUNITY</small></span></a>
+<div class="global-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search people, chats and groups"><div id="searchResults" class="search-results" hidden></div></div>
+<div class="top-actions"><button class="icon-btn" id="notificationsButton" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i id="notificationDot" hidden></i></button><button class="coin-pill" id="walletQuick"><b id="coinBalance">—</b><small>COINS</small></button></div></header>
+<main class="workspace">
+<section class="screen active" id="screen-home"><div class="dashboard-heading"><div><p class="eyebrow">DEVTOOLBOX COMMUNITY</p><h1>Messages</h1><p class="muted">Your conversations, members and support in one place.</p></div><button class="primary-btn" id="newMessageButton">＋ New message</button></div>
+<div class="dashboard-shortcuts"><a href="discover.html">Discover members</a><a href="groups.html">Explore groups</a></div>
+<div class="home-panel active" id="home-chats"><div class="tools-row"><label class="search-field">⌕ <input id="chatSearch" placeholder="Search conversations"></label></div><div class="category-strip-wrap"><div class="category-strip" id="conversationCategories" role="tablist" aria-label="Conversation categories"><button class="category-tab active" type="button" data-filter="all" role="tab" aria-selected="true">All</button><button class="category-tab" type="button" data-filter="members" role="tab" aria-selected="false">Members</button><button class="category-tab" type="button" data-filter="support" role="tab" aria-selected="false">Potter Tech Support</button><button class="category-tab" type="button" data-filter="groups" role="tab" aria-selected="false">Groups</button><button class="category-tab" type="button" data-filter="unread" role="tab" aria-selected="false">Unread</button></div></div><div id="conversationList" class="conversation-list" aria-live="polite"><div class="loading">Loading your conversations…</div></div></div>
+<div class="home-panel" id="home-discover"><div class="tools-row"><label class="search-field">⌕ <input id="memberSearch" placeholder="Find a member"></label></div><div id="memberList" class="card-grid"><div class="loading">Finding community members…</div></div></div>
+<div class="home-panel" id="home-groups"><div class="group-heading"><div><h2>Community groups</h2><p class="muted">Public groups are free. Private groups are owner-managed.</p></div><button class="primary-btn" id="createGroupButton">＋ Create group</button></div><div class="chips"><button class="chip active" data-group-filter="mine">My groups</button><button class="chip" data-group-filter="public">Explore public</button></div><div id="groupList" class="card-grid"><div class="loading">Loading groups…</div></div></div>
+</section>
+<section class="screen" id="screen-wallet"><div class="page-heading"><p class="eyebrow">YOUR DEVTOOLBOX COINS</p><h1>Wallet</h1></div><div class="balance-card"><span>AVAILABLE BALANCE</span><strong id="walletLargeBalance">—</strong><small>COINS</small></div><h2 class="section-title">Recent transactions</h2><div id="walletTransactions" class="transaction-list"></div></section>
+<section class="screen" id="screen-profile"><div class="page-heading"><p class="eyebrow">YOUR COMMUNITY IDENTITY</p><h1>Profile</h1></div>
+<div class="profile-photo-card"><div class="profile-photo-preview" id="profilePhotoPreview"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><div class="profile-photo-copy"><b>Profile photo</b><small>Upload a picture members will see in chats and member discovery.</small><label class="photo-upload-btn" for="profilePhotoInput"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg> Upload photo</label><input id="profilePhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden></div></div>
+<form id="profileForm" class="profile-form"><label>Display name<input id="profileName" maxlength="60" required></label><label>Username<input id="profileUsername" maxlength="24" required></label><label>About you<textarea id="profileBio" rows="3" maxlength="240"></textarea></label><label class="toggle-line"><span>Allow members to find me</span><input id="profileDiscoverable" type="checkbox"></label><label class="toggle-line"><span>Show online status</span><input id="profilePresence" type="checkbox"></label><button class="primary-btn">Save profile</button></form>
+<div class="profile-legal"><a href="terms.html" target="_blank" rel="noopener">Community Terms &amp; Conditions <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M19 13v7H4V5h7"/></svg></a></div>
+<button class="outline-btn danger" id="logoutButton">Sign out</button><a class="back-link" href="dashboard.html">← Back to DevToolbox</a></section>
+<section class="screen" id="screen-notifications"><div class="page-heading"><p class="eyebrow">COMMUNITY UPDATES</p><h1>Notifications</h1></div><div id="notificationList" class="notification-list"></div></section>
+</main>
+<nav class="bottom-nav" id="bottomNav" aria-label="Community navigation">
+<button class="nav-item active" type="button" data-screen="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><small>Home</small></button>
+<button class="nav-item" type="button" data-screen="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><small>Profile</small></button>
+<a class="nav-item" href="terms.html"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><small>Terms</small></a>
+<button class="nav-item" type="button" data-screen="wallet"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18m-5 4h2"/></svg><small>Wallet</small></button>
+</nav>
+<section class="chat-screen" id="chatScreen" hidden><header class="chat-header"><button class="back-btn" id="backToInbox" aria-label="Back to inbox"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="chat-avatar" id="chatAvatar">C</div><div class="chat-heading"><b id="chatTitle">Conversation</b><small id="chatSubtitle"></small></div><button class="chat-more" id="chatMoreButton" aria-label="Conversation options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></header>
+<div class="group-banner" id="groupBanner" hidden></div><div class="chat-tools" id="chatTools" hidden><button data-chat-action="stickers">Sticker collection</button><button data-chat-action="appearance">Theme &amp; wallpaper</button><button data-chat-action="members">Group members</button><button data-chat-action="search">Search messages</button><a class="community-developer-contact" href="https://wa.me/254781103969" target="_blank" rel="noopener noreferrer" aria-label="Talk to the developer on WhatsApp">Talk to developer</a></div>
+<div class="messages" id="messages"><div class="loading">Loading messages…</div></div><div class="typing" id="typingIndicator" hidden></div>
+<div class="reply-preview" id="replyPreview" hidden><div><small>Replying to</small><span id="replyPreviewText"></span></div><button id="cancelReply" aria-label="Cancel reply">×</button></div>
+<form class="composer" id="messageForm">
+<button type="button" class="composer-tool" id="stickerButton" title="Stickers" aria-label="Stickers"><svg viewBox="0 0 24 24"><path d="M20 13V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/><path d="M8 9h.01M16 9h.01M8 14c1.5 2 4.5 2 6 0m0 7 7-7h-5a2 2 0 0 0-2 2z"/></svg></button>
+<label class="composer-tool upload-tool" title="Upload file"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg><input id="attachmentInput" type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.zip"></label>
+<button type="button" class="composer-tool mic-tool" id="recordButton" title="Record voice message" aria-label="Record voice message"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/></svg></button>
+<textarea id="messageInput" rows="1" maxlength="5000" placeholder="Write a message…" autocomplete="off"></textarea>
+<button class="send-btn" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg></button></form>
+<div class="recording-status" id="recordingStatus" hidden><span class="recording-pulse"></span> Recording voice message <button type="button" id="stopRecordButton"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Stop &amp; send</button><button type="button" id="cancelRecordButton">Cancel</button></div>
+</section>
+<div class="modal-backdrop" id="modalBackdrop" hidden><section class="modal"><button class="modal-close" id="modalClose">×</button><div id="modalBody"></div></section></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="community-v2.js?v=community-v2-1"></script>
+
+
+<script src="community-profile.js?v=community-dashboard-1"></script>
+<script src="community-push.js?v=community-dashboard-1"></script>
+</body></html>
