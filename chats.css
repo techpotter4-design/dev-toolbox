@@ -135,3 +135,26 @@ button{cursor:pointer}
  .message-media.video,.video-frame{max-width:min(100%,198px);max-height:240px}
  .theme-palette{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.chat-app {
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+/* Uploaded portrait wallpapers */
+.chat-app[style*="background-image"] {
+  background-size: contain !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+
+/* Keep chat interface above wallpaper */
+.chat-header,
+.composer,
+.typing-line,
+.reply-strip {
+  position: relative;
+  z-index: 2;
+}
