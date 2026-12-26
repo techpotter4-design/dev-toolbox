@@ -121,28 +121,60 @@ window.addEventListener("beforeinstallprompt", (event) => {
   }
 });
 
-installButton?.addEventListener("click", async () => {
-  if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
+const installBtn = document.getElementById("installAppBtn");
 
-    const result = await deferredInstallPrompt.userChoice;
+let deferredPrompt = null;
 
-    deferredInstallPrompt = null;
-
-    if (result.outcome === "accepted") {
-      installButton.style.display = "none";
-    }
-
-    return;
-  }
-
-  alert(
-    "To install DevToolbox, open your browser menu and select 'Install app' or 'Add to Home screen'."
+// Check whether DevToolbox is already installed
+function isAppInstalled() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true
   );
+}
+
+// Hide button when installed
+function updateInstallButton() {
+  if (!installBtn) return;
+
+  if (isAppInstalled()) {
+    installBtn.style.display = "none";
+  }
+}
+
+updateInstallButton();
+
+// Listen for Android Chrome installation availability
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+
+  if (isAppInstalled()) return;
+
+  deferredPrompt = event;
+  installBtn.style.display = "inline-flex";
 });
 
-window.addEventListener("appinstalled", () => {
-  if (installButton) {
-    installButton.style.display = "none";
+// Install button click
+installBtn?.addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+
+  deferredPrompt.prompt();
+
+  const result = await deferredPrompt.userChoice;
+
+  if (result.outcome === "accepted") {
+    installBtn.style.display = "none";
   }
+
+  deferredPrompt = null;
 });
+
+// Installation completed
+window.addEventListener("appinstalled", () => {
+  installBtn.style.display = "none";
+  deferredPrompt = null;
+});
+
+// Detect changes in app display mode
+window.matchMedia("(display-mode: standalone)")
+  .addEventListener("change", updateInstallButton);
