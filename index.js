@@ -20,14 +20,18 @@ async function destination(user){
  return data===true?ADMIN_HOME:USER_HOME;
 }
 async function route(user){
- if(!user||routing)return;routing=true;
+ if(!user||routing)return;
+ routing=true;
  try{const target=await destination(user);if(location.pathname!==target)location.replace(target);}
  catch(e){routing=false;message(e.message||"We could not open your workspace. Please try again.");}
 }
 async function oauth(provider){
- clearMessage();const buttons=[$("googleBtn"),$("githubBtn")];buttons.forEach(b=>b.disabled=true);
- try{const {error}=await client().auth.signInWithOAuth({provider,options:{redirectTo:new URL("/",location.origin).href}});
- if(error)throw error;
+ clearMessage();
+ const buttons=[$("googleBtn"),$("githubBtn")];
+ buttons.forEach(b=>b.disabled=true);
+ try{
+  const {error}=await client().auth.signInWithOAuth({provider,options:{redirectTo:new URL("/",location.origin).href}});
+  if(error)throw error;
  }catch(e){message(e.message||provider+" sign-in could not start.");buttons.forEach(b=>b.disabled=false);}
 }
 function showEmail(){
@@ -35,15 +39,15 @@ function showEmail(){
 }
 function hideEmail(){
  clearMessage();$("emailForm").hidden=true;$("authOptions").hidden=false;otpSent=false;
- $("otpArea").hidden=true;$("emailSubmit").innerHTML='Send verification code <span>→</span>';
- $("emailInput").value="";$("otpInput").value="";
+ $("otpArea").hidden=true;$("emailSubmit").textContent="Send code";
+ $("emailInput").readOnly=false;$("emailInput").value="";$("otpInput").value="";
 }
 async function sendCode(email){
  const {error}=await client().auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+"/"}});
  if(error)throw error;
  otpSent=true;$("otpArea").hidden=false;$("emailInput").readOnly=true;
- $("emailSubmit").innerHTML='Verify and sign in <span>→</span>';
- $("otpInput").focus();message("A six-digit sign-in code has been sent to "+email+".");
+ $("emailSubmit").textContent="Verify and sign in";$("otpInput").focus();
+ message("A six-digit sign-in code has been sent to "+email+".");
 }
 async function verifyCode(email,token){
  const {data,error}=await client().auth.verifyOtp({email,token,type:"email"});
@@ -69,10 +73,10 @@ $("emailForm").addEventListener("submit",async e=>{
  }catch(err){message(err.message||"Email sign-in failed.");}
  finally{$("emailSubmit").disabled=false;}
 });
-$("year").textContent=new Date().getFullYear();
 (async()=>{
  try{
-  const {data:{session},error}=await client().auth.getSession();if(error)throw error;
+  const {data:{session},error}=await client().auth.getSession();
+  if(error)throw error;
   if(session?.user){const {data,error:userError}=await client().auth.getUser();if(userError)throw userError;if(data.user)await route(data.user);}
  }catch(e){console.error("Session restore:",e);message(e.message||"Could not restore your saved session. Please sign in again.");}
 })();
@@ -84,9 +88,12 @@ window.addEventListener("beforeinstallprompt",e=>{
  e.preventDefault();installPrompt=e;$("installBtn").hidden=false;
 });
 $("installBtn").addEventListener("click",async()=>{
- if(!installPrompt){$("installHint")?.removeAttribute("hidden");return;}
- installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("installBtn").hidden=true;
+ if(!installPrompt){$("installHint").hidden=false;return;}
+ installPrompt.prompt();
+ await installPrompt.userChoice;
+ installPrompt=null;
+ $("installBtn").hidden=true;
 });
-window.addEventListener("appinstalled",()=>{$("installBtn").hidden=true;});
+window.addEventListener("appinstalled",()=>{$("installBtn").hidden=true;$("installHint").hidden=true;});
 if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(e=>console.warn("Service worker:",e)));
 })();
