@@ -108,3 +108,41 @@ if("serviceWorker"in navigator&&location.protocol==="https:"){
  addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(e=>console.warn("Service worker:",e)));
 }
 })();
+let deferredInstallPrompt = null;
+
+const installButton = document.getElementById("installAppBtn");
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+
+  if (installButton) {
+    installButton.style.display = "inline-flex";
+  }
+});
+
+installButton?.addEventListener("click", async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+
+    const result = await deferredInstallPrompt.userChoice;
+
+    deferredInstallPrompt = null;
+
+    if (result.outcome === "accepted") {
+      installButton.style.display = "none";
+    }
+
+    return;
+  }
+
+  alert(
+    "To install DevToolbox, open your browser menu and select 'Install app' or 'Add to Home screen'."
+  );
+});
+
+window.addEventListener("appinstalled", () => {
+  if (installButton) {
+    installButton.style.display = "none";
+  }
+});
