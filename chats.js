@@ -47,8 +47,6 @@ async function loadMessages(){if(rendering){refreshQueued=true;return}rendering=
  }else const reaction=msgReactions.length
   ? `<div class="reaction-chip ${mine?'mine-reaction':''}">${msgReactions.map(x=>esc(x.emoji)).join(' ')} <small>${msgReactions.length}</small></div>`
   : '';
- const quoted=m.reply_to?messages.find(x=>x.id===m.reply_to):null;const quote=quoted?`<div class="reply-quote"><b>${quoted.sender_id===user.id?'You':'Reply'}</b>${esc(quoted.body||'Attachment')}</div>`:'';
- const reaction=msgReactions.length?`<div class="message-reaction" aria-label="Message reaction">${msgReactions.map(x=>esc(x.emoji)).join(' ')}</div>`:'';
  rows.push(`<article class="message-row ${mine?'mine':''}" data-id="${m.id}" data-kind="${esc(m.message_type)}"><div class="bubble">${quote}${content}<div class="meta"><span>${m.edited_at?'Edited · ':''}${fmtTime(m.created_at)}</span>${mine?`<span class="read-state">${readByOther?'Seen':'Sent'}</span>`:''}</div></div>${reaction}</article>`);
  }
  $('messageList').innerHTML=rows.join('')||'<div class="empty-state">No messages yet. Start the conversation 👋</div>';applyReactionPresentation();icons();if(oldBottom)$('messageScroll').scrollTop=$('messageScroll').scrollHeight;await markRead(messages.filter(m=>m.sender_id!==user.id),reads);
