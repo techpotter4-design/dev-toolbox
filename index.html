@@ -1,30 +1,63 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07111d"><meta name="description" content="DEVTOOLBOX — build skills, ship ideas and grow as a developer.">
-<title>DEVTOOLBOX — Build. Learn. Grow.</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.json"><link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="theme-color" content="#070914"><meta name="description" content="DEVTOOLBOX — your developer workspace.">
+<title>Sign in · DEVTOOLBOX</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/index.css"></head><body>
-<div class="glow glow-a"></div><div class="glow glow-b"></div>
-<header><a class="brand" href="/"><b>&lt;/&gt;</b><span>DEV<span>TOOLBOX</span><small>BUILD · LEARN · GROW</small></span></a><label>● BUILT FOR THE NEXT GENERATION</label></header>
-<main><section class="story"><p class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p><h1>Turn curiosity<br>into <em>capability.</em></h1>
-<p class="intro">A practical workspace for the next generation of developers. Learn by doing, solve real problems and turn your ideas into things that work.</p>
-<div class="terminal"><div class="term-head">● ● ● <span>~/your-future</span><b>LIVE</b></div><pre><i>01</i> <em>const</em> future = <strong>"developer"</strong>;
-<i>02</i> <em>while</em> (learning) {
-<i>03</i>   build(<strong>realProjects</strong>);
-<i>04</i>   grow(); <small>// one step at a time</small>
-<i>05</i> }</pre></div>
-<div class="proof"><span><b>01</b> Learn through practice</span><span><b>02</b> Build useful projects</span><span><b>03</b> Grow with a community</span></div></section>
-<section class="access"><div class="card"><div class="card-top"><b>DEVELOPER ACCESS</b><small>● SECURE AUTH</small></div>
-<div class="tabs"><button id="signinTab" class="active" type="button">Sign in</button><button id="signupTab" type="button">Sign up</button></div>
-<div class="welcome"><span class="mark">&gt;_</span><h2 id="title">Welcome back.</h2><p id="subtitle">Pick up where you left off. Your workspace is waiting.</p></div>
-<div id="notice" role="status" aria-live="polite" hidden></div>
-<div class="providers">
-<button class="google" id="googleBtn" type="button"><span class="g">G</span> Continue with Google <b>↗</b></button>
-<button class="github" id="githubBtn" type="button"><span class="gh">⌘</span> Continue with GitHub <b>↗</b></button>
-</div><div class="divider">ONE ACCOUNT. YOUR WORKSPACE.</div>
-<p class="note">New here? Choose <b>Sign up</b>. Already a member? Choose <b>Sign in</b>. Your Google or GitHub account handles your secure identity—no extra password needed.</p>
-<p class="privacy">◈ &nbsp; Your session stays active on this device until you sign out.</p></div>
-<footer><nav><a href="/terms.html">Terms</a><a href="/privacy-policy.html">Privacy</a><a href="/security-policy.html">Security</a><a href="mailto:pottertech4@gmail.com">Support</a></nav><p>© <span id="year"></span> Potter Tech Creation</p></footer></section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/index.js"></script></body></html>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+<div class="orb-scene" aria-hidden="true">
+  <div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orb-halo"></div>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+</div>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="DevToolsBox home"><span class="brand-mark">&lt;/&gt;</span><span class="brand-name">DEV<span>TOOLBOX</span><small>BUILD · LEARN · GROW</small></span></a>
+  <button id="installBtn" class="install-pill" type="button" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg><span>Install app</span>
+  </button>
+</header>
+<main class="login-layout">
+<section class="intro-panel">
+  <p class="eyebrow">YOUR WORKSPACE STARTS HERE</p>
+  <h1>Build what<br>comes <em>next.</em></h1>
+  <p class="intro-copy">One workspace for learning, building, experimenting and turning ideas into working projects.</p>
+  <div class="code-card"><div class="code-top"><span class="window-dots">● ● ●</span><span>~/devtoolbox</span><b>READY</b></div>
+  <pre><span class="line-no">01</span> <em>const</em> idea = <strong>"something great"</strong>;
+<span class="line-no">02</span> <em>while</em> (curious) {
+<span class="line-no">03</span>   build(idea);
+<span class="line-no">04</span>   learn();
+<span class="line-no">05</span> }</pre></div>
+  <div class="value-points"><span><b>01</b> Learn by doing</span><span><b>02</b> Build real projects</span><span><b>03</b> Grow your skills</span></div>
+</section>
+<section class="access-panel"><div class="login-card">
+  <div class="card-kicker"><span>WELCOME TO YOUR WORKSPACE</span><span class="status"><i></i> SECURE ACCESS</span></div>
+  <div class="heading"><div class="terminal-mark">&gt;_</div><h2>Sign in to DevToolsBox</h2><p>Choose how you'd like to continue.</p></div>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <div class="auth-options" id="authOptions">
+    <button class="auth-button email-button" id="emailBtn" type="button">
+      <svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>Continue with Email</span><b>→</b>
+    </button>
+    <button class="auth-button google-button" id="googleBtn" type="button">
+      <svg class="provider-icon google-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5Z"/></svg><span>Continue with Google</span><b>↗</b>
+    </button>
+    <button class="auth-button github-button" id="githubBtn" type="button">
+      <svg class="provider-icon github-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.5 21.6c.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.6-1.3-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.7 2.1 3.8 1.5.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1 .8 2v3.4c0 .3.2.7.8.6A11.1 11.1 0 0 0 12 .9Z"/></svg><span>Continue with GitHub</span><b>↗</b>
+    </button>
+  </div>
+  <form id="emailForm" class="email-form" hidden novalidate>
+    <label for="emailInput">Email address</label><input id="emailInput" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
+    <div id="otpArea" hidden><label for="otpInput">Six-digit verification code</label><input id="otpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"><p class="form-hint">Check your inbox for the six-digit code.</p></div>
+    <button id="emailSubmit" class="submit-button" type="submit">Send verification code <span>→</span></button>
+    <button id="emailBack" class="back-button" type="button">← Back to sign-in options</button>
+  </form>
+  <div class="card-foot"><div class="foot-divider"><span>ONE ACCOUNT. YOUR WORKSPACE.</span></div>
+    <p class="session-note"><span>◈</span> Your session stays active on this device. Return straight to your workspace.</p>
+  </div>
+</div><footer><nav><a href="/terms.html">Terms</a><a href="/privacy-policy.html">Privacy</a><a href="/security-policy.html">Security</a><a href="mailto:pottertech4@gmail.com">Support</a></nav><p>© <span id="year"></span> Potter Tech Creation</p></footer></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/index.js"></script>
+</body></html>
