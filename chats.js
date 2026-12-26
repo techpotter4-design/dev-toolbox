@@ -44,7 +44,9 @@ async function loadMessages(){if(rendering){refreshQueued=true;return}rendering=
  else if(mime.startsWith('audio/'))content=`<div class="audio-card"><audio controls preload="metadata" src="${esc(u)}"></audio></div>`;
  else content=`<a class="file-card" href="${esc(u)}" target="_blank" rel="noopener"><span class="file-icon"><i data-lucide="file-text"></i></span><span>${esc(att.file_name)}<small>${fileSize(Number(att.file_size||0))}</small></span></a>`;
  if(m.body&&m.message_type!=='sticker')content+=`<div class="message-caption">${esc(m.body)}</div>`;
- }else content=`<div class="body">${esc(m.body)}</div>`;
+ }else const reaction=msgReactions.length
+  ? `<div class="reaction-chip ${mine?'mine-reaction':''}">${msgReactions.map(x=>esc(x.emoji)).join(' ')} <small>${msgReactions.length}</small></div>`
+  : '';
  const quoted=m.reply_to?messages.find(x=>x.id===m.reply_to):null;const quote=quoted?`<div class="reply-quote"><b>${quoted.sender_id===user.id?'You':'Reply'}</b>${esc(quoted.body||'Attachment')}</div>`:'';
  const reaction=msgReactions.length?`<div class="message-reaction" aria-label="Message reaction">${msgReactions.map(x=>esc(x.emoji)).join(' ')}</div>`:'';
  rows.push(`<article class="message-row ${mine?'mine':''}" data-id="${m.id}" data-kind="${esc(m.message_type)}"><div class="bubble">${quote}${content}<div class="meta"><span>${m.edited_at?'Edited · ':''}${fmtTime(m.created_at)}</span>${mine?`<span class="read-state">${readByOther?'Seen':'Sent'}</span>`:''}</div></div>${reaction}</article>`);
