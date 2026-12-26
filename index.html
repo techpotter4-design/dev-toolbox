@@ -3,10 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#08131f">
+  <meta name="theme-color" content="#07111d">
   <meta name="description" content="Sign in to DEVTOOLBOX.">
   <title>Sign in · DEVTOOLBOX</title>
+
+  <!-- Use the actual DevToolsBox artwork already in the repository. -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="manifest" href="/manifest.webmanifest">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -22,21 +27,15 @@
     <span class="orbit-particle particle-two"></span>
   </div>
 
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="DEVTOOLBOX home">
-      <span class="brand-mark">&lt;/&gt;</span>
-      <span>DEV<span>TOOLBOX</span></span>
-    </a>
-    <button id="installBtn" class="install-tag" type="button">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
-      <span>Install app</span>
-    </button>
-  </header>
+  <button id="installBtn" class="install-tag" type="button" hidden aria-label="Install DEVTOOLBOX app">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
+    <span>Install app</span>
+  </button>
 
   <main class="login-screen">
     <section class="login-content" aria-labelledby="loginTitle">
       <div class="login-heading">
-        <span class="heading-mark">&gt;_</span>
+        <img class="app-icon" src="/favicon.svg" alt="" width="54" height="54">
         <h1 id="loginTitle">Sign in to DevToolsBox</h1>
       </div>
 
@@ -81,17 +80,13 @@
       <form id="emailForm" class="email-form" hidden novalidate>
         <label for="emailInput">Email address</label>
         <input id="emailInput" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
-        <div id="otpArea" hidden>
-          <label for="otpInput">Six-digit code</label>
-          <input id="otpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000">
-        </div>
-        <button id="emailSubmit" class="submit-button" type="submit">Send code</button>
+        <button id="emailSubmit" class="submit-button" type="submit">Send sign-in link</button>
         <button id="emailBack" class="back-button" type="button">Back</button>
       </form>
     </section>
   </main>
 
-  <div id="installHint" class="install-hint" role="status" hidden>Use your browser menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</div>
+  <div id="installHint" class="install-hint" role="status" aria-live="polite" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/index.js"></script>

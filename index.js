@@ -1,11 +1,11 @@
-/* DEVTOOLBOX passwordless email OTP + Google/GitHub OAuth */
+/* DEVTOOLBOX: Supabase email magic link + Google/GitHub OAuth + install handling. */
 (() => {
 "use strict";
 const SUPABASE_URL="https://xrkqcvhjbpwlimchkodo.supabase.co";
 const SUPABASE_KEY="sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2";
 const USER_HOME="/dashboard.html",ADMIN_HOME="/admin.html";
 const $=id=>document.getElementById(id);
-let sb=null,routing=false,otpSent=false,installPrompt=null;
+let sb=null,routing=false,installPrompt=null;
 function client(){
  if(sb)return sb;
  if(!window.supabase?.createClient)throw new Error("Authentication could not load. Check your connection and refresh.");
@@ -34,25 +34,14 @@ async function oauth(provider){
   if(error)throw error;
  }catch(e){message(e.message||provider+" sign-in could not start.");buttons.forEach(b=>b.disabled=false);}
 }
-function showEmail(){
- clearMessage();$("authOptions").hidden=true;$("emailForm").hidden=false;$("emailInput").focus();
-}
-function hideEmail(){
- clearMessage();$("emailForm").hidden=true;$("authOptions").hidden=false;otpSent=false;
- $("otpArea").hidden=true;$("emailSubmit").textContent="Send code";
- $("emailInput").readOnly=false;$("emailInput").value="";$("otpInput").value="";
-}
-async function sendCode(email){
- const {error}=await client().auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+"/"}});
+function showEmail(){clearMessage();$("authOptions").hidden=true;$("emailForm").hidden=false;$("emailInput").focus();}
+function hideEmail(){clearMessage();$("emailForm").hidden=true;$("authOptions").hidden=false;$("emailInput").value="";}
+async function sendMagicLink(email){
+ const {error}=await client().auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:new URL("/",location.origin).href}});
  if(error)throw error;
- otpSent=true;$("otpArea").hidden=false;$("emailInput").readOnly=true;
- $("emailSubmit").textContent="Verify and sign in";$("otpInput").focus();
- message("A six-digit sign-in code has been sent to "+email+".");
-}
-async function verifyCode(email,token){
- const {data,error}=await client().auth.verifyOtp({email,token,type:"email"});
- if(error)throw error;
- if(data?.user)await route(data.user);
+ $("emailSubmit").disabled=false;
+ message("Check your inbox. Open the sign-in link on this device to continue to DevToolsBox.");
+ $("emailSubmit").textContent="Send link again";
 }
 $("emailBtn").addEventListener("click",showEmail);
 $("emailBack").addEventListener("click",hideEmail);
@@ -61,16 +50,10 @@ $("githubBtn").addEventListener("click",()=>oauth("github"));
 $("emailForm").addEventListener("submit",async e=>{
  e.preventDefault();clearMessage();
  const email=$("emailInput").value.trim();
- try{
-  if(!otpSent){
-   if(!$("emailInput").checkValidity())throw new Error("Enter a valid email address.");
-   $("emailSubmit").disabled=true;await sendCode(email);
-  }else{
-   const token=$("otpInput").value.trim();
-   if(!/^\d{6}$/.test(token))throw new Error("Enter the six-digit code from your email.");
-   $("emailSubmit").disabled=true;await verifyCode(email,token);
-  }
- }catch(err){message(err.message||"Email sign-in failed.");}
+ if(!$("emailInput").checkValidity()){message("Enter a valid email address.");return;}
+ $("emailSubmit").disabled=true;
+ try{await sendMagicLink(email);}
+ catch(err){message(err.message||"We could not send the sign-in link.");}
  finally{$("emailSubmit").disabled=false;}
 });
 (async()=>{
@@ -84,16 +67,44 @@ client().auth.onAuthStateChange((event,session)=>{
  if(session?.user&&["SIGNED_IN","TOKEN_REFRESHED","INITIAL_SESSION"].includes(event))Promise.resolve().then(()=>route(session.user));
  if(event==="SIGNED_OUT")routing=false;
 });
-window.addEventListener("beforeinstallprompt",e=>{
- e.preventDefault();installPrompt=e;$("installBtn").hidden=false;
+
+/* Install control: only reveal when a supported install route exists and the app is not running standalone. */
+const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches||window.navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+const installBtn=$("installBtn"),installHint=$("installHint");
+function hideInstall(){installBtn.hidden=true;installHint.hidden=true;}
+function showInstall(){if(!standalone())installBtn.hidden=false;}
+if(standalone()){localStorage.setItem("devtoolbox_pwa_installed","1");hideInstall();}
+else if(localStorage.getItem("devtoolbox_pwa_installed")==="1")hideInstall();
+else if(isIOS())showInstall();
+
+window.addEventListener("beforeinstallprompt",event=>{
+ if(standalone()||localStorage.getItem("devtoolbox_pwa_installed")==="1")return;
+ event.preventDefault();installPrompt=event;showInstall();
 });
-$("installBtn").addEventListener("click",async()=>{
- if(!installPrompt){$("installHint").hidden=false;return;}
- installPrompt.prompt();
- await installPrompt.userChoice;
- installPrompt=null;
- $("installBtn").hidden=true;
+installBtn.addEventListener("click",async()=>{
+ if(standalone()){hideInstall();return;}
+ if(installPrompt){
+  try{
+   installPrompt.prompt();
+   const choice=await installPrompt.userChoice;
+   if(choice?.outcome==="accepted"){localStorage.setItem("devtoolbox_pwa_installed","1");hideInstall();}
+  }catch(e){message("Installation could not be started. Try your browser's install option.");}
+  installPrompt=null;
+  return;
+ }
+ if(isIOS()){
+  installHint.innerHTML='To install, tap <strong>Share</strong> in Safari, then choose <strong>Add to Home Screen</strong>.';
+ }else{
+  installHint.innerHTML='Open the Chrome menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.';
+ }
+ installHint.hidden=false;
 });
-window.addEventListener("appinstalled",()=>{$("installBtn").hidden=true;$("installHint").hidden=true;});
-if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(e=>console.warn("Service worker:",e)));
+window.addEventListener("appinstalled",()=>{localStorage.setItem("devtoolbox_pwa_installed","1");installPrompt=null;hideInstall();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&standalone())hideInstall();});
+
+/* Keep the installed-app feel: stop overscroll/pull-to-refresh, without hijacking Chrome's own controls. */
+if("serviceWorker"in navigator&&location.protocol==="https:"){
+ addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(e=>console.warn("Service worker:",e)));
+}
 })();
