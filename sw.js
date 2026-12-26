@@ -1,91 +1,28 @@
-/* DEV TOOLBOX service worker.
- * Never cache authenticated data, wallet information, private files or API responses.
- * Push notifications use generic message text to avoid exposing private content
- * on a locked phone screen. Notification taps deep-link to the conversation.
- */
-'use strict';
-const CACHE_NAME = 'devtoolbox-public-shell-v2';
-const OFFLINE_URL = '/offline.html';
-const PRECACHE = ['/offline.html', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
-
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE)));
-  self.skipWaiting();
+/* DEVTOOLBOX worker: cache public app shell only, never auth or user data. */
+"use strict";
+const CACHE="devtoolbox-shell-v3",OFFLINE="/offline.html";
+const SHELL=["/","/index.html","/index.css","/index.js","/manifest.json","/favicon.svg","/icon-192.png","/icon-512.png",OFFLINE];
+self.addEventListener("install",event=>event.waitUntil((async()=>{
+ const c=await caches.open(CACHE);
+ await Promise.all(SHELL.map(async p=>{try{const r=await fetch(p,{cache:"reload"});if(r.ok)await c.put(p,r);}catch(_){}}));
+ await self.skipWaiting();
+})()));
+self.addEventListener("activate",event=>event.waitUntil((async()=>{
+ const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith("devtoolbox-")&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();
+})()));
+self.addEventListener("fetch",event=>{
+ const r=event.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
+ if(/\/(?:auth|rest|storage|functions)\//.test(u.pathname))return;
+ if(r.mode==="navigate"){event.respondWith((async()=>{try{return await fetch(r);}catch(_){return await caches.match(OFFLINE)||new Response("Offline. Reconnect to access DEVTOOLBOX.",{status:503});}})());return;}
+ if(/\.(?:css|js|json|svg|png|webp|ico|woff2?)$/i.test(u.pathname))event.respondWith((async()=>{
+  const old=await caches.match(r);try{const fresh=await fetch(r);if(fresh.ok&&fresh.type==="basic")(await caches.open(CACHE)).put(r,fresh.clone());return fresh;}catch(_){return old||Response.error();}
+ })());
 });
-
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith('devtoolbox-') && key !== CACHE_NAME).map(key => caches.delete(key)));
-    await self.clients.claim();
-  })());
+self.addEventListener("push",event=>{
+ let d={};try{if(event.data)d=event.data.json();}catch(_){}
+ event.waitUntil(self.registration.showNotification(d.title||"DEVTOOLBOX",{body:d.body||"You have a new Community notification.",icon:d.icon||"/icon-192.png",badge:d.badge||"/icon-192.png",tag:d.tag||"devtoolbox-notification",data:{url:d.url||"/community.html",conversation_id:d.conversation_id||null}}));
 });
-
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/rest/') || url.pathname.startsWith('/auth/') || url.pathname.startsWith('/storage/') || url.pathname.startsWith('/functions/')) return;
-
-  if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(async () => {
-      const cached = await caches.match(OFFLINE_URL);
-      return cached || new Response('You are offline. Reconnect to access your DEV TOOLBOX account.', {
-        status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
-    }));
-    return;
-  }
-
-  if (/\.(?:css|js|svg|png|webp|ico|woff2?)$/i.test(url.pathname)) {
-    event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        if (response.ok && response.type === 'basic') {
-          const cache = await caches.open(CACHE_NAME);
-          cache.put(request, response.clone());
-        }
-        return response;
-      } catch (_) {
-        return (await caches.match(request)) || Response.error();
-      }
-    })());
-  }
-});
-
-self.addEventListener('push', event => {
-  let data = {};
-  try { if (event.data) data = event.data.json(); } catch (_) {}
-  const title = data.title || 'DEV TOOLBOX';
-  const options = {
-    body: data.body || 'You have a new Community message.',
-    icon: data.icon || '/icon-192.png',
-    badge: data.badge || '/icon-192.png',
-    tag: data.tag || 'community-message',
-    renotify: false,
-    data: {
-      conversation_id: data.conversation_id || null,
-      url: data.url || '/community.html'
-    }
-  };
-  event.waitUntil(self.registration.showNotification(title, options));
-});
-
-self.addEventListener('notificationclick', event => {
-  event.notification.close();
-  const data = event.notification.data || {};
-  const target = new URL(data.url || '/community.html', self.location.origin);
-  if (data.conversation_id) target.searchParams.set('conversation', data.conversation_id);
-
-  event.waitUntil((async () => {
-    const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of windows) {
-      if ('focus' in client) {
-        await client.navigate(target.href);
-        return client.focus();
-      }
-    }
-    return clients.openWindow(target.href);
-  })());
+self.addEventListener("notificationclick",event=>{
+ event.notification.close();const d=event.notification.data||{},target=new URL(d.url||"/community.html",self.location.origin);if(d.conversation_id)target.searchParams.set("conversation",d.conversation_id);
+ event.waitUntil((async()=>{const wins=await clients.matchAll({type:"window",includeUncontrolled:true});for(const c of wins)if("focus"in c){await c.navigate(target.href);return c.focus();}return clients.openWindow(target.href);})());
 });
