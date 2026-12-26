@@ -58,22 +58,24 @@ button{touch-action:manipulation}
 @media(max-width:520px){.login-screen{padding:36px 22px}.login-content{width:min(100%,350px)}.login-heading{margin-bottom:25px}.login-heading h1{font-size:25px}.auth-button{min-height:56px;padding:8px 12px}.button-label{font-size:12px}.orbit-glow{width:110vw;top:47%}.orbit-ring{width:96vw;height:34vw;top:47%}.orbit-ring-two{width:84vw;height:30vw;top:47%}.orbit-core{top:47%;width:42vw}.orbit-particle{top:calc(47% - 17vw)}.particle-two{top:calc(47% + 15vw)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .install-app-btn {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  min-height: 46px;
+  padding: 10px 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  padding: 11px 17px;
-  border: 1px solid rgba(255,255,255,.15);
-  border-radius: 12px;
-  background: rgba(255,255,255,.08);
-  color: white;
-  font-size: 14px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 30px;
+  background: rgba(20,35,48,.88);
+  color: #fff;
+  font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  transition: .25s ease;
-}
-
-.install-app-btn:hover {
-  background: rgba(255,255,255,.16);
-  transform: translateY(-2px);
+  z-index: 1000;
 }
