@@ -8,6 +8,21 @@
   <title>Chats · DevToolbox</title>
   <link rel="stylesheet" href="chats-fixed-v2.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* Reactions on received messages */
+.message-row:not(.mine) > .reaction-chip {
+    align-self: flex-start !important;
+    margin-left: 8px !important;
+    margin-right: 0 !important;
+}
+
+/* Reactions on your own messages */
+.message-row.mine > .reaction-chip {
+    align-self: flex-end !important;
+    margin-left: 0 !important;
+    margin-right: 8px !important;
+}
+>
 </head>
 <body>
   <main class="chat-app" id="chatApp">
