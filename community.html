@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081522">
+<meta name="description" content="DevToolbox Community — connect, learn and build together.">
+<title>Community | DevToolbox</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="community.css?v=community-rebuild-1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <a class="brand" href="dashboard.html" aria-label="DevToolbox home"><span class="brand-icon">&lt;/&gt;</span><span>DEV<span>TOOLBOX</span><small>COMMUNITY</small></span></a>
+  <label class="searchbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="communitySearch" type="search" placeholder="Search conversations, members or groups" autocomplete="off"><button id="clearSearch" type="button" aria-label="Clear search">×</button></label>
+  <div class="top-actions"><button class="icon-button" id="notificationButton" aria-label="Enable notifications" title="Enable notifications"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i id="notificationState"></i></button><a class="coin-balance" href="share-coins.html"><b id="coinBalance">—</b><small>COINS</small></a></div>
+</header>
+
+<main>
+<section class="welcome">
+  <div><p class="eyebrow">YOUR DEVELOPER NETWORK</p><h1>Community</h1><p>Connect with developers, exchange ideas and grow together.</p></div>
+  <button class="primary" id="newMessage">Find members <span>↗</span></button>
+</section>
+
+<nav class="section-tabs" aria-label="Community sections">
+  <button class="section-tab active" data-tab="chats">Chats</button>
+  <button class="section-tab" data-tab="discover">Discover</button>
+  <button class="section-tab" data-tab="groups">Groups</button>
+</nav>
+
+<section class="panel active" id="panel-chats">
+  <div class="panel-heading"><div><h2>Your conversations</h2><p>Pick up where you left off.</p></div><div class="filter-pills"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="members">Members</button><button class="filter" data-filter="groups">Groups</button><button class="filter" data-filter="unread">Unread</button></div></div>
+  <div id="conversationList" class="conversation-list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+</section>
+
+<section class="panel" id="panel-discover">
+  <div class="panel-heading"><div><h2>Discover members</h2><p>Find registered members and start a conversation.</p></div></div>
+  <div id="memberList" class="member-grid"><div class="skeleton"></div><div class="skeleton"></div></div>
+</section>
+
+<section class="panel" id="panel-groups">
+  <div class="panel-heading"><div><h2>Community groups</h2><p>Join public spaces or create a group of your own.</p></div><button class="primary" id="createGroup">Create group <span>＋</span></button></div>
+  <div class="filter-pills group-filters"><button class="filter active" data-group-filter="mine">My groups</button><button class="filter" data-group-filter="public">Explore public</button></div>
+  <div id="groupList" class="group-grid"><div class="skeleton"></div><div class="skeleton"></div></div>
+</section>
+
+<section class="panel profile-panel" id="panel-profile">
+  <div class="panel-heading"><div><h2>Your profile</h2><p>Manage your Community identity.</p></div></div>
+  <form id="profileForm" class="profile-form">
+    <label>Display name<input id="displayName" maxlength="60" required></label>
+    <label>Username<input id="username" maxlength="24" required></label>
+    <label>About you<textarea id="bio" maxlength="240" rows="3"></textarea></label>
+    <label class="toggle"><input id="discoverable" type="checkbox"><span>Allow members to discover me</span></label>
+    <label class="toggle"><input id="showOnline" type="checkbox"><span>Show my online status</span></label>
+    <button class="primary">Save profile</button>
+  </form>
+</section>
+</main>
+
+<nav class="bottom-nav" aria-label="Community navigation">
+  <button class="bottom-link active" data-bottom="chats"><span class="nav-icon">⌂</span><small>Home</small></button>
+  <button class="bottom-link" data-bottom="profile"><span class="nav-icon">◉</span><small>Profile</small></button>
+  <a class="bottom-link" href="terms.html"><span class="nav-icon">§</span><small>Terms</small></a>
+  <a class="bottom-link" href="referrals.html"><span class="nav-icon">↗</span><small>Referrals</small></a>
+  <a class="bottom-link" href="share-coins.html"><span class="nav-icon">◈</span><small>Share coins</small></a>
+</nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="groupDialog" class="dialog"><form id="groupForm" method="dialog"><div class="dialog-head"><h2>Create a group</h2><button type="button" class="close" id="closeDialog">×</button></div><label>Group name<input name="title" maxlength="100" required></label><label>Description<textarea name="description" maxlength="500" rows="3"></textarea></label><label>Group type<select name="visibility"><option value="public">Public — free</option><option value="private">Private — 100 coins / 7 days</option></select></label><label>Who can post?<select name="posting"><option value="everyone">All members</option><option value="admins">Admins only</option></select></label><button class="primary full">Create group</button></form></dialog>
+</div>
+<script src="community.js?v=community-rebuild-1"></script>
+</body></html>

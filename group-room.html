@@ -1,14 +1,10 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#091522"><title>Group | DevToolbox Community</title>
-<link rel="stylesheet" href="community-v2.css"><link rel="stylesheet" href="community-v3.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head><body><main class="c3-group-shell">
-<header class="c3-group-head"><button onclick="history.back()">Back</button><div><h1 class="c3-group-title" id="groupTitle">Community group</h1><div class="c3-muted" id="groupMeta"></div></div></header>
-<p class="c3-group-description" id="groupDescription"></p>
-<div class="c3-toolbar" id="groupAdminTools" hidden><button class="c3-btn" id="editDescription">Edit description</button><button class="c3-btn" id="inviteReset">Reset invite link</button><button class="c3-btn" id="schedulePost">Schedule post</button><button class="c3-btn" id="approveMembers">Member requests</button></div>
-<section id="jsonFormatter" class="c3-post"><h2>JSON Formatter</h2><textarea id="jsonInput" rows="5" style="width:100%" placeholder='Paste JSON here'></textarea><div class="c3-toolbar"><button class="c3-btn" id="formatJson">Format JSON</button><button class="c3-btn" id="minifyJson">Minify</button><button class="c3-btn" id="copyJson">Copy result</button></div><pre class="c3-json" id="jsonOutput"></pre></section>
-<form id="postForm" class="c3-form" hidden><textarea id="postBody" rows="3" placeholder="Write an announcement or post"></textarea><input id="postFile" type="file" accept="image/*,.pdf,.doc,.docx,.txt,.zip"><button class="c3-btn">Publish post</button></form>
-<section id="groupPosts"></section><p class="c3-muted" id="roomStatus">Opening group…</p>
-</main><script src="group-room.js"></script></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#081522"><title>Group | DevToolbox Community</title><link rel="stylesheet" href="community.css"><link rel="stylesheet" href="group-room.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><main class="room">
+<header class="room-head"><a class="back" href="community.html">‹</a><div class="room-identity"><h1 id="groupTitle">Group</h1><p id="groupMeta">Opening group…</p></div><button id="roomMenu" class="room-menu" aria-label="Group options">•••</button></header>
+<section class="room-about"><p id="groupDescription"></p><div id="adminTools" class="admin-tools" hidden><button data-action="description">Edit description</button><button data-action="invite">Reset invite link</button><button data-action="requests">Member requests</button><button data-action="schedule">Schedule post</button><button data-action="members">Members</button></div></section>
+<section id="jsonTool" class="json-card"><div class="card-title"><div><h2>JSON Formatter</h2><p>Clean up JSON before sharing it with the group.</p></div><span>DEV TOOL</span></div><textarea id="jsonInput" placeholder='Paste JSON here…' rows="5" spellcheck="false"></textarea><div class="json-actions"><button id="formatJson">Format</button><button id="minifyJson">Minify</button><button id="copyJson">Copy</button></div><pre id="jsonOutput"></pre></section>
+<form id="postForm" class="post-composer" hidden><textarea id="postBody" rows="3" maxlength="5000" placeholder="Share an update with the group…"></textarea><div class="composer-bottom"><label class="file-button">Attach photo or document<input id="postFile" type="file" accept="image/*,.pdf,.doc,.docx,.txt,.zip"></label><button class="publish">Publish post</button></div></form>
+<section class="feed-head"><h2>Group updates</h2><span id="feedCount"></span></section><section id="groupPosts" class="feed"></section>
+<p id="roomStatus" class="status" aria-live="polite"></p>
+</main><div id="roomToast" class="toast"></div><script src="group-room.js"></script></body></html>
