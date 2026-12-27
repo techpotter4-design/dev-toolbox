@@ -7,7 +7,7 @@
 <meta name="description" content="DevToolbox Community — connect, learn and build together.">
 <title>Community | DevToolbox</title>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="community.css?v=community-rebuild-1">
+<link rel="stylesheet" href="community.css?v=community-v4">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -48,7 +48,7 @@
 
 <section class="panel profile-panel" id="panel-profile">
   <div class="panel-heading"><div><h2>Your profile</h2><p>Manage your Community identity.</p></div></div>
-  <form id="profileForm" class="profile-form">
+  <form id="profileForm" class="profile-form"><div class="profile-avatar-row"><span id="profileAvatar" class="profile-avatar">PT</span><label class="avatar-upload">Change profile photo<input id="avatarInput" type="file" accept="image/*"></label></div>
     <label>Display name<input id="displayName" maxlength="60" required></label>
     <label>Username<input id="username" maxlength="24" required></label>
     <label>About you<textarea id="bio" maxlength="240" rows="3"></textarea></label>
@@ -69,5 +69,5 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <dialog id="groupDialog" class="dialog"><form id="groupForm" method="dialog"><div class="dialog-head"><h2>Create a group</h2><button type="button" class="close" id="closeDialog">×</button></div><label>Group name<input name="title" maxlength="100" required></label><label>Description<textarea name="description" maxlength="500" rows="3"></textarea></label><label>Group type<select name="visibility"><option value="public">Public — free</option><option value="private">Private — 100 coins / 7 days</option></select></label><label>Who can post?<select name="posting"><option value="everyone">All members</option><option value="admins">Admins only</option></select></label><button class="primary full">Create group</button></form></dialog>
 </div>
-<script src="community.js?v=community-rebuild-1"></script>
+<script src="community.js?v=community-v4"></script>
 </body></html>
