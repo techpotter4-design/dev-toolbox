@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071421">
+<meta name="description" content="Connect, collaborate and grow with the DevToolbox developer community.">
+<title>Community | DEVTOOLBOX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="community.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="app-shell" id="appShell">
+  <header class="topbar">
+    <a class="brand" href="dashboard.html" aria-label="DevToolbox home">
+      <span class="brand-mark">&lt;/&gt;</span>
+      <span class="brand-name">DEVTOOLBOX<small>COMMUNITY</small></span>
+    </a>
+    <label class="global-search"><i data-lucide="search"></i><input id="globalSearch" type="search" placeholder="Search members"></label>
+    <button class="icon-btn" id="notificationsBtn" aria-label="Notifications"><i data-lucide="bell"></i><b id="notificationCount" hidden>0</b></button>
+    <button class="coin-pill" id="walletBtn"><i data-lucide="coins"></i><strong id="coinBalance">—</strong><small>COINS</small></button>
+  </header>
+
+  <div class="mobile-search-row"><label class="global-search"><i data-lucide="search"></i><input id="mobileSearch" type="search" placeholder="Find a member"></label></div>
+
+  <main class="main-content">
+    <section class="screen active" id="screen-home">
+      <div class="welcome-row">
+        <div><p class="eyebrow">YOUR DEVELOPER NETWORK</p><h1>Community<span class="blue-dot">.</span></h1><p class="welcome-copy">Meet people. Share knowledge. Build something together.</p></div>
+        <button class="primary-btn find-btn" data-screen="discover">Find members <i data-lucide="arrow-up-right"></i></button>
+      </div>
+      <div class="quick-strip" id="quickMembers" aria-label="Community members"></div>
+      <div class="section-heading"><div><h2>Your space</h2><p>Pick up where you want to connect.</p></div></div>
+      <div class="home-tiles">
+        <button class="feature-tile" data-screen="chats"><span class="tile-icon"><i data-lucide="messages-square"></i></span><span><b>Messages</b><small>Private conversations</small></span><i data-lucide="arrow-up-right"></i></button>
+        <button class="feature-tile" data-screen="groups"><span class="tile-icon"><i data-lucide="users"></i></span><span><b>Groups</b><small>Learn and collaborate</small></span><i data-lucide="arrow-up-right"></i></button>
+        <button class="feature-tile" data-screen="discover"><span class="tile-icon"><i data-lucide="compass"></i></span><span><b>Discover</b><small>Find registered members</small></span><i data-lucide="arrow-up-right"></i></button>
+        <button class="feature-tile" data-screen="share"><span class="tile-icon"><i data-lucide="send"></i></span><span><b>Share coins</b><small>Support another member</small></span><i data-lucide="arrow-up-right"></i></button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-chats">
+      <div class="screen-head"><div><p class="eyebrow">STAY CONNECTED</p><h1>Messages<span class="blue-dot">.</span></h1><p>Your conversations, without the clutter.</p></div><button class="round-action" id="newMessageBtn" aria-label="Find a member"><i data-lucide="square-pen"></i></button></div>
+      <div class="segmented" id="chatFilters"><button class="selected" data-filter="all">All</button><button data-filter="people">People</button><button data-filter="groups">Groups</button></div>
+      <div class="conversation-list" id="conversationList"><div class="empty-state"><span class="empty-icon"><i data-lucide="messages-square"></i></span><b>Your inbox is ready</b><p>Start a fresh conversation with someone in the community.</p><button class="primary-btn" data-screen="discover">Discover members</button></div></div>
+    </section>
+
+    <section class="screen" id="screen-discover">
+      <div class="screen-head"><div><p class="eyebrow">MEET THE COMMUNITY</p><h1>Discover<span class="blue-dot">.</span></h1><p>Find registered members and connect.</p></div></div>
+      <label class="search-field"><i data-lucide="search"></i><input id="memberSearch" type="search" placeholder="Search name or username"></label>
+      <div class="member-grid" id="memberList"><div class="empty-state"><b>Find your people</b><p>Discoverable members will appear here.</p></div></div>
+    </section>
+
+    <section class="screen" id="screen-groups">
+      <div class="screen-head"><div><p class="eyebrow">BUILD TOGETHER</p><h1>Groups<span class="blue-dot">.</span></h1><p>Join a learning space or create your own.</p></div><button class="primary-btn" id="createGroupBtn"><i data-lucide="plus"></i> Create</button></div>
+      <div class="segmented" id="groupFilters"><button class="selected" data-group-filter="discover">Discover</button><button data-group-filter="joined">Joined</button></div>
+      <div class="group-list" id="groupList"><div class="empty-state"><b>Your next learning space starts here.</b><p>Explore public groups or create a group for your community.</p></div></div>
+    </section>
+
+    <section class="screen" id="screen-profile">
+      <div class="screen-head"><div><p class="eyebrow">YOUR COMMUNITY IDENTITY</p><h1>Profile<span class="blue-dot">.</span></h1><p>Keep your member profile up to date.</p></div></div>
+      <form class="profile-card" id="profileForm">
+        <div class="profile-photo-row"><div class="large-avatar" id="profileAvatar">P</div><div><b id="profileDisplayName">Your profile</b><small id="profileUsername">@username</small><label class="upload-link">Change photo<input id="avatarInput" type="file" accept="image/*" hidden></label></div></div>
+        <label>Display name<input id="displayName" maxlength="60" required></label>
+        <label>Username<input id="username" maxlength="24" minlength="3" pattern="[A-Za-z0-9_]{3,24}" required></label>
+        <label>About you<textarea id="bio" maxlength="180" rows="3" placeholder="What are you learning or building?"></textarea></label>
+        <label class="toggle-line"><span><b>Show me in Discover</b><small>Allow registered members to find your profile.</small></span><input id="discoverable" type="checkbox"></label>
+        <button class="primary-btn" type="submit">Save profile</button>
+      </form>
+    </section>
+
+    <section class="screen" id="screen-share">
+      <div class="screen-head"><div><p class="eyebrow">COMMUNITY SUPPORT</p><h1>Share coins<span class="blue-dot">.</span></h1><p>Send coins securely to another member.</p></div></div>
+      <div class="wallet-card"><span>AVAILABLE BALANCE</span><div><strong id="shareBalance">—</strong><small>COINS</small></div><p>Transfers use your existing DevToolbox wallet.</p></div>
+      <form class="transfer-card" id="transferForm">
+        <label>Recipient username<input id="recipientUsername" required maxlength="24" placeholder="e.g. developer_01" autocomplete="off"></label>
+        <label>Amount<input id="transferAmount" required type="number" min="1" step="1" inputmode="numeric" placeholder="Enter coins"></label>
+        <button class="primary-btn" type="submit"><i data-lucide="send"></i> Send coins</button>
+        <small class="form-note">Check the username and amount carefully. Transfers are processed by the wallet's secure database function.</small>
+      </form>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Community navigation">
+    <button class="active" data-screen="home"><i data-lucide="house"></i><small>Home</small></button>
+    <button data-screen="chats"><i data-lucide="messages-square"></i><small>Chats</small></button>
+    <button data-screen="discover"><i data-lucide="compass"></i><small>Discover</small></button>
+    <button data-screen="groups"><i data-lucide="users"></i><small>Groups</small></button>
+    <button data-screen="profile"><i data-lucide="user-round"></i><small>Profile</small></button>
+  </nav>
+</div>
+
+<section class="chat-view" id="chatView" aria-hidden="true">
+  <header class="chat-topbar">
+    <button class="icon-btn" id="backToInbox" aria-label="Back to messages"><i data-lucide="arrow-left"></i></button>
+    <div class="chat-identity"><div class="avatar" id="chatAvatar">M</div><div><b id="chatTitle">Conversation</b><small id="chatSubtitle">Community member</small></div></div>
+    <button class="icon-btn" id="chatMoreBtn" aria-label="Conversation options"><i data-lucide="more-vertical"></i></button>
+  </header>
+  <div class="chat-wallpaper" id="chatWallpaper">
+    <div class="message-stream" id="messageStream"></div>
+  </div>
+  <div class="typing-line" id="typingLine" hidden>Typing…</div>
+  <form class="composer" id="messageForm">
+    <label class="attach-btn" aria-label="Attach file"><i data-lucide="paperclip"></i><input id="attachmentInput" type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.zip" hidden></label>
+    <textarea id="messageInput" rows="1" maxlength="5000" placeholder="Write a message…" autocomplete="off"></textarea>
+    <button class="send-btn" type="submit" aria-label="Send message"><i data-lucide="send"></i></button>
+  </form>
+</section>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="Close"><i data-lucide="x"></i></button>
+    <div id="modalContent"></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="community.js"></script>
+</body>
+</html>
