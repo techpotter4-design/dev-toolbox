@@ -6,7 +6,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSe
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials=s=>(String(s||"M").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("")||"M").toUpperCase();
-const state={user:null,tab:sessionStorage.getItem("community-home-tab")||"all",query:"",conversations:[],members:[],memberMap:new Map(),readIds:new Set(),settings:new Map(),realtime:null};
+const state={user:null,tab:sessionStorage.getItem("community-home-tab")||"all",query:"",conversations:[],members:[],memberMap:new Map(),readIds:new Set(),settings:new Map(),realtime:null,refreshing:false};
 const toast=s=>{const el=$("homeToast");el.textContent=s;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2300)};
 async function signed(path){if(!path)return null;const r=await db.storage.from(BUCKET).createSignedUrl(path,3600);return r.error?null:r.data?.signedUrl||null}
 function timeLabel(value){if(!value)return"";const d=new Date(value),now=new Date();if(!Number.isFinite(d.getTime()))return"";if(d.toDateString()===now.toDateString())return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});const y=new Date(now);y.setDate(y.getDate()-1);if(d.toDateString()===y.toDateString())return"Yesterday";return d.toLocaleDateString([],{month:"short",day:"numeric"})}
@@ -24,7 +24,7 @@ async function loadConversations(){
  if(p.error)throw p.error;
  const ids=[...new Set((p.data||[]).map(x=>x.conversation_id))];
  if(!ids.length){state.conversations=[];return}
- const c=await db.from("community_conversations").select("id,kind,title,last_message_at,is_public,group_avatar_path,archived_at").in("id",ids).is("archived_at",null).order("last_message_at",{ascending:false,nullsFirst:false}).limit(150);
+ const c=await db.from("community_conversations").select("id,kind,title,last_message_at,is_public,group_avatar_path").in("id",ids).order("last_message_at",{ascending:false,nullsFirst:false}).limit(150);
  if(c.error)throw c.error;
  const [m,reads,settings]=await Promise.all([
   db.from("community_messages").select("id,conversation_id,sender_id,body,message_type,created_at,deleted_at").in("conversation_id",ids).is("deleted_at",null).order("created_at",{ascending:false}).limit(600),
@@ -106,6 +106,7 @@ async function startDirect(memberId){
 function openSheet(){$("sheetScrim").hidden=false}
 function closeSheet(){$("sheetScrim").hidden=true}
 function bind(){
+ const homeLink=document.querySelector('.bottom-item[href="community.html"]');if(homeLink)homeLink.addEventListener("click",e=>{e.preventDefault();refresh().catch(err=>toast(err.message))});
  $("filterTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
  $("homeSearch").addEventListener("input",e=>{state.query=e.target.value;render()});
  $("homeList").addEventListener("click",e=>{const member=e.target.closest("[data-member]");if(member){startDirect(member.dataset.member).catch(err=>toast(err.message));return}const row=e.target.closest("[data-open-type]");if(row)openConversation(row.dataset.id,row.dataset.openType)});
@@ -120,16 +121,17 @@ function bind(){
  document.addEventListener("click",e=>{if(!e.target.closest("#menuButton")&&!e.target.closest("#menuPopover"))$("menuPopover").hidden=true});
  $("sheetNewGroup").addEventListener("click",closeSheet);
 }
-async function refresh(){ $("homeList").setAttribute("aria-busy","true");await Promise.all([loadMembers(),loadConversations()]);render();toast("Community refreshed")}
+async function refresh({silent=false}={}){if(state.refreshing)return;state.refreshing=true;$("homeList").setAttribute("aria-busy","true");try{await Promise.all([loadMembers(),loadConversations()]);render();if(!silent)toast("Community updated")}finally{state.refreshing=false;$("homeList").setAttribute("aria-busy","false")}}
+function setupAppMode(){let startY=0;document.addEventListener("touchstart",e=>{if(e.touches.length===1)startY=e.touches[0].clientY},{passive:true});document.addEventListener("touchmove",e=>{if(!startY||!e.touches.length)return;const delta=e.touches[0].clientY-startY;const top=(document.scrollingElement?.scrollTop??window.scrollY)<=0;if(top&&delta>8)e.preventDefault()},{passive:false});document.addEventListener("touchend",()=>{startY=0},{passive:true});window.addEventListener("keydown",e=>{if(e.key==="F5"||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="r")){e.preventDefault();refresh().catch(err=>toast(err.message))}});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&state.user)refresh({silent:true}).catch(()=>{})});window.addEventListener("pageshow",e=>{if(e.persisted&&state.user)refresh({silent:true}).catch(()=>{})})}
 async function boot(){
  if(!await auth())return;
- bind();await Promise.all([loadMembers(),loadConversations()]);
+ setupAppMode();bind();await Promise.all([loadMembers(),loadConversations()]);
  $("homeList").setAttribute("aria-busy","false");
  $("appTitle").textContent="DevToolbox";
  setTab(["all","members","chats","groups"].includes(state.tab)?state.tab:"all");
  const channel=db.channel("community-home-live")
-  .on("postgres_changes",{event:"*",schema:"public",table:"community_messages"},()=>refresh().catch(()=>{}))
-  .on("postgres_changes",{event:"*",schema:"public",table:"community_participants",filter:`user_id=eq.${state.user.id}`},()=>refresh().catch(()=>{}))
+  .on("postgres_changes",{event:"*",schema:"public",table:"community_messages"},()=>refresh({silent:true}).catch(()=>{}))
+  .on("postgres_changes",{event:"*",schema:"public",table:"community_participants",filter:`user_id=eq.${state.user.id}`},()=>refresh({silent:true}).catch(()=>{}))
   .on("postgres_changes",{event:"*",schema:"public",table:"community_profiles"},()=>loadMembers().then(render).catch(()=>{}))
   .subscribe();
  state.realtime=channel;
