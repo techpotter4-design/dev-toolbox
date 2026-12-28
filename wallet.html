@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d16">
+  <meta name="description" content="DEV TOOLBOX Wallet V2. Manage coins, transactions and developer tool access.">
+  <title>Wallet V2 | DEV TOOLBOX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="wallet.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="wallet.js"></script>
+</head>
+<body data-page="wallet">
+<div class="app-shell">
+  <header class="topbar">
+    <a href="dashboard.html" class="brand"><span class="brand-mark">DT</span><span class="brand-copy">DEV TOOLBOX<small>WALLET / VERSION 02</small></span></a>
+    <div class="top-actions">
+      <span class="sync-indicator" id="syncIndicator"><span class="sync-dot"></span><span id="syncStatus">Connecting</span></span>
+      <a href="dashboard.html" class="back-link">← Dashboard</a>
+      <button class="icon-button" id="refreshBtn" type="button" aria-label="Synchronise wallet">↻</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="welcome-section">
+      <div><p class="eyebrow">PERSONAL FINANCIAL SPACE</p><h1>Wallet<span class="title-accent">.</span></h1><p class="welcome-description">Your coins. Your activity. Your developer access.</p></div>
+      <div class="welcome-date"><span id="dateStamp">TODAY</span><small>DEV TOOLBOX FINANCE</small></div>
+    </section>
+
+    <section class="hero-balance">
+      <div class="balance-top">
+        <div><span class="eyebrow">TOTAL AVAILABLE BALANCE</span><p class="balance-subtitle">Your spendable developer coins</p></div>
+        <button id="balanceToggle" class="privacy-toggle" type="button"><span id="privacyIcon">◉</span><span id="privacyText">Hide</span></button>
+      </div>
+      <div class="balance-main"><span class="balance-number" id="coinBalance">—</span><span class="balance-unit">COINS</span></div>
+      <div class="balance-bottom">
+        <div class="balance-reference"><span class="balance-reference-dot"></span><span id="balanceCaption">Secure account balance</span></div>
+        <a href="buy.html" class="add-coins-button"><span>＋</span> Add coins</a>
+      </div>
+      <div class="balance-decoration decoration-one"></div><div class="balance-decoration decoration-two"></div><div class="balance-decoration decoration-three"></div>
+    </section>
+
+    <section class="quick-actions-section">
+      <div class="section-kicker">YOUR WALLET TOOLS</div>
+      <div class="quick-actions">
+        <a href="buy.html" class="quick-action"><span class="action-icon action-green">＋</span><span>Add coins</span></a>
+        <button class="quick-action" id="openRedeem" type="button"><span class="action-icon action-purple">⌁</span><span>Redeem PIN</span></button>
+        <button class="quick-action" id="openInsights" type="button"><span class="action-icon action-blue">↗</span><span>Insights</span></button>
+        <button class="quick-action" id="exportTransactions" type="button"><span class="action-icon action-orange">↓</span><span>Export</span></button>
+      </div>
+    </section>
+
+    <section class="overview-section">
+      <div class="section-heading"><div><p class="eyebrow">FINANCIAL OVERVIEW</p><h2>Money movement<span class="title-accent">.</span></h2></div><span class="live-label"><span></span> LIVE DATA</span></div>
+      <div class="overview-grid">
+        <article class="overview-item"><span class="metric-label">TOTAL RECEIVED</span><strong id="totalReceived">—</strong><span class="metric-description positive-text">Coins credited</span></article>
+        <article class="overview-item"><span class="metric-label">TOTAL SPENT</span><strong id="totalSpent">—</strong><span class="metric-description">Coins used</span></article>
+        <article class="overview-item"><span class="metric-label">ACTIVE UNLOCKS</span><strong id="unlockMetric">—</strong><span class="metric-description">Available tool access</span></article>
+        <article class="overview-item"><span class="metric-label">RECENT ACTIVITY</span><strong id="transactionMetric">—</strong><span class="metric-description">Transactions loaded</span></article>
+      </div>
+    </section>
+
+    <section class="insights-section" id="insightsSection">
+      <div class="section-heading"><div><p class="eyebrow">WALLET INTELLIGENCE</p><h2>Spending insights<span class="title-accent">.</span></h2></div><span class="section-caption">RECENT 7 DAYS</span></div>
+      <div class="insights-panel">
+        <div class="chart-heading"><div><span class="metric-label">DAILY COIN MOVEMENT</span><p class="chart-description">Based on your latest 30 transactions.</p></div><div class="chart-legend"><span><i class="legend-received"></i>Received</span><span><i class="legend-spent"></i>Spent</span></div></div>
+        <div class="chart-area" id="walletChart"><div class="chart-placeholder">Waiting for wallet activity...</div></div>
+        <div class="chart-footer"><div><span>Received in loaded history</span><strong class="positive-text" id="chartReceived">—</strong></div><div><span>Spent in loaded history</span><strong id="chartSpent">—</strong></div></div>
+      </div>
+    </section>
+
+    <section class="redeem-section" id="redeemSection">
+      <div class="redeem-heading"><div class="redeem-symbol">⌁</div><div><p class="eyebrow">COIN ACTIVATION</p><h2>Redeem your PIN</h2><p>Convert your verified payment PIN into wallet coins.</p></div></div>
+      <form id="redeemForm" class="redeem-form">
+        <label for="pinInput" class="sr-only">Redemption PIN</label>
+        <input id="pinInput" name="pin" type="text" autocomplete="one-time-code" maxlength="32" placeholder="Enter your one-time PIN" required>
+        <button type="submit" id="redeemBtn">Redeem PIN <span>→</span></button>
+      </form>
+      <p class="form-message" id="redeemMessage" role="status"></p>
+      <p class="micro-copy">Each PIN can only be redeemed once. Coin crediting is verified by the server.</p>
+    </section>
+
+    <section class="access-section">
+      <div class="section-heading"><div><p class="eyebrow">SUBSCRIPTION MANAGEMENT</p><h2>Your developer access<span class="title-accent">.</span></h2><p class="section-description">Monitor your active developer tools and their expiry dates.</p></div><span class="count-pill" id="unlockCount">0 active</span></div>
+      <div class="access-list" id="activeUnlocks"><div class="loading-state">Synchronising your access...</div></div>
+    </section>
+
+    <section class="marketplace-section">
+      <div class="section-heading"><div><p class="eyebrow">DEVELOPER TOOL MARKETPLACE</p><h2>Unlock more possibilities<span class="title-accent">.</span></h2><p class="section-description">Use your coins to access the tools you need.</p></div><a href="buy.html" class="small-link">Get coins ↗</a></div>
+      <div class="marketplace-toolbar"><input id="toolSearch" type="search" placeholder="Find a developer tool..." aria-label="Search developer tools"></div>
+      <div class="marketplace-grid" id="toolGrid"><div class="loading-state">Loading developer tools...</div></div>
+    </section>
+
+    <section class="transactions-section" id="transactionsSection">
+      <div class="section-heading"><div><p class="eyebrow">TRANSACTION LEDGER</p><h2>Recent activity<span class="title-accent">.</span></h2><p class="section-description">Your recorded wallet transactions.</p></div><span class="ledger-count" id="ledgerCount">LATEST 30</span></div>
+      <div class="transaction-toolbar">
+        <div class="search-box"><span>⌕</span><input id="transactionSearch" type="search" placeholder="Search transactions..." aria-label="Search transactions"></div>
+        <select id="transactionFilter" aria-label="Filter transactions"><option value="all">All activity</option><option value="received">Received</option><option value="spent">Spent</option></select>
+      </div>
+      <div class="transaction-list" id="transactionRows"><div class="loading-state">Loading transaction history...</div></div>
+      <div class="ledger-footer"><span id="transactionFooter">Showing your latest transactions.</span><button id="clearTransactionSearch" type="button">Clear filters</button></div>
+    </section>
+
+    <section class="security-section"><div class="security-icon">✓</div><div><strong>Your wallet is protected</strong><p>Wallet balances, PIN redemption, purchases and developer access are validated through Supabase. Your browser cannot directly change your coin balance.</p></div></section>
+  </main>
+
+  <footer class="footer"><div><strong>DEV TOOLBOX</strong><span>WALLET V2 · © <span id="year"></span></span></div><nav><a href="terms.html">Terms</a><a href="privacy-policy.html">Privacy</a><a href="security.html">Security</a></nav></footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
