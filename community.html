@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101B26">
-  <meta name="description" content="DevToolbox Community Home">
-  <title>Home · DevToolbox Community</title>
+  <meta name="theme-color" content="#101b26">
+  <meta name="description" content="DevToolbox Community">
+  <title>Community · DevToolbox</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
@@ -16,14 +16,15 @@
 <body>
   <main class="home-shell" id="homeShell">
     <header class="home-header">
-      <button class="active-stack" id="activeMembers" type="button" aria-label="Recently active members"></button>
+      <a class="tools-mark" href="dashboard.html" aria-label="DevToolbox tools"><span class="material-symbols-rounded">handyman</span></a>
       <h1 id="appTitle">DevToolbox</h1>
-      <button class="header-menu" id="menuButton" type="button" aria-label="Menu"><span class="material-symbols-rounded">more_vert</span></button>
+      <button class="header-menu" id="menuButton" type="button" aria-label="Community menu" aria-expanded="false"><span class="material-symbols-rounded">more_vert</span></button>
     </header>
 
     <label class="search-pill">
       <span class="material-symbols-rounded" aria-hidden="true">search</span>
-      <input id="homeSearch" type="search" placeholder="Search Chats" autocomplete="off">
+      <input id="homeSearch" type="search" placeholder="Search chats and members" autocomplete="off">
+      <button class="search-clear" id="clearSearch" type="button" aria-label="Clear search" hidden><span class="material-symbols-rounded">close</span></button>
     </label>
 
     <nav class="filter-tabs" id="filterTabs" aria-label="Filter community list">
@@ -33,19 +34,21 @@
       <button class="filter-tab" type="button" data-tab="groups"><span>Groups</span><b id="countGroups">0</b></button>
     </nav>
 
-    <section class="home-list" id="homeList" aria-live="polite" aria-busy="true">
-      <div class="loading-state">Loading your community…</div>
-    </section>
+    <div class="selection-strip" id="selectionStrip" hidden>
+      <span id="selectionCount">0 selected</span>
+      <button type="button" id="selectionMenuButton">Actions <span class="material-symbols-rounded">more_vert</span></button>
+      <button type="button" id="clearSelection" aria-label="Clear selection"><span class="material-symbols-rounded">close</span></button>
+    </div>
+
+    <section class="home-list" id="homeList" aria-live="polite" aria-busy="false"></section>
 
     <div class="floating-actions">
-      <a class="discover-fab" href="discover.html" aria-label="Discover"><span class="material-symbols-rounded">explore</span></a>
-      <button class="new-chat-fab" id="newChatButton" type="button" aria-label="New chat"><span class="material-symbols-rounded">add_comment</span></button>
+      <a class="discover-fab" href="discover.html" aria-label="Discover members"><span class="material-symbols-rounded">explore</span></a>
+      <button class="new-chat-fab" id="newChatButton" type="button" aria-label="Start a conversation"><span class="material-symbols-rounded">add_comment</span></button>
     </div>
 
     <nav class="bottom-bar" aria-label="Community navigation">
-      <a class="bottom-item active" href="community.html" aria-current="page">
-        <span class="nav-icon-wrap"><span class="material-symbols-rounded">home</span><b class="nav-badge" id="totalUnread" hidden>0</b></span><small>Home</small>
-      </a>
+      <a class="bottom-item active" href="community.html" aria-current="page"><span class="nav-icon-wrap"><span class="material-symbols-rounded">home</span><b class="nav-badge" id="totalUnread" hidden>0</b></span><small>Home</small></a>
       <a class="bottom-item" href="share-coins.html"><span class="material-symbols-rounded">toll</span><small>Share Coins</small></a>
       <a class="bottom-item" href="terms.html"><span class="material-symbols-rounded">description</span><small>Terms</small></a>
       <a class="bottom-item" href="profile.html"><span class="material-symbols-rounded">person</span><small>Profile</small></a>
@@ -56,15 +59,32 @@
     <section class="action-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
       <div class="sheet-handle"></div>
       <h2 id="sheetTitle">Start something</h2>
-      <button type="button" id="sheetNewChat"><span class="material-symbols-rounded">person</span><span><b>New chat</b><small>Choose a community member</small></span></button>
+      <button type="button" id="sheetNewChat"><span class="material-symbols-rounded">person_add</span><span><b>New chat</b><small>Choose a registered community member</small></span></button>
       <a href="group-room.html?create=1" id="sheetNewGroup"><span class="material-symbols-rounded">groups</span><span><b>New group</b><small>Create a group space</small></span></a>
       <button class="sheet-cancel" type="button" id="sheetCancel">Cancel</button>
     </section>
   </div>
 
   <div class="menu-popover" id="menuPopover" hidden>
-    <button type="button" id="refreshButton"><span class="material-symbols-rounded">refresh</span>Refresh</button>
+    <button type="button" id="selectAllButton"><span class="material-symbols-rounded">select_all</span>Select all</button>
+    <button type="button" id="themeButton"><span class="material-symbols-rounded" id="themeIcon">light_mode</span><span id="themeLabel">Light mode</span></button>
     <button type="button" id="signOutButton"><span class="material-symbols-rounded">logout</span>Sign out</button>
+  </div>
+
+  <div class="context-scrim" id="contextScrim" hidden>
+    <section class="context-sheet" role="dialog" aria-modal="true" aria-labelledby="contextTitle">
+      <div class="sheet-handle"></div>
+      <h2 id="contextTitle">Member actions</h2>
+      <div class="context-grid" id="contextActions">
+        <button type="button" data-action="pin"><span class="material-symbols-rounded">push_pin</span><b>Pin</b></button>
+        <button type="button" data-action="delete"><span class="material-symbols-rounded">delete</span><b>Delete</b></button>
+        <button type="button" data-action="block"><span class="material-symbols-rounded">block</span><b>Block</b></button>
+        <button type="button" data-action="report"><span class="material-symbols-rounded">flag</span><b>Report</b></button>
+        <button type="button" data-action="mute"><span class="material-symbols-rounded">notifications_off</span><b>Mute</b></button>
+        <button type="button" data-action="disappearing"><span class="material-symbols-rounded">timer</span><b>Disappearing</b></button>
+      </div>
+      <button class="sheet-cancel" type="button" id="contextCancel">Cancel</button>
+    </section>
   </div>
   <div class="toast" id="homeToast" role="status" aria-live="polite"></div>
 </body>
