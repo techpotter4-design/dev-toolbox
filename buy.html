@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111d">
+  <meta name="description" content="Securely purchase DEV TOOLBOX coins.">
+  <title>Buy Coins 2.0 | DEV TOOLBOX</title>
+  <link rel="stylesheet" href="wallet.css">
+  <link rel="stylesheet" href="buy-v2.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="wallet.js"></script>
+</head>
+<body data-page="buy" class="buy-v2">
+  <div class="buy-shell">
+    <header class="buy-topbar">
+      <a class="buy-brand" href="dashboard.html" aria-label="DEV TOOLBOX home">
+        <span class="brand-mark">DT</span>
+        <span>DEV <b>TOOLBOX</b><small>COIN CENTRE</small></span>
+      </a>
+      <a class="wallet-back" href="wallet.html"><span aria-hidden="true">←</span> Wallet</a>
+    </header>
+
+    <main class="buy-main">
+      <section class="buy-hero">
+        <div class="hero-copy">
+          <span class="version-label"><i></i> CHECKOUT EXPERIENCE 2.0</span>
+          <h1>Power your<br><em>next build.</em></h1>
+          <p>Get coins, unlock developer tools and keep your progress moving.</p>
+          <div class="hero-trust"><span>✓ Secure submission</span><span>✓ Admin verified</span></div>
+        </div>
+        <div class="coin-art" aria-hidden="true">
+          <div class="coin-orbit orbit-a"></div><div class="coin-orbit orbit-b"></div>
+          <div class="coin-stack"><span>DT</span><small>COINS</small></div>
+          <b class="spark spark-a">✦</b><b class="spark spark-b">+</b>
+        </div>
+      </section>
+
+      <section class="checkout-layout">
+        <div class="checkout-main-column">
+          <section class="buy-section" aria-labelledby="packsTitle">
+            <div class="section-title">
+              <div class="step-number">01</div>
+              <div><span class="section-overline">CHOOSE YOUR BALANCE</span><h2 id="packsTitle">Select a coin pack</h2><p>Choose the pack that fits what you want to unlock.</p></div>
+            </div>
+            <div class="pack-grid" id="packGrid" aria-live="polite">
+              <div class="loading-state">Loading available coin packs…</div>
+            </div>
+          </section>
+
+          <section class="buy-section payment-section" aria-labelledby="paymentTitle">
+            <div class="section-title">
+              <div class="step-number">02</div>
+              <div><span class="section-overline">PAYMENT CHANNEL</span><h2 id="paymentTitle">How would you like to pay?</h2><p>Select the method you used to make the payment.</p></div>
+            </div>
+            <div class="payment-methods">
+              <button type="button" class="method-card selected" data-method="mpesa">
+                <span class="method-logo mpesa-logo">M</span><span class="method-copy"><b>M-Pesa</b><small>Mobile money</small><strong id="mpesaDetails">254714543685</strong></span><span class="method-check">✓</span>
+              </button>
+              <button type="button" class="method-card" data-method="airtel">
+                <span class="method-logo airtel-logo">A</span><span class="method-copy"><b>Airtel Money</b><small>Mobile money</small><strong id="airtelDetails">254781103969</strong></span><span class="method-check">✓</span>
+              </button>
+              <button type="button" class="method-card" data-method="binance">
+                <span class="method-logo binance-logo">B</span><span class="method-copy"><b>Binance Pay</b><small>Crypto payment</small><strong id="binanceDetails">1194887816</strong></span><span class="method-check">✓</span>
+              </button>
+            </div>
+            <div class="receiving-panel">
+              <div class="receiving-copy"><span>PAY TO THIS ACCOUNT</span><strong id="selectedPaymentDetail">254714 543 685</strong><small id="paymentDetailCaption">M-Pesa receiving number</small></div>
+              <button class="copy-button" id="copyPaymentDetail" type="button"><span aria-hidden="true">▢</span> Copy</button>
+            </div>
+            <div class="payment-alert"><span class="alert-icon">!</span><p><b>Important:</b> Pay the exact amount shown in your order summary. Only submit evidence after completing the payment. Coins are added after administrator approval and PIN redemption.</p></div>
+          </section>
+
+          <section class="buy-section proof-section" aria-labelledby="proofTitle">
+            <div class="section-title">
+              <div class="step-number">03</div>
+              <div><span class="section-overline">PAYMENT VERIFICATION</span><h2 id="proofTitle">Confirm your payment</h2><p>Provide the transaction details and attach your receipt.</p></div>
+            </div>
+            <form id="purchaseForm" class="proof-form">
+              <label class="form-field full-field"><span>Selected coin pack</span><select id="selectedPack" required><option value="">Choose a pack above</option></select></label>
+              <div class="form-two">
+                <label class="form-field"><span>Transaction ID / reference</span><input id="transactionId" required maxlength="120" placeholder="e.g. QJK7…"></label>
+                <label class="form-field"><span>Number paid from <small>Mobile money only</small></span><input id="paidFromNumber" maxlength="32" placeholder="+254…"></label>
+              </div>
+              <label class="form-field upload-field"><span>Payment receipt or screenshot</span><input id="paymentScreenshot" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required><small>JPG, PNG, WebP or PDF · Maximum 5 MB</small></label>
+              <div class="form-two">
+                <label class="form-field"><span>PIN delivery preference</span><select id="pinDelivery" required><option value="sms">SMS</option><option value="email">Email</option></select></label>
+                <label class="form-field"><span>Email or phone for PIN delivery</span><input id="deliveryContact" placeholder="Your accessible contact" maxlength="160" required></label>
+              </div>
+              <label class="confirm-check"><input type="checkbox" id="paymentConfirm" required><span>I confirm that I have completed this payment and that the information above is accurate.</span></label>
+              <button class="submit-purchase" id="submitPaymentBtn" type="submit"><span>Submit payment for review</span><b aria-hidden="true">→</b></button>
+              <p class="form-message" id="purchaseMessage" role="status" aria-live="polite"></p>
+              <p class="form-footnote">Your order will remain pending until an administrator reviews the payment. Keep your transaction reference safe.</p>
+            </form>
+          </section>
+        </div>
+
+        <aside class="order-sidebar">
+          <div class="order-card">
+            <span class="order-kicker">YOUR ORDER</span>
+            <div class="order-icon">✦</div>
+            <h2 id="checkoutPackName">Select a coin pack</h2>
+            <p id="checkoutPackDescription">Your selected pack details will appear here.</p>
+            <div class="order-divider"></div>
+            <div class="order-line"><span>Coins</span><strong id="checkoutCoinTotal">No pack selected</strong></div>
+            <div class="order-line total-line"><span>Total to pay</span><strong id="checkoutTotal">—</strong></div>
+            <div class="order-note"><span>ⓘ</span> Final coin credit happens after payment approval and PIN redemption.</div>
+          </div>
+          <div class="help-card"><span class="help-icon">?</span><div><b>Need help?</b><p>Keep your payment reference and receipt until your order is approved.</p></div></div>
+          <div class="security-card"><span class="security-check">✓</span><div><b>Your account stays protected</b><p>We never ask for your M-Pesa PIN, banking password or Binance password.</p></div></div>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="buy-footer"><span>© <span id="year"></span> DEV TOOLBOX</span><nav><a href="terms.html">Terms</a><a href="privacy-policy.html">Privacy</a><a href="policies.html">Policies</a><a href="security.html">Security</a></nav></footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
