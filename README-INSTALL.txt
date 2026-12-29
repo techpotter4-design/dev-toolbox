@@ -1,14 +1,24 @@
-DEV TOOLBOX — GITHUB PRACTICE ARENA
+DEVTOOLBOX BUY COINS V4
+Upload these files to the repository root, replacing buy.html and buy-v2.css:
+- buy.html
+- buy-v2.css
+- buy.js
+- wallet.css (not included; keep your existing wallet.css)
+- favicon.svg (not included; keep your existing official project icon)
 
-Files: github-arena.html, github-arena.css, github-arena.js.
-Live Supabase project: xrkqcvhjbpwlimchkodo
-Tool ID: 9d6d0d5b-77aa-4f8c-aec5-1f2c71e6b7a4
-Access: 100 coins / 7 days.
-
-The Supabase migration is applied. The tool is registered in public.tools.
-The page uses the existing wallet_get_my_balance and wallet_unlock_tool RPCs.
-Progress and attempts are saved server-side. Exercise answer keys remain in the private schema.
-Only authenticated users can execute the public wrapper RPCs. No service-role key is used.
-
-Install the three web files beside dashboard.html and add a dashboard card linking to github-arena.html.
-The exercises are a guided learning environment, not a live Git terminal or GitHub OAuth integration. It does not create repositories, branches, pull requests, or Actions runs on a user's GitHub account.
+IMPORTANT:
+1. This version uses the existing Supabase RPCs:
+   wallet_get_my_balance
+   wallet_list_coin_products
+   wallet_create_coin_purchase_order_v4
+   wallet_redeem_pin
+2. It keeps manual administrator review. It does not claim to automate M-PESA,
+   Airtel Money or Binance settlement.
+3. Current receiving details are retained from the existing wallet.js:
+   M-PESA: 254714 543 685
+   Airtel Money: 254781 103 969
+   Binance Pay ID: 1194887816
+   Verify these are still your intended merchant destinations before publishing.
+4. Payment evidence uses the existing `payment-evidence` Supabase Storage bucket.
+5. Challenges and referrals link to challenges.html and referral.html.
+6. No M-PESA/bank/card PIN, OTP, Binance password or recovery phrase is requested.
