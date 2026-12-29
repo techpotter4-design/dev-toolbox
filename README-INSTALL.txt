@@ -1,24 +1,39 @@
-DEVTOOLBOX BUY COINS V4
-Upload these files to the repository root, replacing buy.html and buy-v2.css:
+DEVTOOLBOX BUY COINS V2
+=======================
+
+Files:
 - buy.html
 - buy-v2.css
 - buy.js
-- wallet.css (not included; keep your existing wallet.css)
-- favicon.svg (not included; keep your existing official project icon)
+
+Upload these three files to the repository root, replacing the existing
+buy.html and buy-v2.css and adding/replacing buy.js.
+
+Integration retained from the existing DevToolbox wallet.js:
+- wallet_get_my_balance
+- wallet_list_coin_products
+- wallet_create_coin_purchase_order_v4
+- wallet_redeem_pin
+- payment-evidence storage bucket
+
+Payment receiving details currently displayed:
+- M-PESA: 254714 543 685
+- Airtel Money: 254781 103 969
+- Binance Pay ID: 1194887816
 
 IMPORTANT:
-1. This version uses the existing Supabase RPCs:
-   wallet_get_my_balance
-   wallet_list_coin_products
-   wallet_create_coin_purchase_order_v4
-   wallet_redeem_pin
-2. It keeps manual administrator review. It does not claim to automate M-PESA,
-   Airtel Money or Binance settlement.
-3. Current receiving details are retained from the existing wallet.js:
-   M-PESA: 254714 543 685
-   Airtel Money: 254781 103 969
-   Binance Pay ID: 1194887816
-   Verify these are still your intended merchant destinations before publishing.
-4. Payment evidence uses the existing `payment-evidence` Supabase Storage bucket.
-5. Challenges and referrals link to challenges.html and referral.html.
-6. No M-PESA/bank/card PIN, OTP, Binance password or recovery phrase is requested.
+Verify all receiving details are still correct and owned by DevToolbox before
+accepting customer payments. Payment is submitted for administrator review.
+Coins are not credited until the issued one-time PIN is redeemed.
+
+Automatic balance refresh:
+- Initial load
+- Every 45 seconds while the page is visible and online
+- When the page becomes visible again
+- When network connectivity returns
+No scroll listener or pull-to-refresh logic is used.
+
+The country/currency conversion from the LifeTrack reference is not used to
+change the payable amount. DevToolbox's live coin-product price and currency
+from wallet_list_coin_products remain authoritative, preventing a displayed
+conversion from conflicting with the amount the administrator expects.
