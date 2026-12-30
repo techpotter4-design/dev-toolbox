@@ -1,49 +1,48 @@
-DEV TOOLBOX — NETWORK LAB DEVELOPER BUILD
-========================================
+UQVARETHI TECH — CHEAT SHEETS V2
+================================
 
-Replace these files in the ROOT of techpotter4-design/dev-toolbox:
+REPLACE THESE ROOT-LEVEL FILES
+- cheat-sheets.html
+- cheat-sheets.css
+- cheat-sheets.js
 
-network-lab.html
-network-lab.css
-network-lab-access.js
-network-lab-core.js
-network-topology.html
-network-subnet.html
-network-vlan.html
-network-routing.html
-network-firewall.html
-network-wireless.html
-network-services.html
-network-troubleshoot.html
-network-commands.html
+ADD THIS BRAND ASSET
+- uqvarethi-mascot.png
 
-Keep your existing /devtoolbox-logo.png, /pwa.js, /sw.js, favicon and manifest assets.
+KEEP THESE EXISTING ROOT FILES
+- pwa.js
+- manifest.webmanifest
+- sw.js
+- devtoolbox-logo.png (favicon / existing app icon)
+- cheat-sheets.sql (existing table and access setup; do not replace or rerun for this UI rebuild)
 
-WHAT THIS BUILD DOES
-- Rebuilt overview and all nine engineering workspaces with a shared responsive layout.
-- Mobile module rail and desktop sidebar remain available on every page.
-- Uses the real /devtoolbox-logo.png asset.
-- Installs the Supabase JS SDK asynchronously with a primary CDN and a fallback CDN.
-- Shows a clear startup error instead of leaving a dark empty screen if access startup fails.
-- Verifies the Network Lab entitlement using wallet_list_my_active_unlocks.
-- Charges 100 coins only through wallet_unlock_tool after the user explicitly taps Unlock.
-- One successful pass opens all nine modules for seven days.
-- Checks the server when access is first needed and at expiry; does not poll the wallet while a pass is active.
-- Preserves access between modules and tabs using a user-bound local UX cache. The server remains authoritative.
-- Engineering records are saved locally and can be exported as JSON.
-- Subnet planner calculates IPv4 CIDR details.
-- Command library supports platform and keyword filtering and copy-to-clipboard.
+WHAT V2 INCLUDES
+- New UQVARETHI TECH identity and the uploaded mascot on the landing page.
+- Black / neon-green / white visual system, responsive desktop and mobile navigation.
+- Eight curated starter references: Git, HTML, CSS, JavaScript, Python, SQL, Networking and Linux.
+- Search across titles, topics, languages, explanations and code.
+- Topic filters, skill-level filter, recommended / A–Z / recent sorting.
+- Reference viewer with section-by-section copy and Copy All.
+- Save-for-later and explored tracking, stored locally per signed-in user/device.
+- Personal references: create and save notes to the existing public.cheat_sheets table.
+- Existing Supabase session storage key and correct publishable key retained.
+- Existing paid-access contract retained: 100 coins for 7 days, verified through the existing wallet RPCs.
+- No repeated wallet polling while the user is reading. Entitlement is checked at entry; the database RLS policies remain the final authority for personal reference records.
+- Install control uses the existing pwa.js + manifest.webmanifest. It is shown only when the browser reports that installation is available (or Safari's Add to Home Screen flow applies).
 
-IMPORTANT BACKEND CONTRACT
-This front end expects these existing authenticated Supabase RPCs:
-1. wallet_list_my_active_unlocks()
-2. wallet_get_my_balance()
-3. wallet_unlock_tool(p_tool_id)
+INSTALLATION
+1. Upload the three replacement files to the repository root, replacing the existing cheat-sheets.html, cheat-sheets.css and cheat-sheets.js.
+2. Upload uqvarethi-mascot.png to the same repository root.
+3. Keep the existing pwa.js, manifest.webmanifest, sw.js, devtoolbox-logo.png and cheat-sheets.sql unchanged.
+4. Open cheat-sheets.html from the signed-in app.
 
-The unlock RPC must perform the 100-coin deduction and entitlement creation atomically on the server, prevent duplicate charges, and return {success, expires_at} or {insufficient_coins, balance, required}. The tool id in this build is:
-3c5990c9-7a3b-45a8-8cfe-1073a94694d8
+DATABASE NOTES
+- This UI rebuild does not introduce a new table or change the existing schema.
+- Personal references continue to use public.cheat_sheets and its existing row-level security policies.
+- Paid access continues to use tool ID a46c1b4d-7f32-4e95-9d4b-6e82a1c5f903 and wallet_unlock_tool({p_tool_id}).
+- Unlock is only attempted after the user explicitly presses the unlock button. A failed access check does not itself deduct coins.
 
-No service-role key is included. The browser cache does not grant entitlement by itself.
-
-QA
-JavaScript syntax is checked with Node. HTML structure and required navigation/access IDs are checked before packaging.
+VALIDATION
+- JavaScript syntax checked with Node.js.
+- HTML IDs and referenced local assets checked for consistency.
+- Live Supabase sign-in, live wallet unlock and deployed browser testing have not been performed as part of this package build.

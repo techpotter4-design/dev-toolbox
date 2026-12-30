@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07100b">
+  <meta name="description" content="A practical, interactive developer reference library by UQVARETHI TECH.">
+  <title>Cheat Sheets | UQVARETHI TECH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cheat-sheets.css?v=2">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="devtoolbox-logo.png">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="cheat-sheets.js?v=2"></script>
+  <script defer src="pwa.js"></script>
+</head>
+<body class="access-pending">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="dashboard.html" aria-label="UQVARETHI TECH dashboard">
+        <span class="brand-symbol">U<span>Q</span></span>
+        <span class="brand-copy"><strong>UQVARETHI <em>TECH</em></strong><small>KNOWLEDGE STUDIO</small></span>
+      </a>
+      <div class="side-caption">YOUR WORKSPACE</div>
+      <nav class="main-nav" aria-label="Cheat sheet navigation">
+        <button class="nav-link active" data-view="discover"><span class="nav-icon">⌂</span> Discover <span class="nav-count" id="allCount">08</span></button>
+        <button class="nav-link" data-view="saved"><span class="nav-icon">☆</span> Saved sheets <span class="nav-count" id="savedCount">0</span></button>
+        <button class="nav-link" data-view="my-sheets"><span class="nav-icon">▤</span> My references <span class="nav-count" id="mineCount">0</span></button>
+      </nav>
+      <div class="side-caption category-caption">EXPLORE BY TOPIC</div>
+      <nav id="categoryNav" class="category-nav" aria-label="Topics">
+        <button class="category-link active" data-category="All"><span class="category-dot"></span>All topics</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="brand-mini">UQ</div>
+        <div><strong>UQVARETHI TECH</strong><small>Learn · Build · Grow</small></div>
+        <span class="connection-dot" id="connectionDot" title="Connection status"></span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="mobile-topbar">
+        <button class="mobile-brand" id="mobileMenu" aria-label="Open navigation"><span class="brand-symbol">U<span>Q</span></span><strong>UQVARETHI <em>TECH</em></strong></button>
+        <button class="install-button" id="installApp" data-install-app type="button" hidden><span>↓</span> Install app</button>
+      </header>
+
+      <section class="hero" id="hero">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span class="live-pulse"></span> THE DEVELOPER'S QUICK-REFERENCE STUDIO</div>
+          <h1>Know the syntax.<br><span>Build with confidence.</span></h1>
+          <p class="hero-description">Your everyday technical knowledge, organised into clear, practical cheat sheets. Find what you need, understand how it works, and get straight back to building.</p>
+          <div class="hero-actions">
+            <button class="cta-primary" id="exploreBtn">Explore cheat sheets <span>↗</span></button>
+            <button class="cta-secondary" id="randomBtn"><span>✳</span> Surprise me</button>
+          </div>
+          <div class="hero-proof"><span class="proof-mark">✓</span> Practical examples <i></i><span class="proof-mark">✓</span> Copy-ready commands <i></i><span class="proof-mark">✓</span> Built for real work</div>
+        </div>
+        <div class="hero-art" aria-label="UQVARETHI TECH mascot holding a developer reference library">
+          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+          <div class="art-glow"></div>
+          <div class="mascot-stage"><img src="uqvarethi-mascot.png" alt="UQVARETHI TECH mascot, a young developer in a blue hoodie" fetchpriority="high"></div>
+          <div class="floating-sheet sheet-top"><span class="float-icon">{ }</span><span><b>JavaScript</b><small>Syntax essentials</small></span><strong>JS</strong></div>
+          <div class="floating-sheet sheet-left"><span class="float-icon">⌘</span><span><b>Git commands</b><small>Daily workflow</small></span><strong>GIT</strong></div>
+          <div class="floating-sheet sheet-bottom"><span class="float-icon">01</span><span><b>Network basics</b><small>IP · DNS · Ports</small></span><strong>NET</strong></div>
+          <div class="art-brand">UQVARETHI <span>TECH</span></div>
+        </div>
+        <div class="hero-grid-lines"></div>
+      </section>
+
+      <section class="welcome-strip" aria-label="Personal learning workspace">
+        <div class="welcome-person"><div class="avatar-mark" id="userAvatar">U</div><div><span class="welcome-eyebrow">YOUR KNOWLEDGE SPACE</span><h2 id="welcomeTitle">Welcome, developer.</h2></div></div>
+        <div class="welcome-stats"><div><strong id="progressCount">0</strong><span>Sheets explored</span></div><div><strong id="savedStat">0</strong><span>Saved for later</span></div><div><strong id="topicCount">08</strong><span>Core topics</span></div></div>
+      </section>
+
+      <section class="library-section" id="librarySection">
+        <div class="section-heading"><div><div class="section-kicker">THE LIBRARY</div><h2>Find your next answer.</h2><p>Search a topic, pick a skill, and open a practical reference.</p></div><button class="outline-button" id="createSheetBtn"><span>＋</span> Create a reference</button></div>
+        <div class="search-row">
+          <label class="search-field"><span class="search-glyph">⌕</span><input id="searchInput" type="search" placeholder="Search Git, Python, CSS, SQL, commands…" autocomplete="off"><kbd>/</kbd></label>
+          <select id="levelFilter" aria-label="Filter by skill level"><option value="all">All levels</option><option value="Starter">Starter</option><option value="Building">Building</option><option value="Advanced">Advanced</option></select>
+          <select id="sortFilter" aria-label="Sort cheat sheets"><option value="popular">Recommended</option><option value="az">A to Z</option><option value="recent">Recently added</option></select>
+        </div>
+        <div class="active-filters"><div id="filterChips" class="filter-chips"><button class="filter-chip active" data-category="All">All topics</button></div><span id="resultLabel">8 practical references</span></div>
+        <div class="sheet-grid" id="sheetGrid" aria-live="polite"></div>
+        <div class="no-results hidden" id="noResults"><div class="no-results-mark">⌕</div><h3>No matching cheat sheets</h3><p>Try another keyword or clear the filters to explore the full library.</p><button class="outline-button" id="clearFilters">Clear filters</button></div>
+      </section>
+
+      <section class="learning-banner">
+        <div class="learning-copy"><span class="section-kicker">LEARN BY DOING</span><h2>Don't just memorise.<br><span>Understand the pattern.</span></h2><p>Each reference is designed to help you recognise the syntax, understand the purpose, and use it in a real project.</p><button class="cta-primary" id="startLearningBtn">Open a learning path <span>↗</span></button></div>
+        <div class="learning-visual"><div class="terminal-window"><div class="terminal-head"><i></i><i></i><i></i><span>quick-practice.js</span></div><pre><b>const</b> idea = <em>'learn by building'</em>;
+
+<b>function</b> <span>makeProgress</span>(skill) {
+  <b>return</b> practice(skill);
+}
+
+<span class="terminal-comment">// small steps. real skills.</span></pre><div class="terminal-status"><span></span> READY TO BUILD</div></div><div class="learning-stamp">BUILD<br><b>SKILLS</b><br>THAT LAST.</div></div>
+      </section>
+      <footer class="page-footer"><div class="footer-brand">UQVARETHI <span>TECH</span></div><span>Practical knowledge for people who build.</span><a href="dashboard.html">Back to dashboard</a></footer>
+    </main>
+  </div>
+
+  <dialog class="sheet-dialog" id="viewerDialog"><div class="viewer-shell"><div class="viewer-top"><div><span class="viewer-kicker" id="viewerCategory">REFERENCE</span><h2 id="viewerTitle">Cheat sheet title</h2><p id="viewerMeta"></p></div><button class="close-button" id="closeViewer" aria-label="Close">×</button></div><div class="viewer-tools"><button id="viewerSave" class="viewer-action">☆ Save sheet</button><button id="viewerCopyAll" class="viewer-action">▣ Copy all</button><span class="viewer-level" id="viewerLevel">STARTER</span></div><div class="viewer-body" id="viewerBody"></div><div class="viewer-bottom"><span>UQVARETHI TECH · QUICK REFERENCE</span><button class="cta-primary" id="markExplored">Mark as explored ✓</button></div></div></dialog>
+
+  <dialog class="editor-dialog" id="editorDialog"><form id="sheetForm"><div class="editor-head"><div><span class="section-kicker">YOUR PERSONAL LIBRARY</span><h2 id="editorTitle">Create a reference</h2></div><button type="button" class="close-button" id="closeEditor" aria-label="Close">×</button></div><div class="editor-grid"><label class="full">Title<input id="sheetTitle" maxlength="120" required placeholder="e.g. Git commands I use daily"></label><label>Topic<input id="sheetCategory" maxlength="60" list="topicOptions" required placeholder="Programming"><datalist id="topicOptions"><option>Programming</option><option>Web Development</option><option>Database</option><option>Networking</option><option>Linux</option><option>DevOps</option></datalist></label><label>Technology<input id="sheetLanguage" maxlength="60" placeholder="Git, Python, CSS…"></label><label class="full">Tags<input id="sheetTags" maxlength="300" placeholder="commands, workflow, basics"></label><label class="full">Notes and code<textarea id="sheetContent" rows="12" maxlength="30000" required placeholder="Add your commands, explanations and examples…"></textarea></label></div><div class="editor-actions"><button type="button" class="plain-button" id="cancelEditor">Cancel</button><button type="submit" class="cta-primary" id="saveSheet">Save to my references</button></div></form></dialog>
+
+  <dialog class="access-dialog" id="accessDialog"><div class="access-content"><div class="access-mark">UQ</div><span class="section-kicker">MEMBERS' KNOWLEDGE STUDIO</span><h2 id="accessTitle">Your library is ready.</h2><p id="accessMessage">Sign in to your UQVARETHI TECH account to continue.</p><div class="access-price"><strong>100</strong><span>COINS</span><i>·</i><strong>7</strong><span>DAYS</span></div><p class="access-balance" id="accessBalance">Access is verified securely through your wallet.</p><div class="access-actions"><button class="cta-primary" id="accessPrimary">Continue</button><a href="dashboard.html" class="access-back">Return to dashboard</a></div></div></dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+</body>
+</html>

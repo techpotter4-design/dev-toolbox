@@ -2,114 +2,91 @@
 (() => {
   const SUPABASE_URL = 'https://xrkqcvhjbpwlimchkodo.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2';
-  const TABLE = 'cheat_sheets';
   const TOOL_ID = 'a46c1b4d-7f32-4e95-9d4b-6e82a1c5f903';
   const PRICE = 100;
   const DAYS = 7;
-  const $ = (id) => document.getElementById(id);
-  const state = { client:null, user:null, rows:[], filter:'all', category:'', busy:false, expiresAt:null, balance:null };
-  let toastTimer;
-  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const notify = (message) => { const el=$('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),3200); };
-  const dateLabel = (value) => new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(new Date(value));
-  const setConnection = (ok,message) => { $('connectionText').textContent=message; document.querySelector('.status-dot').classList.toggle('online',ok); };
-
-  async function walletState(){
-    const [wallet,unlocks]=await Promise.all([state.client.rpc('wallet_get_my_balance'),state.client.rpc('wallet_list_my_active_unlocks')]);
-    if(wallet.error) throw wallet.error; if(unlocks.error) throw unlocks.error;
-    state.balance=Number(wallet.data?.balance_available);
-    if(!Number.isFinite(state.balance)) throw new Error('Wallet returned an invalid balance.');
-    const active=(unlocks.data||[]).find(row=>row.tool_id===TOOL_ID&&row.expires_at&&Date.parse(row.expires_at)>Date.now());
-    state.expiresAt=active?.expires_at||null;
-    return !!active;
+  const $ = id => document.getElementById(id);
+  const state = { client:null, user:null, custom:[], view:'discover', category:'All', opened:null, busy:false, balance:null, expiresAt:null, saved:new Set(), explored:new Set() };
+  let installPrompt = null, toastTimer;
+  const builtIn = [
+    {id:'git-core',title:'Git essentials',category:'Version Control',language:'Git',level:'Starter',symbol:'GIT',accent:'#b6ff62',description:'The commands you need to track changes, manage branches and collaborate safely.',minutes:7,sections:[
+      ['Start a repository',`git init\ngit clone <repository-url>\ngit status\ngit add .\ngit commit -m "Describe the change"`,'Initialise a project, clone an existing repository, inspect changes, stage files and create a commit.'],
+      ['Branch workflow',`git branch\ngit switch -c feature/login\ngit switch main\ngit merge feature/login\ngit branch -d feature/login`,'Create and move between branches. Merge a completed branch, then remove it when it is no longer needed.'],
+      ['Remote collaboration',`git remote -v\ngit fetch origin\ngit pull --rebase origin main\ngit push -u origin feature/login`,'Fetch remote updates, rebase your local work and publish a branch. Review the branch and remote before pushing.'],
+      ['Undo carefully',`git restore <file>\ngit restore --staged <file>\ngit revert <commit-id>\ngit log --oneline --graph --decorate`,'Restore an unstaged file, unstage a file, or create a new commit that reverses an earlier commit.']
+    ]},
+    {id:'html-core',title:'HTML structure & forms',category:'Web Development',language:'HTML',level:'Starter',symbol:'HTML',accent:'#ff9b62',description:'Build meaningful page structure, accessible forms and clean document layouts.',minutes:8,sections:[
+      ['Document foundation',`<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Page title</title>\n</head>\n<body>\n  <main>Content</main>\n</body>\n</html>`,'Use a doctype, language, UTF-8, responsive viewport and a meaningful title. Keep primary page content inside main.'],
+      ['Semantic layout',`<header>Brand and site header</header>\n<nav aria-label="Main navigation">…</nav>\n<main>\n  <section aria-labelledby="intro-title">\n    <h1 id="intro-title">Welcome</h1>\n  </section>\n  <article>Independent content</article>\n</main>\n<footer>Site information</footer>`,'Choose elements by meaning. Use section for a thematic group and article for self-contained content.'],
+      ['Accessible form',`<form>\n  <label for="email">Email address</label>\n  <input id="email" name="email" type="email" required>\n  <button type="submit">Continue</button>\n</form>`,'Connect labels to inputs. Use the right input type and native constraints before adding custom validation.']
+    ]},
+    {id:'css-core',title:'CSS layout toolkit',category:'Web Development',language:'CSS',level:'Building',symbol:'CSS',accent:'#62b8ff',description:'Practical selectors, responsive layout patterns, spacing and visual consistency.',minutes:9,sections:[
+      ['Flexible layout',`.layout {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 1rem;\n}`,'Flexbox is useful for one-dimensional alignment and distributing items along a row or column.'],
+      ['Responsive grid',`.cards {\n  display: grid;\n  grid-template-columns: repeat(\n    auto-fit, minmax(min(100%, 15rem), 1fr)\n  );\n  gap: 1rem;\n}`,'Auto-fit lets cards wrap naturally while minmax keeps columns usable on narrow screens.'],
+      ['Useful selectors',`:root { --space: 1rem; }\n.card { padding: var(--space); }\n.card:hover { transform: translateY(-2px); }\n.card:focus-visible { outline: 2px solid currentColor; }`,'Use custom properties for shared values and focus-visible for keyboard-friendly focus states.']
+    ]},
+    {id:'js-core',title:'JavaScript everyday patterns',category:'Programming',language:'JavaScript',level:'Building',symbol:'JS',accent:'#f0d75d',description:'Modern JavaScript patterns for arrays, objects, async work and DOM interaction.',minutes:10,sections:[
+      ['Variables and functions',`const user = { name: 'Amina', active: true };\nconst greet = name => 'Hello, ' + name;`,'Use const by default, let when reassignment is required, and small functions with clear responsibilities.'],
+      ['Array operations',`const activeUsers = users\n  .filter(user => user.active)\n  .map(user => user.name);\n\nconst total = prices.reduce((sum, price) => sum + price, 0);`,'Filter selects matching items, map transforms them and reduce combines values into one result.'],
+      ['Async requests',`async function loadProfile(id) {\n  try {\n    const response = await fetch('/api/users/' + id);\n    if (!response.ok) throw new Error('Request failed');\n    return await response.json();\n  } catch (error) {\n    console.error(error);\n    throw error;\n  }\n}`,'Await promises inside async functions. Check response.ok because fetch does not reject for ordinary HTTP error statuses.']
+    ]},
+    {id:'python-core',title:'Python quick reference',category:'Programming',language:'Python',level:'Starter',symbol:'PY',accent:'#8fc9ff',description:'Readable Python patterns for data, loops, functions, files and error handling.',minutes:8,sections:[
+      ['Collections',`names = ["Amina", "Brian", "Chris"]\nprofile = {"name": "Amina", "active": True}\nunique_ids = {101, 102, 103}\n\nfor name in names:\n    print(name)`,'Lists preserve order, dictionaries map keys to values, sets store unique items and for loops iterate over values.'],
+      ['Functions',`def calculate_total(price, quantity=1):\n    if price < 0 or quantity < 0:\n        raise ValueError("Values cannot be negative")\n    return price * quantity`,'Use parameters to make functions reusable. Validate assumptions at the boundary and return a value instead of printing inside every function.'],
+      ['Files and exceptions',`from pathlib import Path\n\npath = Path("notes.txt")\ntry:\n    text = path.read_text(encoding="utf-8")\nexcept FileNotFoundError:\n    text = ""`,'Path provides cross-platform path handling. Specify an encoding and catch the specific error you can handle.']
+    ]},
+    {id:'sql-core',title:'SQL query patterns',category:'Database',language:'SQL',level:'Building',symbol:'SQL',accent:'#c49bff',description:'Select, filter, join, aggregate and safely change relational data.',minutes:9,sections:[
+      ['Read and filter',`SELECT id, name, email\nFROM users\nWHERE is_active = TRUE\nORDER BY created_at DESC\nLIMIT 20;`,'Select only the columns you need. Filter rows with WHERE, sort with ORDER BY and limit the result size.'],
+      ['Join related tables',`SELECT orders.id, users.name, orders.total\nFROM orders\nJOIN users ON users.id = orders.user_id\nWHERE orders.status = 'paid';`,'A join combines related rows using a key relationship. Make the join condition explicit to avoid accidental row multiplication.'],
+      ['Aggregate',`SELECT status, COUNT(*) AS order_count,\n       SUM(total) AS revenue\nFROM orders\nGROUP BY status\nHAVING COUNT(*) > 2;`,'GROUP BY forms groups, aggregate functions calculate values per group and HAVING filters grouped results.']
+    ]},
+    {id:'network-core',title:'Networking foundations',category:'Networking',language:'Networking',level:'Starter',symbol:'NET',accent:'#65e0c0',description:'Understand IP addresses, DNS, common ports and the first commands to diagnose a connection.',minutes:10,sections:[
+      ['Addressing basics',`IPv4 example: 192.168.1.25\nSubnet:       255.255.255.0 (/24)\nNetwork:      192.168.1.0\nBroadcast:    192.168.1.255\nUsable hosts: 192.168.1.1–192.168.1.254`,'A subnet mask separates the network portion from the host portion. The example is a common private LAN subnet.'],
+      ['Common service ports',`22   SSH\n53   DNS\n80   HTTP\n443  HTTPS\n25   SMTP\n110  POP3\n143  IMAP\n3306 MySQL\n5432 PostgreSQL`,'Ports identify services on a host. Actual exposure depends on the service configuration and firewall rules.'],
+      ['First-line diagnostics',`ping example.com\nnslookup example.com\ntraceroute example.com   # Linux/macOS\ntracert example.com       # Windows\nipconfig                  # Windows\nip addr                  # Linux`,'Check reachability, DNS resolution, route behavior and local interface configuration. A failed ping alone does not prove a host is down.']
+    ]},
+    {id:'linux-core',title:'Linux terminal essentials',category:'Linux & DevOps',language:'Bash',level:'Starter',symbol:'CLI',accent:'#ffb65f',description:'Navigate files, inspect processes, manage permissions and work confidently in a shell.',minutes:8,sections:[
+      ['Navigate and inspect',`pwd\nls -lah\ncd /path/to/project\nfind . -name "*.js"\ncat README.md\nless /var/log/syslog`,'Use pwd to locate yourself, ls to inspect files, find to search and less to read large files without dumping everything.'],
+      ['Files and permissions',`mkdir -p src/components\ncp source.txt backup.txt\nmv old-name new-name\nchmod u+x script.sh\nchown user:group file.txt`,'Check the target before destructive operations. chmod changes permission bits; chown changes ownership.'],
+      ['Processes and services',`ps aux\ntop\nkill <pid>\nsystemctl status nginx\nsystemctl restart nginx`,'Inspect a process before stopping it. Service commands require the appropriate permissions and systemd-based Linux environment.']
+    ]}
+  ];
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const keyFor = suffix => `uqvarethi-cheatsheets:${state.user?.id || 'guest'}:${suffix}`;
+  function readSet(key){try{return new Set(JSON.parse(localStorage.getItem(key)||'[]'));}catch(_){return new Set();}}
+  function persistSet(key,set){try{localStorage.setItem(key,JSON.stringify([...set]));}catch(_){notify('Your browser could not save this preference.');}}
+  function notify(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3000);}
+  function setConnection(ok){$('connectionDot').classList.toggle('online',ok);$('connectionDot').title=ok?'Connected':'Connection unavailable';}
+  function allSheets(){return [...builtIn,...state.custom.map(row=>({id:`custom-${row.id}`,dbId:row.id,title:row.title,category:row.category||'My references',language:row.language||'General',level:'My sheet',symbol:(row.language||'NOTE').slice(0,4).toUpperCase(),accent:'#b6ff62',description:(row.content||'').slice(0,115),minutes:0,custom:true,sections:[['Your reference',row.content||'','Personal reference saved to your account.']],tags:row.tags||[]}))];}
+  function categories(){return ['All',...new Set(allSheets().map(s=>s.category))];}
+  function filteredSheets(){const q=$('searchInput').value.trim().toLowerCase(),level=$('levelFilter').value,sort=$('sortFilter').value;let rows=allSheets();if(state.view==='saved')rows=rows.filter(s=>state.saved.has(s.id));if(state.view==='my-sheets')rows=rows.filter(s=>s.custom);if(state.category!=='All')rows=rows.filter(s=>s.category===state.category);if(level!=='all')rows=rows.filter(s=>s.level===level);if(q)rows=rows.filter(s=>[s.title,s.category,s.language,s.description,...(s.tags||[]),...(s.sections||[]).map(x=>x.join(' '))].join(' ').toLowerCase().includes(q));if(sort==='az')rows.sort((a,b)=>a.title.localeCompare(b.title));if(sort==='recent')rows.sort((a,b)=>(b.custom?1:0)-(a.custom?1:0));return rows;}
+  function render(){const rows=filteredSheets();$('sheetGrid').innerHTML=rows.map(s=>`<article class="sheet-card" data-open="${escapeHtml(s.id)}" style="--accent:${s.accent}"><button class="card-save ${state.saved.has(s.id)?'saved':''}" data-save="${escapeHtml(s.id)}" aria-label="${state.saved.has(s.id)?'Remove saved sheet':'Save sheet'}">${state.saved.has(s.id)?'★':'☆'}</button><div class="card-head"><span class="topic-badge">${escapeHtml(s.category.toUpperCase())}</span><span class="level-badge">${escapeHtml(s.level)}</span></div><div class="card-symbol">${escapeHtml(s.symbol)}</div><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.description)}</p><div class="card-footer"><span>${escapeHtml(s.language)}${s.minutes?` · ${s.minutes} min`:''}</span><strong>OPEN REFERENCE ↗</strong></div></article>`).join('');$('sheetGrid').classList.toggle('hidden',rows.length===0);$('noResults').classList.toggle('hidden',rows.length!==0);$('resultLabel').textContent=`${rows.length} ${rows.length===1?'reference':'references'}`;$('allCount').textContent=String(builtIn.length+state.custom.length).padStart(2,'0');$('savedCount').textContent=state.saved.size;$('mineCount').textContent=state.custom.length;$('savedStat').textContent=state.saved.size;$('progressCount').textContent=state.explored.size;$('topicCount').textContent=String(categories().length-1).padStart(2,'0');renderCategories();}
+  function renderCategories(){const list=categories();$('categoryNav').innerHTML=list.map(c=>`<button class="category-link ${state.category===c?'active':''}" data-category="${escapeHtml(c)}"><span class="category-dot"></span>${escapeHtml(c==='All'?'All topics':c)}</button>`).join('');$('filterChips').innerHTML=list.map(c=>`<button class="filter-chip ${state.category===c?'active':''}" data-category="${escapeHtml(c)}">${escapeHtml(c==='All'?'All topics':c)}</button>`).join('');}
+  function selectView(view){state.view=view;state.category='All';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('searchInput').value='';$('levelFilter').value='all';render();$('librarySection').scrollIntoView({behavior:'smooth',block:'start'});}
+  function openViewer(sheet){if(!sheet)return;state.opened=sheet; $('viewerCategory').textContent=sheet.category.toUpperCase();$('viewerTitle').textContent=sheet.title;$('viewerMeta').textContent=`${sheet.language} · ${sheet.level}${sheet.minutes?` · ${sheet.minutes} minute read`:''}`;$('viewerLevel').textContent=sheet.level.toUpperCase();$('viewerSave').textContent=state.saved.has(sheet.id)?'★ Saved':'☆ Save sheet';$('viewerBody').innerHTML=sheet.sections.map((section,i)=>`<section class="reference-block"><div class="reference-head"><span>${i+1}. ${escapeHtml(section[0])}</span><button class="copy-code" data-copy="${i}">Copy code</button></div><pre><code>${escapeHtml(section[1])}</code></pre><p class="reference-explain">${escapeHtml(section[2]||'')}</p></section>`).join('');$('viewerDialog').showModal();}
+  async function copyText(text){try{await navigator.clipboard.writeText(text);notify('Copied to clipboard.');}catch(_){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();notify(ok?'Copied to clipboard.':'Copy was blocked by your browser.');}}
+  function toggleSaved(id){if(state.saved.has(id))state.saved.delete(id);else state.saved.add(id);persistSet(keyFor('saved'),state.saved);render();if(state.opened?.id===id)$('viewerSave').textContent=state.saved.has(id)?'★ Saved':'☆ Save sheet';}
+  function markExplored(){if(!state.opened)return;state.explored.add(state.opened.id);persistSet(keyFor('explored'),state.explored);render();$('viewerDialog').close();notify('Added to your explored list. Keep building your skills.');}
+  function showEditor(){if(!state.user)return notify('Sign in to save your own references.');$('sheetForm').reset();$('editorTitle').textContent='Create a reference';$('editorDialog').showModal();}
+  async function saveCustom(event){event.preventDefault();if(!state.user||!state.client)return notify('Sign in is required to save a reference.');const title=$('sheetTitle').value.trim(),content=$('sheetContent').value.trim();if(!title||!content)return notify('Add a title and some reference content first.');const payload={user_id:state.user.id,title,category:$('sheetCategory').value.trim()||'General',language:$('sheetLanguage').value.trim()||'General',content,tags:$('sheetTags').value.split(',').map(t=>t.trim()).filter(Boolean).slice(0,20),is_favorite:false};const btn=$('saveSheet');btn.disabled=true;btn.textContent='Saving…';try{const {error}=await state.client.from('cheat_sheets').insert(payload);if(error)throw error;await loadCustom();$('editorDialog').close();selectView('my-sheets');notify('Your reference has been saved.');}catch(error){notify(error.message||'Could not save your reference.');}finally{btn.disabled=false;btn.textContent='Save to my references';}}
+  async function loadCustom(){if(!state.client||!state.user)return;const {data,error}=await state.client.from('cheat_sheets').select('id,title,category,language,content,tags,is_favorite,created_at,updated_at').order('updated_at',{ascending:false}).limit(300);if(error)throw error;state.custom=data||[];}
+  async function checkAccess(){const [wallet,unlocks]=await Promise.all([state.client.rpc('wallet_get_my_balance'),state.client.rpc('wallet_list_my_active_unlocks')]);if(wallet.error)throw wallet.error;if(unlocks.error)throw unlocks.error;state.balance=Number(wallet.data?.balance_available);if(!Number.isFinite(state.balance))throw new Error('Wallet balance could not be read.');const active=(unlocks.data||[]).find(row=>row.tool_id===TOOL_ID&&row.expires_at&&Date.parse(row.expires_at)>Date.now());state.expiresAt=active?.expires_at||null;return !!active;}
+  function showAccessGate(title,message,canUnlock=false){
+    $('accessTitle').textContent=title;
+    $('accessMessage').textContent=message;
+    $('accessBalance').textContent=state.balance===null?'Sign in to verify your wallet and access.':`Available balance: ${state.balance} coins`;
+    const button=$('accessPrimary');
+    button.textContent=canUnlock?'Unlock for 100 coins':(state.user?'Get coins':'Sign in');
+    button.onclick=async()=>{
+      if(!state.user){location.href='index.html';return;}
+      if(!canUnlock){location.href='wallet.html';return;}
+      button.disabled=true;button.textContent='Unlocking…';
+      try{const {data,error}=await state.client.rpc('wallet_unlock_tool',{p_tool_id:TOOL_ID});if(error)throw error;if(!data?.success)throw new Error(data?.message||'The wallet did not approve this unlock.');await loadCustom();document.body.classList.remove('access-pending');$('accessDialog').close();setConnection(true);render();notify('Cheat Sheets unlocked for seven days.');}
+      catch(error){notify(error.message||'Unlock could not be completed. No coins were charged unless the server confirmed it.');button.disabled=false;button.textContent='Try again';}
+    };
+    if(!$('accessDialog').open)$('accessDialog').showModal();
   }
-  function showGate(message){
-    $('libraryContent').classList.add('hidden'); $('accessGate').classList.remove('hidden');
-    $('gateMessage').textContent=message||'Unlock the private developer reference library to continue.';
-    $('gateBalance').textContent=state.balance===null?'Wallet balance unavailable':`Wallet balance: ${state.balance} coins`;
-    $('unlockAccess').textContent=state.balance>=PRICE?'Unlock for 100 coins':'Get coins to unlock';
-    $('unlockAccess').disabled=false;
-  }
-  function showLibrary(){ $('accessGate').classList.add('hidden'); $('libraryContent').classList.remove('hidden'); }
-  function filteredRows(){
-    const q=$('searchInput').value.trim().toLowerCase(),lang=$('languageFilter').value,sort=$('sortSelect').value;
-    let rows=state.rows.filter(r=>state.filter!=='favorites'||r.is_favorite);
-    if(state.category) rows=rows.filter(r=>r.category===state.category);
-    if(lang) rows=rows.filter(r=>r.language===lang);
-    if(q) rows=rows.filter(r=>[r.title,r.category,r.language,r.content,...(r.tags||[])].join(' ').toLowerCase().includes(q));
-    rows.sort((a,b)=>sort==='title'?a.title.localeCompare(b.title):sort==='created'?new Date(b.created_at)-new Date(a.created_at):new Date(b.updated_at)-new Date(a.updated_at));
-    return rows;
-  }
-  function render(){
-    const rows=filteredRows(),grid=$('sheetGrid');
-    $('allCount').textContent=state.rows.length; $('favCount').textContent=state.rows.filter(r=>r.is_favorite).length; $('resultCount').textContent=rows.length;
-    const categories=[...new Set(state.rows.map(r=>r.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-    $('categoryNav').innerHTML=categories.length?categories.map(c=>`<button class="nav-item ${state.category===c?'active':''}" data-category="${escapeHtml(c)}"><span>⌁</span>${escapeHtml(c)}</button>`).join(''):'<span class="side-hint">Your categories appear here.</span>';
-    grid.innerHTML=rows.map(r=>`<article class="sheet-card" data-open="${r.id}"><div class="card-top"><span class="pill">${escapeHtml(r.language)}</span><button class="star ${r.is_favorite?'on':''}" data-star="${r.id}" title="Toggle favorite" aria-label="Toggle favorite">${r.is_favorite?'★':'☆'}</button></div><h3>${escapeHtml(r.title)}</h3><div class="preview">${escapeHtml(r.content.slice(0,260))}</div><div class="tag-list">${(r.tags||[]).slice(0,3).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div><div class="card-bottom"><span>${escapeHtml(r.category)}</span><span>Updated ${dateLabel(r.updated_at)}</span></div></article>`).join('');
-    const empty=$('emptyState'); empty.classList.toggle('hidden',rows.length!==0); grid.classList.toggle('hidden',rows.length===0);
-    if(!state.rows.length){$('emptyTitle').textContent='Build your reference library';$('emptyText').textContent='Save commands, syntax patterns, configuration notes and troubleshooting steps in one searchable place.';$('emptyCreate').textContent='Create your first cheat sheet';}
-    else{$('emptyTitle').textContent='No matching references';$('emptyText').textContent='Try a different search term or clear the selected filters.';$('emptyCreate').textContent='Create a cheat sheet';}
-  }
-  async function load(){
-    if(!state.user) throw new Error('Sign in to your DevToolsBox account first.');
-    const {data,error}=await state.client.from(TABLE).select('id,title,category,language,content,tags,is_favorite,created_at,updated_at').order('updated_at',{ascending:false}).limit(500);
-    if(error) throw error; state.rows=data||[]; render();
-  }
-  async function refreshAccess(){
-    const active=await walletState();
-    if(!active){state.rows=[];showGate('This feature requires 100 coins for 7 days of access.');return false;}
-    await load(); showLibrary();
-    $('gateBalance').textContent='';
-    return true;
-  }
-  async function unlock(){
-    if(state.busy)return; state.busy=true; $('unlockAccess').disabled=true; $('unlockAccess').textContent='Unlocking…';
-    try{
-      const {data,error}=await state.client.rpc('wallet_unlock_tool',{p_tool_id:TOOL_ID});
-      if(error)throw error;
-      if(!data?.success){if(data?.insufficient_coins)throw new Error(`Insufficient coins. Required: ${data.required}; available: ${data.balance}.`);throw new Error(data?.message||'Unlock was not approved.');}
-      await refreshAccess();
-      notify(data.already_unlocked?'Cheat Sheets access is already active.':'Cheat Sheets unlocked for 7 days.');
-    }catch(e){notify(e.message||'Could not unlock Cheat Sheets.');try{await walletState();}catch(_){}showGate(e.message);}
-    finally{state.busy=false;if(!$('accessGate').classList.contains('hidden')){$('unlockAccess').disabled=false;$('unlockAccess').textContent=state.balance>=PRICE?'Unlock for 100 coins':'Get coins to unlock';}}
-  }
-  function openEditor(row=null){
-    $('sheetForm').reset(); $('sheetId').value=row?.id||''; $('dialogTitle').textContent=row?'Edit cheat sheet':'New cheat sheet';
-    $('titleInput').value=row?.title||''; $('categoryInput').value=row?.category||'General'; $('languageInput').value=row?.language||'General'; $('tagsInput').value=(row?.tags||[]).join(', '); $('contentInput').value=row?.content||''; $('favoriteInput').checked=!!row?.is_favorite;
-    $('deleteSheet').classList.toggle('hidden',!row); $('sheetDialog').showModal(); $('titleInput').focus();
-  }
-  async function save(event){
-    event.preventDefault(); if(state.busy)return; if(!state.user)return notify('Sign in is required.');
-    const title=$('titleInput').value.trim(),content=$('contentInput').value.trim(); if(!title||!content)return notify('Title and content are required.');
-    const payload={user_id:state.user.id,title,category:$('categoryInput').value.trim()||'General',language:$('languageInput').value,tags:$('tagsInput').value.split(',').map(t=>t.trim()).filter(Boolean).slice(0,20),content,is_favorite:$('favoriteInput').checked};
-    state.busy=true; $('saveSheet').disabled=true; $('saveSheet').textContent='Saving…';
-    try{const id=$('sheetId').value;const query=id?state.client.from(TABLE).update(payload).eq('id',id).eq('user_id',state.user.id):state.client.from(TABLE).insert(payload);const {error}=await query;if(error)throw error;$('sheetDialog').close();await load();notify(id?'Cheat sheet updated.':'Cheat sheet saved to your account.');}
-    catch(e){notify(e.message||'Could not save this cheat sheet.');}
-    finally{state.busy=false;$('saveSheet').disabled=false;$('saveSheet').textContent='Save reference';}
-  }
-  async function toggleFavorite(id){const row=state.rows.find(x=>x.id===id);if(!row)return;const {error}=await state.client.from(TABLE).update({is_favorite:!row.is_favorite}).eq('id',id).eq('user_id',state.user.id);if(error)return notify(error.message);await load();}
-  async function removeCurrent(){const id=$('sheetId').value;if(!id||!confirm('Delete this cheat sheet permanently?'))return;const {error}=await state.client.from(TABLE).delete().eq('id',id).eq('user_id',state.user.id);if(error)return notify(error.message);$('sheetDialog').close();await load();notify('Cheat sheet deleted.');}
-  function wire(){
-    $('unlockAccess').addEventListener('click',unlock);
-    $('newSheet').addEventListener('click',()=>openEditor());$('emptyCreate').addEventListener('click',()=>openEditor());$('closeDialog').addEventListener('click',()=>$('sheetDialog').close());$('cancelDialog').addEventListener('click',()=>$('sheetDialog').close());$('sheetForm').addEventListener('submit',save);$('deleteSheet').addEventListener('click',removeCurrent);
-    ['searchInput','languageFilter','sortSelect'].forEach(id=>$(id).addEventListener(id==='searchInput'?'input':'change',render));
-    document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{state.filter=btn.dataset.filter;state.category='';document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===btn));render();}));
-    $('categoryNav').addEventListener('click',e=>{const btn=e.target.closest('[data-category]');if(!btn)return;state.category=btn.dataset.category;state.filter='all';document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));render();});
-    $('sheetGrid').addEventListener('click',e=>{const star=e.target.closest('[data-star]');if(star){e.stopPropagation();toggleFavorite(star.dataset.star);return;}const card=e.target.closest('[data-open]');if(card)openEditor(state.rows.find(r=>r.id===card.dataset.open));});
-    document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();$('searchInput').focus();}});
-  }
-  async function init(){
-    wire();
-    try{
-      if(!window.supabase?.createClient)throw new Error('Supabase client library did not load.');
-      state.client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sb-xrkqcvhjbpwlimchkodo-auth-token'}});
-      const {data:{user},error}=await state.client.auth.getUser();if(error||!user)throw new Error('Please sign in to DevToolsBox first, then reopen Cheat Sheets.');
-      state.user=user;await refreshAccess();setConnection(true,state.expiresAt?'Access active':'Unlock required');
-      state.client.auth.onAuthStateChange((_event,session)=>{
-        if(!session?.user){state.user=null;state.rows=[];showGate('Sign in to your DevToolsBox account to continue.');setConnection(false,'Sign in required');}
-        else if(session.user.id!==state.user?.id){state.user=session.user;refreshAccess().catch(e=>{showGate(e.message);notify(e.message);});}
-      });
-    }catch(e){setConnection(false,'Access check unavailable');showGate(e.message);notify(e.message);}
-  }
-  document.addEventListener('DOMContentLoaded',init);
+  async function initAccount(){try{if(!window.supabase?.createClient)throw new Error('The secure account service did not load. Check your connection and reopen the page.');state.client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sb-xrkqcvhjbpwlimchkodo-auth-token'}});const {data:{user},error}=await state.client.auth.getUser();if(error)throw error;if(!user){showAccessGate('Sign in to continue.','Your personal references and learning activity are available after you sign in.');return;}state.user=user;state.saved=readSet(keyFor('saved'));state.explored=readSet(keyFor('explored'));const active=await checkAccess();if(!active){showAccessGate('Unlock your knowledge studio.',`Cheat Sheets access costs ${PRICE} coins for ${DAYS} days. Your balance is ${state.balance} coins.`,state.balance>=PRICE);return;}await loadCustom();document.body.classList.remove('access-pending');setConnection(true);const name=user.user_metadata?.full_name||user.user_metadata?.name||user.email?.split('@')[0]||'developer';$('welcomeTitle').textContent=`Welcome back, ${name.split(' ')[0]}.`;$('userAvatar').textContent=(name.trim()[0]||'U').toUpperCase();render();}catch(error){setConnection(false);showAccessGate('We could not verify access.',error.message||'The secure access check failed. Please try again.');}}
+  function wire(){document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>selectView(b.dataset.view)));$('categoryNav').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b){state.category=b.dataset.category;render();}});$('filterChips').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b){state.category=b.dataset.category;render();}});$('sheetGrid').addEventListener('click',e=>{const save=e.target.closest('[data-save]');if(save){e.stopPropagation();toggleSaved(save.dataset.save);return;}const card=e.target.closest('[data-open]');if(card)openViewer(allSheets().find(s=>s.id===card.dataset.open));});$('searchInput').addEventListener('input',render);$('levelFilter').addEventListener('change',render);$('sortFilter').addEventListener('change',render);$('clearFilters').addEventListener('click',()=>{state.category='All';state.view='discover';$('searchInput').value='';$('levelFilter').value='all';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='discover'));render();});$('exploreBtn').addEventListener('click',()=>$('librarySection').scrollIntoView({behavior:'smooth'}));$('startLearningBtn').addEventListener('click',()=>openViewer(builtIn.find(s=>s.id==='js-core')));$('randomBtn').addEventListener('click',()=>{const items=builtIn;openViewer(items[Math.floor(Math.random()*items.length)]);});$('createSheetBtn').addEventListener('click',showEditor);$('closeEditor').addEventListener('click',()=>$('editorDialog').close());$('cancelEditor').addEventListener('click',()=>$('editorDialog').close());$('sheetForm').addEventListener('submit',saveCustom);$('closeViewer').addEventListener('click',()=>$('viewerDialog').close());$('viewerSave').addEventListener('click',()=>state.opened&&toggleSaved(state.opened.id));$('viewerCopyAll').addEventListener('click',()=>state.opened&&copyText(state.opened.sections.map(s=>`${s[0]}\n${s[1]}\n${s[2]||''}`).join('\n\n')));$('viewerBody').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b&&state.opened){const section=state.opened.sections[Number(b.dataset.copy)];if(section)copyText(section[1]);}});$('markExplored').addEventListener('click',markExplored);$('mobileMenu').addEventListener('click',()=>{$('sidebar').classList.add('open');$('mobileOverlay').classList.add('show');});$('mobileOverlay').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('mobileOverlay').classList.remove('show');});document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();$('searchInput').focus();}});}
+  document.addEventListener('DOMContentLoaded',()=>{wire();initAccount();});
 })();
