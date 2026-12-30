@@ -326,9 +326,10 @@
         measurementTargets: ["https://speed.cloudflare.com"],
         // A 60-second ceiling prevents a test from hanging indefinitely.
         abortTestDuration: 60000,
-        // Keep download-loaded latency, but skip the extra upload-loaded
-        // request that produced the reported __down?during=upload failure.
-        measureDownloadLoadedLatency: true,
+        // Skip both optional loaded-latency checks. The reported failure
+        // came from Cloudflare's extra loaded-latency request, not the
+        // core download, upload, or idle-latency measurements.
+        measureDownloadLoadedLatency: false,
         measureUploadLoadedLatency: false
       });
       state.engine = engine;
