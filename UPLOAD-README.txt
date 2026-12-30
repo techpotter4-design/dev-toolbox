@@ -1,54 +1,63 @@
-UQVARETHI TECH — REGEX DOJO V2
-================================
+UQVARETHI TECH — ERROR EXPLAINER V2
+==================================
 
-REPLACEMENT FILES
-- tool-regex.html
-- tool-regex.css
-- tool-regex.js
-- uqvarethi-mascot.png
+REPLACE / ADD THESE FILES IN THE DEV-TOOLBOX REPOSITORY ROOT:
+  tool-errors.html             (replace)
+  tool-errors.css              (replace)
+  tool-errors.js               (replace)
+  tool-errors-backend.js       (replace)
+  tool-errors-engine.js        (new)
+  uqvarethi-mascot.png         (new)
 
-ROOT FILE DEPENDENCIES (KEEP THESE EXISTING FILES)
-- dashboard.html
-- terms.html
-- privacy-policy.html
-- wallet.html
-- login.html
-- pwa.js
-- sw.js
-- manifest.webmanifest
-- The existing Supabase project and wallet RPC functions.
+KEEP THESE EXISTING ROOT FILES:
+  dashboard.html
+  terms.html
+  privacy-policy.html
+  pwa.js
+  sw.js
+  manifest.webmanifest
 
-UPLOAD
-1. Upload the four replacement files to the repository root.
-2. Replace the existing tool-regex.html, tool-regex.css and tool-regex.js.
-3. Upload uqvarethi-mascot.png to the root. The landing page and access gate both use it.
-4. Keep pwa.js, sw.js and manifest.webmanifest. The page loads the existing pwa.js install control.
-5. Open tool-regex.html from the live site and test access with an account that has an active pass.
+The page links to dashboard.html, terms.html, privacy-policy.html and community.html.
+It loads the existing pwa.js installation flow. The install button appears only when
+an install prompt is available (or manual iOS Safari instructions are applicable),
+and is hidden for installed app mode.
 
-ACCESS CONTRACT PRESERVED
-- Supabase project URL and publishable key are the current values supplied for DevToolbox.
-- Tool UUID: 3f8a82e6-8eae-41a6-bc06-ab96d32c5274
-- Unlock RPC: wallet_unlock_tool({ p_tool_id })
-- Active unlock RPC: wallet_list_my_active_unlocks()
-- Balance RPC: wallet_get_my_balance()
-- Price: 100 coins / 7 days.
-- No coins are deducted by the access check. Deduction occurs only when the user explicitly presses Unlock.
-- The page does not poll the wallet while the workspace is open. A short session cache avoids repeated checks during the same visit.
+IMPORTANT IMPLEMENTATION NOTES
+------------------------------
+1. Supabase URL, publishable key, Code Explainer tool UUID, wallet RPC names and
+   report-history table are retained from the current repository implementation.
+2. Access is checked at page start, on auth changes, and when the page becomes visible.
+   There is no 60-second wallet polling while a user is actively working.
+3. The AI flow retains explicit single-submission consent. The backend adapter now
+   forwards the user's observed error and intent as optional context to the existing
+   code-explainer Edge Function. The Edge Function must be checked to ensure it accepts
+   and uses these optional fields; unknown JSON fields may simply be ignored.
+4. Local analysis is parser-backed for JavaScript/JSX, TypeScript (including a limited
+   in-memory compiler check), Python grammar, JSON, HTML DOM parsing and CSS parsing.
+   Java/C++ currently receive heuristic checks only; no native compiler is bundled.
+5. Runtime sandbox supports JavaScript and HTML only. It uses a sandboxed iframe with
+   a restrictive CSP, no same-origin access and no network connections, plus a 4-second
+   stop timer. Browser sandboxing is defense-in-depth, not a guarantee against every
+   hostile payload. Do not treat it as a substitute for a disposable server/container.
+6. The analyzer intentionally reports coverage and limitations. It does not claim to
+   prove code is correct, secure, or free of bugs. HTML DOMParser repairs some markup;
+   Python parsing is grammar-only; TypeScript checking uses no project tsconfig or
+   external dependency declarations.
+7. External parser packages are loaded from esm.sh on demand. First use requires an
+   internet connection. If they fail to load, the report clearly states the limitation.
+8. No analytics token was added. Enable Cloudflare Web Analytics in the Cloudflare
+   dashboard for the Workers/Pages deployment. Do not invent or reuse a token.
 
-MOBILE AND APP BEHAVIOUR
-- Mobile-first stacked layout and a fixed/sticky in-page tool switcher.
-- Switching sections uses client-side state; it does not reload the document.
-- Pattern execution runs inside a Web Worker with a timeout, so an expensive regex is less likely to freeze the main interface.
-- Input is capped at 50,000 characters and match output at 5,000 results for mobile stability.
-- Pattern snapshots and test cases are stored locally in this browser. They are not synced to an account.
-- Dashboard, Terms & Conditions, Privacy Policy and Support links are included.
-- The install control uses the existing PWA script and appears only when installation is available (or Safari provides its manual add-to-home-screen flow).
+DEPLOYMENT CHECKLIST
+--------------------
+- Upload all six files to repository root, preserving exact filenames.
+- Confirm the existing code-explainer Edge Function is deployed and the wallet RPCs
+  still return the same response contract.
+- Test guest, signed-in locked, insufficient coins, successful unlock, active pass,
+  expired pass, AI consent accepted/cancelled, report save, and mobile install prompt.
+- Test JavaScript syntax errors, TypeScript type errors, Python indentation errors,
+  malformed JSON, malformed CSS, HTML accessibility signals and runtime exceptions.
+- Confirm terms/privacy links open correctly and dashboard link returns to dashboard.
+- Test on a real Android phone and a desktop browser before announcing paid availability.
 
-TRAFFIC ANALYTICS
-The current repository does not expose a verified analytics property ID, Cloudflare Web Analytics token, or analytics event table. This build does not invent one or send visitor data to an unconfigured third party. To activate site-wide traffic reporting, enable Cloudflare Web Analytics for the deployed Worker/site (or provide the chosen analytics property ID) and add its official beacon snippet to the shared site shell. The app's in-page interactions are ready to be instrumented once the destination is configured.
-
-LEGAL
-The page links to the repository's existing terms.html and privacy-policy.html. Review those policies to ensure they accurately describe local browser storage, analytics choices, and the Network Lab / Regex Dojo subscription terms.
-
-VALIDATION
-JavaScript syntax and HTML structure were checked locally. Live Supabase unlock and payment deduction were not executed as part of this file build.
+No live Supabase unlock or deployed-site test was performed while creating this package.
