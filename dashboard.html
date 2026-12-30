@@ -1,38 +1,215 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08131f">
-<meta name="description" content="Your DEV TOOLBOX developer workspace."><title>DEV TOOLBOX | Dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="dashboard.css"><link rel="manifest" href="/manifest.webmanifest"></head><body>
-<div class="app-shell"><div class="drawer-scrim" id="drawerScrim"></div>
-<aside class="sidebar" id="sidebar" aria-label="Main navigation">
-<a class="brand" href="dashboard.html"><span class="brand-mark">&lt;/&gt;</span><span class="brand-name">DEV<span>TOOLBOX</span><small>YOUR DEVELOPER SPACE</small></span></a>
-<div class="sidebar-label">WORKSPACE</div><nav class="side-links">
-<a class="side-link active" href="dashboard.html" aria-current="page"><i data-lucide="house"></i><span>Home</span></a><a class="side-link" href="#tool-library"><i data-lucide="grid-2x2"></i><span>All tools</span></a><a class="side-link" href="anonymous.html"><i data-lucide="bot"></i><span>AI assistant</span></a><a class="side-link" href="challenges.html"><i data-lucide="trophy"></i><span>Challenges</span></a><a class="side-link" href="community.html"><i data-lucide="messages-square"></i><span>Community</span></a></nav>
-<div class="sidebar-label side-label-spaced">DEVELOPER TOOLS</div><nav class="side-links">
-<a class="side-link" href="tool-bughunt.html"><i data-lucide="bug"></i><span>Bug Hunt</span></a><a class="side-link" href="tool-errors.html"><i data-lucide="scan-search"></i><span>Error Explainer</span></a><a class="side-link" href="tool-regex.html"><i data-lucide="regex"></i><span>Regex Dojo</span></a><a class="side-link" href="network-lab.html"><i data-lucide="network"></i><span>Network Lab</span></a><a class="side-link" href="tool-speed.html"><i data-lucide="gauge"></i><span>Speed Tester</span></a><a class="side-link" href="github-arena.html"><i data-lucide="git-branch"></i><span>Git Practice Arena</span></a><a class="side-link" href="cheat-sheets.html"><i data-lucide="book-open"></i><span>Cheat Sheets</span></a></nav>
-<div class="sidebar-bottom"><a class="side-link" href="policies.html"><i data-lucide="shield-check"></i><span>Policies &amp; help</span></a><button class="signout-link" id="signOutButton"><i data-lucide="log-out"></i><span>Sign out</span></button><div class="sidebar-foot">POTTER TECH CREATION <span>•</span> DEV TOOLBOX</div></div></aside>
-<main class="main-area"><header class="topbar"><div class="topbar-left"><button class="icon-btn menu-btn" id="menuButton" aria-label="Open menu" aria-expanded="false"><i data-lucide="menu"></i></button><div class="page-context"><span class="context-dot"></span>MY WORKSPACE</div></div>
-<div class="topbar-actions"><form class="top-search" id="searchForm" role="search"><i data-lucide="search"></i><input id="globalSearch" type="search" placeholder="Search tools..." aria-label="Search tools"><button type="button" id="closeSearch" aria-label="Close search"><i data-lucide="x"></i></button></form><button class="icon-btn search-toggle" id="searchToggle" aria-label="Open search"><i data-lucide="search"></i></button>
-<a class="wallet-chip" href="wallet.html" aria-label="Open wallet"><span class="wallet-chip-icon"><i data-lucide="wallet"></i></span><span class="wallet-chip-copy"><small>YOUR BALANCE</small><strong id="headerBalance">Loading…</strong></span><span class="coin-label">COINS</span></a>
-<a class="icon-btn notification-btn" href="notifications.html" aria-label="Notifications"><i data-lucide="bell"></i><span class="notification-dot" id="notificationDot" hidden></span></a></div></header>
-<div class="page-content"><section class="welcome-block"><div><p class="eyebrow">YOUR PERSONAL DEVELOPER WORKSPACE</p><h1>Good to see you<span id="welcomeName">!</span></h1><p class="welcome-subtitle">Build, test, debug and keep improving. Your work starts here.</p></div><div class="welcome-date"><i data-lucide="calendar-days"></i><span id="dateStamp">TODAY</span></div></section>
-<section class="quick-stats" aria-label="Your activity overview">
-<article class="stat-card"><span class="stat-icon purple"><i data-lucide="message-circle"></i></span><div><small>AI QUESTIONS</small><strong id="aiQuestions">—</strong><span>Questions submitted</span></div></article>
-<article class="stat-card"><span class="stat-icon blue"><i data-lucide="bug"></i></span><div><small>BUG HUNT SCANS</small><strong id="bugScans">—</strong><span>Files scanned</span></div></article>
-<article class="stat-card"><span class="stat-icon teal"><i data-lucide="code-2"></i></span><div><small>CODE EXPLANATIONS</small><strong id="codeReports">—</strong><span>Reports created</span></div></article>
-<article class="stat-card"><span class="stat-icon amber"><i data-lucide="messages-square"></i></span><div><small>COMMUNITY MESSAGES</small><strong id="communityMessages">—</strong><span>Messages sent</span></div></article></section>
-<section class="wallet-overview"><div class="wallet-main"><div class="wallet-heading"><span class="wallet-large-icon"><i data-lucide="wallet"></i></span><div><p class="eyebrow">AVAILABLE COINS</p><small>Your current spendable balance</small></div></div><div class="balance-line"><strong id="mainBalance">Loading…</strong><span>COINS</span></div><div class="wallet-actions"><a class="primary-btn" href="wallet.html">Manage wallet <i data-lucide="arrow-up-right"></i></a><a class="secondary-btn" href="buy.html">Get more coins <i data-lucide="plus"></i></a></div></div>
-<div class="wallet-side"><div><span>Total received</span><strong id="totalReceived">—</strong></div><div><span>Total spent</span><strong id="totalSpent">—</strong></div><p id="walletStatus">Wallet balance is securely retrieved from your account.</p></div></section>
-<section class="tools-section" id="tool-library"><div class="section-heading"><div><p class="eyebrow">YOUR TOOLKIT</p><h2>Pick up where you left off</h2><p>Open a tool and get straight to work.</p></div><span class="tool-count">7 TOOLS</span></div>
-<div class="tool-grid" id="toolGrid">
-<a class="tool-card" href="tool-bughunt.html" data-search="bug hunt debugging code scan javascript python"><span class="tool-icon"><i data-lucide="bug"></i></span><span class="tool-arrow"><i data-lucide="arrow-up-right"></i></span><h3>Bug Hunt</h3><p>Scan code and investigate potential defects.</p><small>DEBUGGING</small></a>
-<a class="tool-card" href="tool-errors.html" data-search="error explainer exception stack trace troubleshooting"><span class="tool-icon"><i data-lucide="scan-search"></i></span><span class="tool-arrow"><i data-lucide="arrow-up-right"></i></span><h3>Error Explainer</h3><p>Understand errors and find practical fixes.</p><small>DIAGNOSTICS</small></a>
-<a class="tool-card" href="tool-regex.html" data-search="regex dojo regular expression pattern"><span class="tool-icon"><i data-lucide="regex"></i></span><span class="tool-arrow"><i data-lucide="arrow-up-right"></i></span><h3>Regex Dojo</h3><p>Build and test regular-expression patterns.</p><small>DEVELOPMENT</small></a>
-<a class="tool-card" href="network-lab.html" data-search="network lab ip subnet routing networking"><span class="tool-icon"><i data-lucide="network"></i></span><span class="tool-arrow"><i data-lucide="arrow-up-right"></i></span><h3>Network Lab</h3><p>Practice networking and guided diagnostics.</p><small>NETWORKING</small></a>
-<a class="tool-card" href="tool-speed.html" data-search="speed tester internet ping latency download upload"><span class="tool-icon"><i data-lucide="gauge"></i></span><span class="tool-arrow"><i data-lucide="arrow-up-right"></i></span><h3>Speed Tester</h3><p>Check connection speed and latency.</p><small>DIAGNOSTICS</small></a>
-<a class="tool-card" href="github-arena.html" data-search="git practice arena version control branches commits"><span class="tool-icon"><i data-lucide="git-branch"></i></span><span class="tool-arrow"><i data-lucide="arrow-up-right"></i></span><h3>Git Practice Arena</h3><p>Practice commits, branches and workflows.</p><small>VERSION CONTROL</small></a>
-<a class="tool-card" href="cheat-sheets.html" data-search="cheat sheets reference commands syntax"><span class="tool-icon"><i data-lucide="book-open"></i></span><span class="tool-arrow"><i data-lucide="arrow-up-right"></i></span><h3>Cheat Sheets</h3><p>Find quick references for common tasks.</p><small>REFERENCE</small></a></div><p class="no-results" id="noResults" hidden>No matching tools. Try a different search.</p></section>
-<section class="bottom-grid"><a class="feature-card" href="anonymous.html"><span class="feature-icon"><i data-lucide="bot"></i></span><div><p class="eyebrow">AI SUPPORT</p><h3>Ask Anonymous</h3><p>Get explanations, work through errors and explore technical ideas.</p><span class="feature-link">Open AI assistant <i data-lucide="arrow-right"></i></span></div></a><a class="feature-card challenge-feature" href="challenges.html"><span class="feature-icon"><i data-lucide="trophy"></i></span><div><p class="eyebrow">DAILY PRACTICE</p><h3>Take a challenge</h3><p>Test your knowledge and build consistency through practice.</p><span class="feature-link">Go to challenges <i data-lucide="arrow-right"></i></span></div></a></section>
-<footer class="page-footer"><span>© <span id="year"></span> Potter Tech Creation</span><span>DEV TOOLBOX · BUILD / LEARN / GROW</span><a href="terms.html">Terms &amp; Privacy</a></footer></div></main>
-<nav class="bottom-nav" aria-label="Primary navigation"><a class="bottom-link" href="community.html"><i data-lucide="messages-square"></i><span>Chats</span></a><a class="bottom-link" href="settings.html"><i data-lucide="settings-2"></i><span>Settings</span></a><a class="bottom-link" href="wallet.html"><i data-lucide="wallet"></i><span>Wallet</span></a><a class="bottom-link active" href="dashboard.html" aria-current="page"><i data-lucide="house"></i><span>Home</span></a></nav></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script src="dashboard.js"></script><script defer src="/pwa.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071b14">
+  <meta name="description" content="Your DevToolsBox workspace to build, test, debug and grow.">
+  <title>DevToolsBox | Workspace</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="app-shell">
+    <div class="drawer-scrim" id="drawerScrim"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand-lockup" aria-label="DevToolsBox">
+        <img src="/favicon.svg" width="42" height="42" alt="" class="brand-icon">
+        <span class="brand-wordmark">DEV<span>TOOLS</span>BOX<small>YOUR DIGITAL WORKSPACE</small></span>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="side-links" aria-label="Workspace">
+          <a class="side-link active" href="dashboard.html" aria-current="page"><i data-lucide="layout-dashboard"></i><span>Overview</span><b class="active-mark"></b></a>
+          <a class="side-link" href="#tool-library" data-scroll-tools><i data-lucide="grid-2x2"></i><span>Explore tools</span></a>
+          <a class="side-link" href="anonymous.html"><i data-lucide="sparkles"></i><span>AI assistant</span><span class="nav-tag">AI</span></a>
+          <a class="side-link" href="challenges.html"><i data-lucide="trophy"></i><span>Challenges</span></a>
+          <a class="side-link" href="community.html"><i data-lucide="messages-square"></i><span>Community</span></a>
+        </nav>
+
+        <div class="sidebar-label side-label-spaced">YOUR TOOLKIT</div>
+        <nav class="side-links" aria-label="Developer tools">
+          <a class="side-link" href="tool-bughunt.html"><i data-lucide="bug"></i><span>Bug Hunt</span></a>
+          <a class="side-link" href="tool-errors.html"><i data-lucide="scan-search"></i><span>Error Explainer</span></a>
+          <a class="side-link" href="tool-regex.html"><i data-lucide="regex"></i><span>Regex Dojo</span></a>
+          <a class="side-link" href="network-lab.html"><i data-lucide="network"></i><span>Network Lab</span></a>
+          <a class="side-link" href="tool-speed.html"><i data-lucide="gauge"></i><span>Speed Tester</span></a>
+          <a class="side-link" href="github-arena.html"><i data-lucide="git-branch"></i><span>Git Practice Arena</span></a>
+          <a class="side-link" href="cheat-sheets.html"><i data-lucide="book-open"></i><span>Cheat Sheets</span></a>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <a class="side-link" href="policies.html"><i data-lucide="shield-check"></i><span>Policies &amp; help</span></a>
+        <button class="signout-link" id="signOutButton" type="button"><i data-lucide="log-out"></i><span>Sign out</span></button>
+        <div class="sidebar-foot"><span class="foot-pulse"></span> POWERED BY POTTER TECH</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="menuButton" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar"><i data-lucide="menu"></i></button>
+          <div class="page-context"><span class="context-kicker">MY SPACE</span><span class="context-divider">/</span><span>OVERVIEW</span></div>
+        </div>
+
+        <div class="topbar-actions">
+          <form class="top-search" id="searchForm" role="search">
+            <i data-lucide="search"></i>
+            <input id="globalSearch" type="search" placeholder="Find a tool..." aria-label="Search tools">
+            <kbd class="search-shortcut">⌘ K</kbd>
+            <button type="button" id="closeSearch" class="search-clear" aria-label="Clear search" hidden><i data-lucide="x"></i></button>
+          </form>
+          <button class="icon-btn search-toggle" id="searchToggle" type="button" aria-label="Open search"><i data-lucide="search"></i></button>
+          <a class="wallet-chip" href="wallet.html" aria-label="Open wallet">
+            <span class="wallet-chip-icon"><i data-lucide="wallet"></i></span>
+            <span class="wallet-chip-copy"><small>YOUR COINS</small><strong id="headerBalance">Loading…</strong></span>
+            <i class="wallet-chevron" data-lucide="chevron-right"></i>
+          </a>
+          <a class="icon-btn notification-btn" href="notifications.html" aria-label="Notifications"><i data-lucide="bell"></i><span class="notification-dot" id="notificationDot" hidden></span></a>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="hero-panel" aria-labelledby="welcomeTitle">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> YOUR PERSONAL WORKSPACE</p>
+            <h1 id="welcomeTitle">Welcome back<span id="welcomeName">!</span></h1>
+            <p class="hero-subtitle">One space for your ideas, tools and next breakthrough. What are we working on today?</p>
+            <div class="hero-actions">
+              <a class="button-primary" href="anonymous.html"><i data-lucide="sparkles"></i><span>Ask AI assistant</span><i class="button-arrow" data-lucide="arrow-up-right"></i></a>
+              <a class="button-quiet" href="#tool-library" data-scroll-tools><span>Explore your tools</span><i data-lucide="arrow-down"></i></a>
+            </div>
+            <div class="hero-footnote"><span class="live-indicator"></span><span>Your workspace is ready</span><span class="footnote-divider">·</span><span id="dateStamp">TODAY</span></div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div><div class="art-orbit orbit-c"></div>
+            <div class="art-core"><img src="/favicon.svg" alt="" width="88" height="88"></div>
+            <span class="art-node node-a"></span><span class="art-node node-b"></span><span class="art-node node-c"></span>
+            <span class="art-label art-label-top">BUILD</span><span class="art-label art-label-bottom">CREATE · IMPROVE</span>
+          </div>
+          <div class="hero-glow" aria-hidden="true"></div>
+        </section>
+
+        <section class="quick-launch" aria-label="Quick launch">
+          <div class="quick-label"><span class="quick-label-icon"><i data-lucide="zap"></i></span><div><strong>Quick launch</strong><small>Jump straight into a task</small></div></div>
+          <div class="quick-links">
+            <a class="quick-link" href="tool-bughunt.html"><span class="quick-link-icon"><i data-lucide="bug"></i></span><span>Debug code</span><i data-lucide="arrow-up-right"></i></a>
+            <a class="quick-link" href="network-lab.html"><span class="quick-link-icon"><i data-lucide="network"></i></span><span>Network lab</span><i data-lucide="arrow-up-right"></i></a>
+            <a class="quick-link" href="github-arena.html"><span class="quick-link-icon"><i data-lucide="git-branch"></i></span><span>Practice Git</span><i data-lucide="arrow-up-right"></i></a>
+            <a class="quick-link" href="challenges.html"><span class="quick-link-icon"><i data-lucide="target"></i></span><span>Take a challenge</span><i data-lucide="arrow-up-right"></i></a>
+          </div>
+        </section>
+
+        <section class="section-block activity-section" aria-labelledby="activityTitle">
+          <div class="section-heading compact-heading">
+            <div><p class="eyebrow">YOUR PROGRESS</p><h2 id="activityTitle">Activity at a glance</h2></div>
+            <span class="section-note"><i data-lucide="activity"></i> Account activity</span>
+          </div>
+          <div class="activity-grid" aria-label="Your activity overview">
+            <article class="activity-card activity-ai"><span class="activity-icon"><i data-lucide="message-circle"></i></span><div class="activity-data"><small>AI QUESTIONS</small><strong id="aiQuestions">—</strong><span>Questions submitted</span></div><span class="activity-spark spark-ai" aria-hidden="true"></span></article>
+            <article class="activity-card activity-bug"><span class="activity-icon"><i data-lucide="bug"></i></span><div class="activity-data"><small>BUG HUNT SCANS</small><strong id="bugScans">—</strong><span>Scans recorded</span></div><span class="activity-spark spark-bug" aria-hidden="true"></span></article>
+            <article class="activity-card activity-code"><span class="activity-icon"><i data-lucide="code-2"></i></span><div class="activity-data"><small>CODE EXPLANATIONS</small><strong id="codeReports">—</strong><span>Reports created</span></div><span class="activity-spark spark-code" aria-hidden="true"></span></article>
+            <article class="activity-card activity-community"><span class="activity-icon"><i data-lucide="messages-square"></i></span><div class="activity-data"><small>COMMUNITY MESSAGES</small><strong id="communityMessages">—</strong><span>Messages sent</span></div><span class="activity-spark spark-community" aria-hidden="true"></span></article>
+          </div>
+        </section>
+
+        <section class="wallet-panel" aria-label="Wallet overview">
+          <div class="wallet-main">
+            <div class="wallet-title-row"><span class="wallet-emblem"><i data-lucide="wallet"></i></span><div><p class="eyebrow">YOUR WALLET</p><span class="wallet-caption">Available balance</span></div><span class="wallet-secure"><i data-lucide="shield-check"></i> SECURE</span></div>
+            <div class="wallet-balance-row"><strong id="mainBalance">Loading…</strong><span>COINS</span></div>
+            <div class="wallet-actions"><a class="wallet-primary" href="wallet.html">Open wallet <i data-lucide="arrow-up-right"></i></a><a class="wallet-secondary" href="buy.html"><i data-lucide="plus"></i> Get coins</a></div>
+          </div>
+          <div class="wallet-details">
+            <div class="wallet-detail"><span>Total received</span><strong id="totalReceived">—</strong></div>
+            <div class="wallet-detail"><span>Total spent</span><strong id="totalSpent">—</strong></div>
+            <p class="wallet-status" id="walletStatus"><i data-lucide="lock-keyhole"></i> Balance is retrieved securely from your account.</p>
+          </div>
+          <div class="wallet-decoration" aria-hidden="true"><span></span><span></span><span></span></div>
+        </section>
+
+        <section class="section-block tools-section" id="tool-library" aria-labelledby="toolsTitle">
+          <div class="section-heading tools-heading">
+            <div><p class="eyebrow">THE TOOLBOX</p><h2 id="toolsTitle">What do you want to make happen?</h2><p class="section-description">Pick a tool and get straight to work.</p></div>
+            <span class="tool-total"><strong id="visibleToolCount">7</strong><span>TOOLS</span></span>
+          </div>
+          <div class="tool-controls">
+            <div class="filter-chips" role="group" aria-label="Filter tools">
+              <button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">All tools <span>7</span></button>
+              <button class="filter-chip" type="button" data-filter="debugging" aria-pressed="false">Debugging</button>
+              <button class="filter-chip" type="button" data-filter="development" aria-pressed="false">Development</button>
+              <button class="filter-chip" type="button" data-filter="networking" aria-pressed="false">Networking</button>
+              <button class="filter-chip" type="button" data-filter="diagnostics" aria-pressed="false">Diagnostics</button>
+              <button class="filter-chip" type="button" data-filter="learning" aria-pressed="false">Learning</button>
+            </div>
+            <div class="tool-view-actions">
+              <button class="favorites-toggle" id="favoritesToggle" type="button" aria-pressed="false"><i data-lucide="star"></i><span>Favorites</span><b id="favoriteCount">0</b></button>
+              <label class="sort-control"><span class="sr-only">Sort tools</span><i data-lucide="arrow-down-wide-narrow"></i><select id="toolSort" aria-label="Sort tools"><option value="default">Recommended</option><option value="az">A to Z</option><option value="recent">Recently opened</option></select></label>
+            </div>
+          </div>
+          <div class="tool-grid" id="toolGrid">
+            <article class="tool-card" data-category="debugging" data-search="bug hunt debugging code scan javascript python" data-tool-id="bughunt">
+              <a class="tool-card-main" href="tool-bughunt.html" data-tool-link><span class="tool-icon icon-debug"><i data-lucide="bug"></i></span><span class="tool-card-arrow"><i data-lucide="arrow-up-right"></i></span><span class="tool-category">DEBUGGING</span><h3>Bug Hunt</h3><p>Scan code and investigate potential defects.</p><span class="tool-open-label">Open tool <i data-lucide="arrow-right"></i></span></a>
+              <button class="favorite-button" type="button" data-favorite="bughunt" aria-label="Add Bug Hunt to favorites" aria-pressed="false"><i data-lucide="star"></i></button>
+            </article>
+            <article class="tool-card" data-category="debugging" data-search="error explainer exception stack trace troubleshooting" data-tool-id="errors">
+              <a class="tool-card-main" href="tool-errors.html" data-tool-link><span class="tool-icon icon-diagnostic"><i data-lucide="scan-search"></i></span><span class="tool-card-arrow"><i data-lucide="arrow-up-right"></i></span><span class="tool-category">DIAGNOSTICS</span><h3>Error Explainer</h3><p>Understand errors and find practical fixes.</p><span class="tool-open-label">Open tool <i data-lucide="arrow-right"></i></span></a>
+              <button class="favorite-button" type="button" data-favorite="errors" aria-label="Add Error Explainer to favorites" aria-pressed="false"><i data-lucide="star"></i></button>
+            </article>
+            <article class="tool-card" data-category="development" data-search="regex dojo regular expression pattern" data-tool-id="regex">
+              <a class="tool-card-main" href="tool-regex.html" data-tool-link><span class="tool-icon icon-code"><i data-lucide="regex"></i></span><span class="tool-card-arrow"><i data-lucide="arrow-up-right"></i></span><span class="tool-category">DEVELOPMENT</span><h3>Regex Dojo</h3><p>Build and test regular-expression patterns.</p><span class="tool-open-label">Open tool <i data-lucide="arrow-right"></i></span></a>
+              <button class="favorite-button" type="button" data-favorite="regex" aria-label="Add Regex Dojo to favorites" aria-pressed="false"><i data-lucide="star"></i></button>
+            </article>
+            <article class="tool-card" data-category="networking" data-search="network lab ip subnet routing networking" data-tool-id="network">
+              <a class="tool-card-main" href="network-lab.html" data-tool-link><span class="tool-icon icon-network"><i data-lucide="network"></i></span><span class="tool-card-arrow"><i data-lucide="arrow-up-right"></i></span><span class="tool-category">NETWORKING</span><h3>Network Lab</h3><p>Practice networking and guided diagnostics.</p><span class="tool-open-label">Open tool <i data-lucide="arrow-right"></i></span></a>
+              <button class="favorite-button" type="button" data-favorite="network" aria-label="Add Network Lab to favorites" aria-pressed="false"><i data-lucide="star"></i></button>
+            </article>
+            <article class="tool-card" data-category="diagnostics" data-search="speed tester internet ping latency download upload" data-tool-id="speed">
+              <a class="tool-card-main" href="tool-speed.html" data-tool-link><span class="tool-icon icon-speed"><i data-lucide="gauge"></i></span><span class="tool-card-arrow"><i data-lucide="arrow-up-right"></i></span><span class="tool-category">DIAGNOSTICS</span><h3>Speed Tester</h3><p>Check connection speed and latency.</p><span class="tool-open-label">Open tool <i data-lucide="arrow-right"></i></span></a>
+              <button class="favorite-button" type="button" data-favorite="speed" aria-label="Add Speed Tester to favorites" aria-pressed="false"><i data-lucide="star"></i></button>
+            </article>
+            <article class="tool-card" data-category="learning" data-search="git practice arena version control branches commits" data-tool-id="git">
+              <a class="tool-card-main" href="github-arena.html" data-tool-link><span class="tool-icon icon-git"><i data-lucide="git-branch"></i></span><span class="tool-card-arrow"><i data-lucide="arrow-up-right"></i></span><span class="tool-category">LEARNING</span><h3>Git Practice Arena</h3><p>Practice commits, branches and workflows.</p><span class="tool-open-label">Open tool <i data-lucide="arrow-right"></i></span></a>
+              <button class="favorite-button" type="button" data-favorite="git" aria-label="Add Git Practice Arena to favorites" aria-pressed="false"><i data-lucide="star"></i></button>
+            </article>
+            <article class="tool-card" data-category="learning" data-search="cheat sheets reference commands syntax" data-tool-id="cheatsheets">
+              <a class="tool-card-main" href="cheat-sheets.html" data-tool-link><span class="tool-icon icon-reference"><i data-lucide="book-open"></i></span><span class="tool-card-arrow"><i data-lucide="arrow-up-right"></i></span><span class="tool-category">REFERENCE</span><h3>Cheat Sheets</h3><p>Find quick references for common tasks.</p><span class="tool-open-label">Open tool <i data-lucide="arrow-right"></i></span></a>
+              <button class="favorite-button" type="button" data-favorite="cheatsheets" aria-label="Add Cheat Sheets to favorites" aria-pressed="false"><i data-lucide="star"></i></button>
+            </article>
+          </div>
+          <p class="no-results" id="noResults" hidden><i data-lucide="search-x"></i><strong>No tools found</strong><span>Try another search or choose a different category.</span><button type="button" id="resetFilters">Clear filters</button></p>
+        </section>
+
+        <section class="feature-grid" aria-label="More ways to grow">
+          <a class="feature-card feature-ai" href="anonymous.html"><span class="feature-art feature-art-ai"><i data-lucide="sparkles"></i></span><div class="feature-copy"><p class="eyebrow">THINK IT THROUGH</p><h3>Ask the AI assistant</h3><p>Get help understanding concepts, errors and technical ideas.</p><span class="feature-link">Start a conversation <i data-lucide="arrow-up-right"></i></span></div></a>
+          <a class="feature-card feature-challenge" href="challenges.html"><span class="feature-art feature-art-challenge"><i data-lucide="trophy"></i></span><div class="feature-copy"><p class="eyebrow">LEVEL UP</p><h3>Test what you know</h3><p>Build consistency with practical technical challenges.</p><span class="feature-link">Enter challenges <i data-lucide="arrow-up-right"></i></span></div></a>
+        </section>
+
+        <footer class="page-footer"><span>© <span id="year"></span> Potter Tech Creation</span><span class="footer-center">DEVTOOLSBOX <i>·</i> BUILD / LEARN / GROW</span><a href="terms.html">Terms &amp; Privacy</a></footer>
+      </div>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <a class="bottom-link active" href="dashboard.html" aria-current="page"><i data-lucide="house"></i><span>Home</span></a>
+      <a class="bottom-link" href="#tool-library" data-scroll-tools><i data-lucide="grid-2x2"></i><span>Tools</span></a>
+      <a class="bottom-link" href="wallet.html"><i data-lucide="wallet"></i><span>Wallet</span></a>
+      <a class="bottom-link" href="community.html"><i data-lucide="messages-square"></i><span>Chats</span></a>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script src="dashboard.js"></script>
+  <script defer src="/pwa.js"></script>
+</body>
+</html>
