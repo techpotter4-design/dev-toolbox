@@ -7,15 +7,21 @@ const $=id=>document.getElementById(id);
 const boot=$("nlBoot"),app=$("nlApp"),gate=$("nlGate"),errorBox=$("nlAccessError");
 if(!boot||!app||!gate||!errorBox)return;
 const KEY="dt_network_lab_pass_v3";
-let supabase=null,userId=null,expiry=0,checking=false,expiryTimer=0,cache=null;
+let supabase=null,userId=null,expiry=0,checking=false,expiryTimer=0,cache=null,failedStage="startup";
 const hide=()=>{boot.hidden=true;app.hidden=true;gate.hidden=true;errorBox.hidden=true};
 function state(which){hide();({boot,app,gate,error:errorBox}[which]).hidden=false}
 function error(title,detail){$("nlErrorTitle").textContent=title;$("nlErrorDetail").textContent=detail;state("error")}
 function friendly(e){
  const m=String(e?.message||e||"");
  if(/fetch|network|offline|timeout|load/i.test(m))return "We couldn't reach the wallet service. Check your connection and try again.";
- if(/jwt|token|session|auth/i.test(m))return "Your sign-in session has expired. Sign in again, then reopen Network Lab.";
- return "We couldn't confirm your Network Lab access. Your coins have not been charged. Please try again.";
+ if(/jwt|token|session|auth/i.test(m))return "Your sign-in session could not be validated. Sign in again, then reopen Network Lab.";
+ return "The access service returned an error. Use the diagnostic details below when reporting this issue.";
+}
+function diagnostic(e){
+ const code=e?.code?String(e.code):"No error code";
+ const message=e?.message?String(e.message):String(e||"Unknown error");
+ const hint=e?.hint?String(e.hint).slice(0,180):"";
+ return `Stage: ${failedStage} · Code: ${code} · ${message.slice(0,260)}${hint?" · Hint: "+hint:""}`;
 }
 function readPass(){
  let v=cache;try{v=JSON.parse(localStorage.getItem(KEY)||"null")||cache}catch(_){}
@@ -64,15 +70,17 @@ function loadSdk(){
 async function verify(){
  if(checking||!supabase)return;checking=true;
  try{
+  failedStage="checking existing Network Lab pass";
   const {data,error:rpcError}=await supabase.rpc("wallet_list_my_active_unlocks");
   if(rpcError)throw rpcError;
   const active=(Array.isArray(data)?data:[]).find(x=>x.tool_id===CFG.toolId&&new Date(x.expires_at).getTime()>Date.now());
   if(active){storePass(active.expires_at);showWorkspace();return}
   clearPass();expiry=0;
+  failedStage="reading wallet balance";
   const {data:wallet,error:balanceError}=await supabase.rpc("wallet_get_my_balance");
   if(balanceError)throw balanceError;
   showPaywall(wallet?.balance_available??0);
- }catch(e){console.error("[Network Lab] access verification failed",e);error("Access check unavailable",friendly(e))}
+ }catch(e){console.error("[Network Lab] access verification failed",failedStage,e);error("Access check unavailable",friendly(e));$("nlErrorDetail").textContent+=`\n\nDiagnostic: ${diagnostic(e)}`}
  finally{checking=false}
 }
 async function onExpiry(){
@@ -81,11 +89,16 @@ async function onExpiry(){
 }
 async function start(){
  try{
+  failedStage="loading Supabase client";
   await loadSdk();
-  supabase=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  failedStage="restoring sign-in session";
+  supabase=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
   const {data,error:authError}=await supabase.auth.getSession();if(authError)throw authError;
   if(!data?.session?.user){location.replace("index.html");return}
-  userId=data.session.user.id;
+  failedStage="validating signed-in user";
+  const {data:verified,error:userError}=await supabase.auth.getUser();if(userError)throw userError;
+  if(!verified?.user){location.replace("index.html");return}
+  userId=verified.user.id;
   supabase.auth.onAuthStateChange((event,session)=>{
    if(event==="SIGNED_OUT"||!session){clearPass();location.replace("index.html")}
   });
@@ -99,12 +112,13 @@ $("nlGateAction")?.addEventListener("click",async()=>{
  if(button.dataset.mode==="wallet"){location.href="wallet.html";return}
  button.disabled=true;button.textContent="Confirming access…";
  try{
+  failedStage="unlocking Network Lab";
   const {data,error:rpcError}=await supabase.rpc("wallet_unlock_tool",{p_tool_id:CFG.toolId});
   if(rpcError)throw rpcError;
   if(data?.insufficient_coins){showPaywall(data.balance??0);$("nlGateDetail").textContent=`You need ${Number(data.required??CFG.price).toLocaleString()} coins. Your balance is ${Number(data.balance??0).toLocaleString()} coins.`;return}
   if(!data?.success||!data?.expires_at)throw Error("The wallet did not confirm the unlock.");
   storePass(data.expires_at);showWorkspace();
- }catch(e){console.error("[Network Lab] unlock failed",e);button.disabled=false;button.textContent="Try again";$("nlGateDetail").textContent=friendly(e)}
+ }catch(e){console.error("[Network Lab] unlock failed",failedStage,e);button.disabled=false;button.textContent="Try again";$("nlGateDetail").textContent=friendly(e)+" "+diagnostic(e)}
 });
 $("nlRetry")?.addEventListener("click",()=>{state("boot");if(supabase)verify();else start()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&expiry&&Date.now()>=expiry)onExpiry()});
