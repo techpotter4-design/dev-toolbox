@@ -2,7 +2,7 @@
    Access is granted only by the Supabase wallet RPC. Browser storage is a UX cache, never authority. */
 (() => {
 "use strict";
-const CFG={url:"https://xrkqcvhjbpwlimchkodo.supabase.co",key:"sb_publishable_0EA48XrrGnfPE1FhNw4vQ_wquyKdi2",toolId:"3c5990c9-7a3b-45a8-8cfe-1073a94694d8",price:100};
+const CFG={url:"https://xrkqcvhjbpwlimchkodo.supabase.co",key:"sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2",toolId:"3c5990c9-7a3b-45a8-8cfe-1073a94694d8",price:100};
 const $=id=>document.getElementById(id);
 const boot=$("nlBoot"),app=$("nlApp"),gate=$("nlGate"),errorBox=$("nlAccessError");
 if(!boot||!app||!gate||!errorBox)return;
