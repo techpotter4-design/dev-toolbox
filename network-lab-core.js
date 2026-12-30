@@ -1,62 +1,92 @@
+/* DEV TOOLBOX Network Lab — local engineering workbench engine.
+   Records are stored on this device. No command is executed against a live network. */
 (() => {
 "use strict";
-const root=document.getElementById("moduleRoot");
-if(!root)return;
-const moduleName=root.dataset.module;
-const KEY="devtoolbox_network_lab_suite_v1";
-const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch{return{}}};
-const db=read();db[moduleName]=Array.isArray(db[moduleName])?db[moduleName]:[];
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));renderRows()};
-const field=(label,id,placeholder="",type="text")=>`<label class="field">${label}<input id="${id}" type="${type}" placeholder="${placeholder}"></label>`;
-const area=(label,id,placeholder="")=>`<label class="field">${label}<textarea id="${id}" placeholder="${placeholder}"></textarea></label>`;
-const select=(label,id,options)=>`<label class="field">${label}<select id="${id}">${options.map(x=>`<option>${x}</option>`).join("")}</select></label>`;
-const button=(label,id="addRecord")=>`<div class="toolbar"><button class="btn primary" id="${id}" type="button">${label}</button><button class="btn" id="exportRecord" type="button">Export records ↓</button></div>`;
-const output=(fields,extra="")=>`<div class="form-grid">${fields}</div>${extra}${button("Save record") }<div class="section-title"><h2>Saved records</h2><span id="recordCount">0 RECORDS</span></div><div id="records" class="table-wrap"></div>`;
-const schemas={
-topology:{fields:field("Device name","name","Core-Router-01")+select("Device type","type",["Router","Layer 3 switch","Layer 2 switch","Firewall","Access point","Server","Workstation","ISP / WAN edge"])+field("Management IP","ip","192.168.1.1")+field("Location / rack","location","MDF / Rack 1")+field("Interface / port","port","ether1 / Gi0/1")+area("Connection and engineering notes","notes","Connected to distribution switch; uplink details…"),headers:["Name","Type","Management IP","Location","Port","Notes"],keys:["name","type","ip","location","port","notes"]},
-subnet:{fields:field("Network / CIDR","cidr","192.168.10.0/24")+field("Subnet label","name","Staff LAN")+field("Purpose","purpose","Office users")+field("Gateway","gateway","192.168.10.1")+field("VLAN ID","vlan","10","number")+area("Allocation notes","notes","DHCP range, reserved addresses…"),headers:["Network","Subnet","Mask","Usable hosts","First host","Last host","Broadcast","Label","Gateway"],keys:["network","cidr","mask","hosts","first","last","broadcast","name","gateway"],custom:true},
-vlan:{fields:field("VLAN ID","id","20","number")+field("VLAN name","name","STAFF")+field("Purpose","purpose","Staff devices")+field("Subnet / CIDR","subnet","192.168.20.0/24")+field("Gateway","gateway","192.168.20.1")+select("Port mode","mode",["Access","Trunk","Hybrid","Not assigned"])+area("Allowed VLANs / notes","notes","Trunk allowed list, switch ports…"),headers:["ID","Name","Purpose","Subnet","Gateway","Mode","Notes"],keys:["id","name","purpose","subnet","gateway","mode","notes"]},
-routing:{fields:field("Destination network","destination","10.20.0.0/16")+field("Next hop","nextHop","192.168.1.254")+field("Outgoing interface","interface","ether1 / Gi0/0")+field("Administrative distance","distance","1","number")+select("Route type","type",["Static","Default","OSPF","BGP","Connected","Other"])+field("Site / router","router","Branch-01")+area("Route purpose / failover","notes","Primary WAN path; backup route…"),headers:["Destination","Next hop","Interface","Distance","Type","Router","Notes"],keys:["destination","nextHop","interface","distance","type","router","notes"]},
-firewall:{fields:field("Rule name","name","Allow DNS from staff")+select("Action","action",["Allow","Deny","Reject","Log"])+field("Source","source","192.168.20.0/24")+field("Destination","destination","10.0.0.10")+field("Protocol / service","service","TCP/UDP 53")+field("Port(s)","ports","53")+field("Priority","priority","100","number")+area("Business justification","notes","Why is this traffic required?"),headers:["Rule","Action","Source","Destination","Service","Ports","Priority","Justification"],keys:["name","action","source","destination","service","ports","priority","notes"]},
-wireless:{fields:field("Access point name","name","AP-FLOOR-1")+field("Location","location","Reception")+select("Band","band",["2.4 GHz","5 GHz","6 GHz","Dual band","Tri-band"])+field("Channel","channel","36")+field("Channel width","width","20 MHz")+field("SSID","ssid","Staff-WiFi")+select("Security","security",["WPA3","WPA2-AES","WPA2/WPA3 transition","Enterprise 802.1X","Open guest (isolated)"])+field("VLAN / subnet","vlan","VLAN 20")+area("Coverage and installation notes","notes","Mounting height, obstructions, power…"),headers:["AP","Location","Band","Channel","Width","SSID","Security","VLAN","Notes"],keys:["name","location","band","channel","width","ssid","security","vlan","notes"]},
-services:{fields:field("Service name","name","DHCP - Staff")+select("Service type","type",["DHCP scope","DHCP reservation","DNS A record","DNS CNAME","DNS MX","NTP","RADIUS","Syslog","Other"])+field("Network / hostname","network","192.168.20.0/24")+field("Start / record value","start","192.168.20.50")+field("End / target","end","192.168.20.200")+field("Gateway / TTL","gateway","192.168.20.1")+field("DNS servers","dns","1.1.1.1, 8.8.8.8")+area("Options / notes","notes","Lease time, domain, reservation MAC…"),headers:["Service","Type","Network / host","Start / value","End / target","Gateway / TTL","DNS","Notes"],keys:["name","type","network","start","end","gateway","dns","notes"]},
-troubleshoot:{fields:field("Incident title","title","Branch office cannot access internet")+select("OSI layer","layer",["Physical","Data link","Network","Transport","Session","Presentation","Application","Multiple layers"])+select("Symptom","symptom",["No link","No IP address","Cannot reach gateway","IP works, DNS fails","Intermittent packet loss","High latency","One service unavailable","Slow throughput","Other"])+field("Affected device / site","device","Branch router / Site A")+field("Severity","severity",["Low","Medium","High","Critical"])+area("Observations and tests","observations","Link lights, IP config, ping, traceroute, logs…")+area("Root cause and corrective action","resolution","Document evidence-based conclusion…"),headers:["Incident","Layer","Symptom","Device / site","Severity","Observations","Resolution"],keys:["title","layer","symptom","device","severity","observations","resolution"]},
-commands:{fields:field("Search commands","search","Search: ping, traceroute, route, VLAN…")+select("Platform","platform",["Cisco IOS / IOS XE","MikroTik RouterOS","Linux","Windows","Juniper Junos","Generic"])+area("Command notes","notes","Paste your own validated command notes…"),headers:[],keys:[]}
+const root=document.getElementById("moduleRoot");if(!root)return;
+const module=root.dataset.module||"topology";
+const DB_KEY="devtoolbox_network_lab_records_v2";
+const read=()=>{try{const x=JSON.parse(localStorage.getItem(DB_KEY)||"{}");return x&&typeof x==="object"?x:{}}catch(_){return{}}};
+const db=read();db[module]=Array.isArray(db[module])?db[module]:[];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const schema={
+topology:{title:"Device register",desc:"Capture device roles, management addresses, interfaces and physical/logical relationships.",fields:[["Device name","name","Core-Router-01"],["Device role","role","Router, Switch, Firewall, AP, Server"],["Management IP","ip","192.168.10.1"],["Location","location","MDF / Rack 01"],["Interface","interface","Gi0/1"],["Connected to","peer","Distribution-SW-01"],["Status","status","Planned, Installed, Verified"],["Notes","notes","Uplink purpose, rack unit, power…"]],cols:["name","role","ip","location","interface","peer","status","notes"]},
+vlan:{title:"VLAN register",desc:"Plan segmentation, addressing and switch port intent.",fields:[["VLAN ID","id","10"],["VLAN name","name","STAFF"],["Purpose","purpose","Staff workstations"],["Network / CIDR","network","192.168.10.0/24"],["Gateway","gateway","192.168.10.1"],["Port mode","mode","Access / Trunk"],["Tagged VLANs","tagged","10,20,30"],["Notes","notes","Switch and port assignment…"]],cols:["id","name","purpose","network","gateway","mode","tagged","notes"]},
+routing:{title:"Route register",desc:"Record static routes, dynamic routing intent and WAN paths.",fields:[["Destination / CIDR","destination","10.20.0.0/16"],["Next hop","nextHop","192.168.1.254"],["Outgoing interface","iface","ether1"],["Route type","type","Static, Default, OSPF, BGP"],["Distance / metric","metric","1"],["Router / site","site","Branch 01"],["Failover path","backup","LTE backup"],["Notes","notes","Preference and reachability…"]],cols:["destination","nextHop","iface","type","metric","site","backup","notes"]},
+firewall:{title:"Firewall policy register",desc:"Write rules with least-privilege scope and a reviewable business reason.",fields:[["Rule name","name","Allow staff DNS"],["Decision","action","Allow / Deny / Reject / Log"],["Source","source","192.168.10.0/24"],["Destination","destination","10.0.0.53"],["Protocol","protocol","TCP / UDP / ICMP"],["Port","port","53"],["Priority","priority","100"],["Business reason","reason","Required for internal name resolution"]],cols:["name","action","source","destination","protocol","port","priority","reason"]},
+wireless:{title:"Wireless site survey",desc:"Plan AP placement, channel use, security and coverage notes.",fields:[["Access point","name","AP-Floor-01"],["Location","location","Reception"],["SSID","ssid","Staff-WiFi"],["Band","band","2.4 / 5 / 6 GHz"],["Channel","channel","36"],["Channel width","width","20 / 40 / 80 MHz"],["Security","security","WPA3 / WPA2-Enterprise"],["VLAN","vlan","20"],["Coverage notes","notes","Walls, interference, mounting height…"]],cols:["name","location","ssid","band","channel","width","security","vlan","notes"]},
+services:{title:"Infrastructure services",desc:"Track DHCP scopes, reservations, DNS records and core service dependencies.",fields:[["Service name","name","DHCP - Staff"],["Service type","type","DHCP / DNS / NTP / RADIUS / Syslog"],["Scope / hostname","scope","192.168.10.0/24"],["Start / value","start","192.168.10.50"],["End / target","end","192.168.10.220"],["Gateway / TTL","gateway","192.168.10.1"],["DNS servers","dns","1.1.1.1, 8.8.8.8"],["Notes","notes","Lease duration, domain, MAC…"]],cols:["name","type","scope","start","end","gateway","dns","notes"]},
+troubleshoot:{title:"Incident workbench",desc:"Capture symptoms, evidence, isolation steps and corrective actions.",fields:[["Incident title","title","Branch users cannot reach internet"],["Site / device","device","Branch router / Site A"],["OSI layer","layer","Physical / Data Link / Network / Transport / Application"],["Symptom","symptom","No link / No IP / DNS / Loss / Latency"],["Severity","severity","Low / Medium / High / Critical"],["Evidence collected","evidence","Link status, IP config, ping, traceroute…"],["Likely cause","cause","Document evidence-backed hypothesis"],["Resolution / next step","resolution","Corrective action and validation"]],cols:["title","device","layer","symptom","severity","evidence","cause","resolution"]},
+subnet:{title:"Subnet plan",desc:"Calculate IPv4 network boundaries, usable addresses and capacity.",fields:[["Network / CIDR","cidr","192.168.10.0/24"],["Subnet name","name","Staff LAN"],["Purpose","purpose","Office users"],["Gateway","gateway","192.168.10.1"],["VLAN ID","vlan","10"],["DHCP range","range","192.168.10.50–192.168.10.220"],["Notes","notes","Reservations and exclusions…"]],cols:["cidr","name","purpose","gateway","vlan","range","notes"]},
+commands:{title:"Command reference",desc:"Search verified diagnostic commands by platform and task.",fields:[],cols:[]}
 };
-const commandData=[
-["Cisco IOS / IOS XE","show ip interface brief","Interface state and IP summary","Read-only verification"],
-["Cisco IOS / IOS XE","show ip route","Routing table","Read-only verification"],
-["Cisco IOS / IOS XE","show vlan brief","VLAN inventory","Read-only verification"],
-["Cisco IOS / IOS XE","show interfaces trunk","Trunk port status","Read-only verification"],
-["Cisco IOS / IOS XE","show running-config","Current running configuration","Contains sensitive configuration; sanitize before sharing"],
-["MikroTik RouterOS","/interface print","Interface inventory","Read-only verification"],
-["MikroTik RouterOS","/ip address print","Assigned IP addresses","Read-only verification"],
-["MikroTik RouterOS","/ip route print","Routing table","Read-only verification"],
-["MikroTik RouterOS","/ip firewall filter print","Firewall filter rules","Read-only verification"],
-["MikroTik RouterOS","/ip dhcp-server lease print","DHCP leases","Read-only verification"],
-["Linux","ip addr","Address and interface state","Read-only verification"],
-["Linux","ip route","Kernel routing table","Read-only verification"],
-["Linux","ss -tulpn","Listening sockets","May require elevated privileges"],
-["Linux","resolvectl status","DNS resolver status","Read-only verification"],
-["Windows","ipconfig /all","IP, DHCP and DNS details","Read-only verification"],
-["Windows","route print","Windows routing table","Read-only verification"],
-["Windows","tracert 1.1.1.1","Trace route to destination","Generates network traffic"],
-["Windows","nslookup example.com","DNS lookup test","Generates DNS query"]
+const commands=[
+["Cisco IOS / IOS XE","show ip interface brief","Interface state and assigned addresses","Interfaces"],
+["Cisco IOS / IOS XE","show ip route","Routing table and selected paths","Routing"],
+["Cisco IOS / IOS XE","show vlan brief","VLAN inventory","Switching"],
+["Cisco IOS / IOS XE","show interfaces trunk","Trunk state and allowed VLANs","Switching"],
+["Cisco IOS / IOS XE","show mac address-table","Learned MAC addresses","Switching"],
+["Cisco IOS / IOS XE","show spanning-tree","Spanning Tree state","Switching"],
+["MikroTik RouterOS","/interface print","Interface inventory and state","Interfaces"],
+["MikroTik RouterOS","/ip address print","Configured IP addresses","Addressing"],
+["MikroTik RouterOS","/ip route print detail","Route table details","Routing"],
+["MikroTik RouterOS","/ip firewall filter print stats","Firewall rules and counters","Security"],
+["MikroTik RouterOS","/ip dhcp-server lease print","DHCP leases","Services"],
+["Linux","ip -br address","Concise interface and address view","Addressing"],
+["Linux","ip route get 1.1.1.1","Kernel route selection for destination","Routing"],
+["Linux","ss -tulpn","Listening TCP/UDP sockets","Services"],
+["Linux","resolvectl status","Resolver and DNS configuration","Services"],
+["Linux","ping -c 4 1.1.1.1","Basic reachability and packet loss","Diagnostics"],
+["Windows","ipconfig /all","IP, DHCP, DNS and adapter details","Addressing"],
+["Windows","route print","Windows routing table","Routing"],
+["Windows","tracert 1.1.1.1","Path to a destination","Diagnostics"],
+["Windows","nslookup example.com","DNS resolution test","Services"],
+["Juniper Junos","show interfaces terse","Interface status and addressing","Interfaces"],
+["Juniper Junos","show route","Routing table","Routing"],
+["Juniper Junos","show vlans","VLAN configuration summary","Switching"]
 ];
-function ipToInt(ip){const p=ip.split(".").map(Number);if(p.length!==4||p.some(x=>!Number.isInteger(x)||x<0||x>255))throw Error("Enter a valid IPv4 address.");return (((p[0]<<24)>>>0)+(p[1]<<16)+(p[2]<<8)+p[3])>>>0}
-function intToIp(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join(".")}
-function cidrInfo(c){const m=c.trim().match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d|[12]\d|3[0-2])$/);if(!m)throw Error("Use IPv4 CIDR format, e.g. 192.168.10.0/24.");const ip=ipToInt(m[1]),bits=+m[2],mask=bits===0?0:(0xffffffff<<(32-bits))>>>0,network=(ip&mask)>>>0,broadcast=(network|(~mask>>>0))>>>0,total=2**(32-bits),hosts=bits>=31?total:Math.max(0,total-2);return{network:intToIp(network),cidr:"/"+bits,mask:intToIp(mask),hosts:hosts.toLocaleString(),first:intToIp(bits>=31?network:network+1),last:intToIp(bits>=31?broadcast:broadcast-1),broadcast:intToIp(broadcast),total:total.toLocaleString()}}
-function renderRows(){const spec=schemas[moduleName];const list=db[moduleName];const count=document.getElementById("recordCount");if(count)count.textContent=`${list.length} RECORDS`;const box=document.getElementById("records");if(!box)return;if(moduleName==="commands"){renderCommands();return}if(!list.length){box.innerHTML='<div class="empty">No records yet. Add your first record above.</div>';return}box.innerHTML=`<table><thead><tr>${spec.headers.map(x=>`<th>${esc(x)}</th>`).join("")}<th>Action</th></tr></thead><tbody>${list.map((r,i)=>`<tr>${spec.keys.map(k=>`<td>${esc(r[k])}</td>`).join("")}<td><button class="btn danger" data-remove="${i}">Delete</button></td></tr>`).join("")}</tbody></table>`;box.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{db[moduleName].splice(+b.dataset.remove,1);save()})}
-function renderCommands(){const platform=document.getElementById("platform")?.value||"Cisco IOS / IOS XE",q=(document.getElementById("search")?.value||"").toLowerCase();const rows=commandData.filter(x=>(platform==="All"||x[0]===platform)&&x.join(" ").toLowerCase().includes(q));document.getElementById("records").innerHTML=`<table><thead><tr><th>Platform</th><th>Command</th><th>Purpose</th><th>Notes</th></tr></thead><tbody>${rows.map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
-function init(){if(moduleName==="commands"){root.innerHTML=`<div class="form-grid">${field("Search","search","Find a command…")}${select("Platform","platform",["All","Cisco IOS / IOS XE","MikroTik RouterOS","Linux","Windows","Juniper Junos","Generic"])}</div><div class="section-title"><h2>Command reference</h2><span>VERIFICATION FIRST</span></div><div id="records" class="table-wrap"></div><div class="note">Commands are references, not remotely executed actions. Confirm syntax for the exact software release. Review potentially sensitive output before sharing it.</div>`;document.getElementById("search").oninput=renderCommands;document.getElementById("platform").onchange=renderCommands;renderCommands();return}
-const spec=schemas[moduleName];let fields=spec.fields;
-if(moduleName==="subnet")fields=field("IPv4 CIDR","cidr","192.168.10.0/24")+field("Subnet label","name","Office LAN")+field("Purpose","purpose","Staff devices")+field("Gateway","gateway","192.168.10.1")+field("VLAN ID","vlan","10","number")+area("Allocation notes","notes","DHCP range, reserved addresses…")+`<div class="result" id="cidrResult" style="grid-column:1/-1">Enter a CIDR block to calculate network details.</div>`;
-root.innerHTML=output(fields)+`<div class="note">CIDR calculator supports prefix lengths /0 through /32. For /31 and /32, usable-host conventions differ from traditional subnet ranges; review the output before assigning addresses.</div>`;
-if(moduleName==="subnet"){document.getElementById("cidr").addEventListener("input",()=>{try{const r=cidrInfo(document.getElementById("cidr").value);document.getElementById("cidrResult").innerHTML=`<strong>Network:</strong> ${r.network}${r.cidr}<br><strong>Mask:</strong> ${r.mask}<br><strong>Usable host count:</strong> ${r.hosts}<br><strong>First / last:</strong> ${r.first} — ${r.last}<br><strong>Broadcast:</strong> ${r.broadcast}<br><strong>Total addresses:</strong> ${r.total}`}catch(e){document.getElementById("cidrResult").textContent=e.message}})}
-document.getElementById("addRecord").onclick=()=>{const r={};spec.keys.forEach(k=>{const el=document.getElementById(k);if(el)r[k]=el.value.trim()});if(moduleName==="subnet"){try{Object.assign(r,cidrInfo(r.cidr))}catch(e){alert(e.message);return}}const required=spec.keys.filter(k=>["name","id","cidr","destination","title","ssid"].includes(k));if(required.some(k=>!r[k])){alert("Complete the required identifying fields first.");return}r.createdAt=new Date().toISOString();db[moduleName].push(r);save();spec.keys.forEach(k=>{const el=document.getElementById(k);if(el)el.value=""})};
-renderRows();
+const intIP=s=>{const p=s.split(".").map(Number);if(p.length!==4||p.some(n=>!Number.isInteger(n)||n<0||n>255))throw Error("Enter a valid IPv4 address.");return p.reduce((a,n)=>(a*256+n)>>>0,0)};
+const ip=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join(".");
+function subnet(c){const m=String(c).trim().match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d|[12]\d|3[0-2])$/);if(!m)throw Error("Use IPv4 CIDR, for example 192.168.10.0/24.");const raw=intIP(m[1]),bits=+m[2],mask=bits===0?0:(0xffffffff<<(32-bits))>>>0,net=(raw&mask)>>>0,bcast=(net|(~mask>>>0))>>>0,total=2**(32-bits),hosts=bits>=31?total:Math.max(0,total-2);return{network:ip(net),prefix:bits,mask:ip(mask),wildcard:ip((~mask)>>>0),first:bits>=31?ip(net):ip(net+1),last:bits>=31?ip(bcast):ip(bcast-1),broadcast:ip(bcast),total,hosts}}
+function save(){try{localStorage.setItem(DB_KEY,JSON.stringify(db));}catch(e){notify("Storage is full. Export records and remove older entries.",true);return}renderTable();notify("Record saved on this device.");}
+function notify(msg,bad=false){let n=document.getElementById("labToast");if(!n){n=document.createElement("div");n.id="labToast";n.className="lab-toast";document.body.append(n)}n.textContent=msg;n.dataset.bad=bad?"1":"0";n.classList.add("show");clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove("show"),2600)}
+function input(f){return `<label class="lab-field"><span>${esc(f[0])}</span><input id="f_${esc(f[1])}" name="${esc(f[1])}" placeholder="${esc(f[2])}" autocomplete="off"></label>`}
+function renderTable(){
+ const target=document.getElementById("labRecords");if(!target)return;
+ const list=db[module];const count=document.getElementById("labRecordCount");if(count)count.textContent=`${list.length} SAVED`;
+ if(!list.length){target.innerHTML='<div class="lab-empty"><span class="lab-empty-icon">▤</span><strong>No records yet</strong><p>Your saved engineering entries will appear here.</p></div>';return}
+ const cols=schema[module].cols;
+ target.innerHTML=`<div class="lab-table-scroll"><table><thead><tr>${cols.map(k=>`<th>${esc(k.replace(/[A-Z]/g,x=>" "+x).toUpperCase())}</th>`).join("")}<th>MANAGE</th></tr></thead><tbody>${list.map((r,i)=>`<tr>${cols.map(k=>`<td>${esc(r[k]||"—")}</td>`).join("")}<td><button class="lab-delete" type="button" data-delete="${i}" aria-label="Delete record ${i+1}">Delete</button></td></tr>`).join("")}</tbody></table></div>`;
+ target.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("Delete this saved record?"))return;list.splice(Number(b.dataset.delete),1);save()}));
 }
-document.getElementById("exportRecord")?.addEventListener("click",()=>{const blob=new Blob([JSON.stringify({module:moduleName,exportedAt:new Date().toISOString(),records:db[moduleName]},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`network-lab-${moduleName}.json`;a.click();URL.revokeObjectURL(a.href)});
-init();
+function download(name,data){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function renderCommands(){
+ const q=(document.getElementById("commandSearch")?.value||"").toLowerCase(),platform=document.getElementById("commandPlatform")?.value||"All";
+ const rows=commands.filter(r=>(platform==="All"||r[0]===platform)&&r.join(" ").toLowerCase().includes(q));
+ document.getElementById("labRecords").innerHTML=rows.length?`<div class="lab-command-list">${rows.map(r=>`<article class="lab-command"><div><span>${esc(r[0])} · ${esc(r[3])}</span><code>${esc(r[1])}</code><p>${esc(r[2])}</p></div><button type="button" data-copy="${esc(r[1])}">Copy</button></article>`).join("")}</div>`:'<div class="lab-empty">No matching commands. Try another keyword or platform.</div>';
+ document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);notify("Command copied.")}catch(_){notify("Clipboard access is unavailable in this browser.",true)}}));
+}
+function renderSubnet(){
+ const val=document.getElementById("f_cidr")?.value||"";
+ const box=document.getElementById("subnetResult");if(!box)return;
+ if(!val){box.innerHTML="Enter an IPv4 CIDR block to calculate the address plan.";return}
+ try{const x=subnet(val);box.innerHTML=`<div class="lab-result-grid">${Object.entries({"Network":`${x.network}/${x.prefix}`,"Subnet mask":x.mask,"Wildcard mask":x.wildcard,"Total addresses":x.total.toLocaleString(),"Usable hosts":x.hosts.toLocaleString(),"First usable":x.first,"Last usable":x.last,"Broadcast":x.broadcast}).map(([k,v])=>`<div><span>${k}</span><strong>${v}</strong></div>`).join("")}</div>`}catch(e){box.textContent=e.message}
+}
+function render(){
+ const spec=schema[module];if(!spec){root.innerHTML="<p>Unknown Network Lab module.</p>";return}
+ if(module==="commands"){
+ root.innerHTML=`<div class="lab-module-head"><div><span class="lab-overline">FIELD REFERENCE</span><h2>Command library</h2><p>${esc(spec.desc)}</p></div><span class="lab-local">READ-ONLY REFERENCE</span></div><div class="lab-command-filters"><input id="commandSearch" placeholder="Search command, task or keyword"><select id="commandPlatform"><option>All</option>${[...new Set(commands.map(r=>r[0]))].map(x=>`<option>${esc(x)}</option>`).join("")}</select></div><div id="labRecords"></div><div class="lab-callout">Commands are references only. Confirm syntax against the exact device/software version. Review sensitive output before sharing it.</div>`;
+ document.getElementById("commandSearch").addEventListener("input",renderCommands);document.getElementById("commandPlatform").addEventListener("change",renderCommands);renderCommands();return;
+ }
+ root.innerHTML=`<div class="lab-module-head"><div><span class="lab-overline">ENGINEERING REGISTER</span><h2>${esc(spec.title)}</h2><p>${esc(spec.desc)}</p></div><span class="lab-local">LOCAL SAVE</span></div>
+ <form id="labForm" class="lab-form">${spec.fields.map(input).join("")}${module==="subnet"?'<div class="lab-subnet-output" id="subnetResult">Enter a CIDR block to calculate the subnet.</div>':""}<div class="lab-form-actions"><button class="lab-save" type="submit">Save record</button><button class="lab-clear" type="reset">Clear fields</button><button class="lab-export" type="button" id="labExport">Export JSON</button></div></form>
+ <div class="lab-record-heading"><div><span class="lab-overline">PROJECT DATA</span><h3>Saved records</h3></div><span id="labRecordCount">0 SAVED</span></div><div id="labRecords"></div>
+ <div class="lab-callout">Records stay in this browser on this device. Export a backup before clearing browser data. Nothing here changes a live router, switch or firewall.</div>`;
+ const form=document.getElementById("labForm");
+ if(module==="subnet")document.getElementById("f_cidr").addEventListener("input",renderSubnet);
+ form.addEventListener("submit",e=>{e.preventDefault();const r={};spec.fields.forEach(f=>r[f[1]]=document.getElementById("f_"+f[1]).value.trim());const required=spec.fields.slice(0,2).map(f=>f[1]);if(required.some(k=>!r[k])){notify("Complete the first two fields before saving.",true);return}if(module==="subnet"){try{r.calculation=subnet(r.cidr)}catch(err){notify(err.message,true);return}}r.id=crypto.randomUUID?crypto.randomUUID():String(Date.now());r.createdAt=new Date().toISOString();db[module].unshift(r);save();form.reset();if(module==="subnet")renderSubnet()});
+ document.getElementById("labExport").addEventListener("click",()=>download(`devtoolbox-network-${module}.json`,{module,exportedAt:new Date().toISOString(),records:db[module]}));
+ form.querySelector('[type="reset"]').addEventListener("click",()=>setTimeout(()=>module==="subnet"&&renderSubnet(),0));
+ renderTable();
+}
+render();
 })();
