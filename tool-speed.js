@@ -143,7 +143,7 @@
     $("#downloadDeltaNote").textContent = downDelta === null
       ? "This check could not be completed." : "Extra response time while downloading.";
     $("#uploadDeltaNote").textContent = upDelta === null
-      ? "This check could not be completed." : "Extra response time while uploading.";
+      ? "Not measured in this test." : "Extra response time while uploading.";
 
     const values = [downDelta, upDelta].filter(Number.isFinite).map(v => Math.max(0, v));
     if (!values.length) {
@@ -281,6 +281,10 @@
     state.running = false;
     state.finished = true;
     updateResults(results);
+    const finalData = readResults(results);
+    if (!finalData || finalData.download === null || finalData.upload === null || finalData.latency === null) {
+      addFriendlyWarning("partial");
+    }
     const duration = results?.getTotalDurationMs?.();
     $("#testDuration").textContent = Number.isFinite(duration)
       ? `Test finished in ${(duration / 1000).toFixed(1)} seconds.` : "Test finished.";
@@ -312,14 +316,20 @@
     $("#testDuration").textContent = "Test in progress. Please keep this page open.";
 
     try {
-      const module = await import("https://esm.sh/@cloudflare/speedtest@1.17.0");
+      const module = await import("https://esm.sh/@cloudflare/speedtest@1.18.0");
       const SpeedTest = module.default;
       if (typeof SpeedTest !== "function") throw new Error("engine-unavailable");
 
       const engine = new SpeedTest({
         autoStart: false,
+        // Use Cloudflare's current target-based configuration.
+        measurementTargets: ["https://speed.cloudflare.com"],
+        // A 60-second ceiling prevents a test from hanging indefinitely.
+        abortTestDuration: 60000,
+        // Keep download-loaded latency, but skip the extra upload-loaded
+        // request that produced the reported __down?during=upload failure.
         measureDownloadLoadedLatency: true,
-        measureUploadLoadedLatency: true
+        measureUploadLoadedLatency: false
       });
       state.engine = engine;
 
@@ -371,7 +381,7 @@
     $("#downloadDelta").textContent = "—";
     $("#uploadDelta").textContent = "—";
     $("#downloadDeltaNote").textContent = "Compared with normal response time.";
-    $("#uploadDeltaNote").textContent = "Compared with normal response time.";
+    $("#uploadDeltaNote").textContent = "Not measured in this test.";
     $("#bufferGrade").textContent = "Not measured";
     $("#bufferNote").textContent = "This compares response time during a transfer with normal response time.";
     $("#qualityLabel").textContent = "NOT TESTED";
