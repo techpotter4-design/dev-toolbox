@@ -3,77 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#07111d">
-  <meta name="description" content="Sign in to DEVTOOLBOX.">
-  <title>Sign in · DEVTOOLBOX</title>
-
-  <!-- Use the actual DevToolsBox artwork already in the repository. -->
+  <meta name="theme-color" content="#071b14">
+  <meta name="description" content="Sign in to UQVARETHI TECH — your developer workspace.">
+  <title>Sign in · UQVARETHI TECH</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="manifest" href="/manifest.webmanifest">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/index.css">
 </head>
 <body>
-  <div class="orbit-scene" aria-hidden="true">
-    <div class="orbit-glow"></div>
-    <div class="orbit-ring orbit-ring-one"></div>
-    <div class="orbit-ring orbit-ring-two"></div>
-    <span class="orbit-core"></span>
-    <span class="orbit-particle particle-one"></span>
-    <span class="orbit-particle particle-two"></span>
-  </div>
-
-  <button id="installBtn" class="install-tag" type="button" hidden aria-label="Install DEVTOOLBOX app">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
-    <span>Install app</span>
+  <div class="ambient" aria-hidden="true"><span class="ambient-orb orb-a"></span><span class="ambient-orb orb-b"></span><span class="ambient-grid"></span></div>
+  <button id="installBtn" class="install-tag" type="button" hidden aria-label="Install UQVARETHI TECH app">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg><span>Install app</span>
   </button>
 
   <main class="login-screen">
     <section class="login-content" aria-labelledby="loginTitle">
+      <div class="brand-mark" aria-hidden="true"><img src="/favicon.svg" alt="" width="52" height="52"></div>
       <div class="login-heading">
-        <img class="app-icon" src="/favicon.svg" alt="" width="54" height="54">
-        <h1 id="loginTitle">Sign in to DevToolsBox</h1>
+        <p class="eyebrow">YOUR DEVELOPER WORKSPACE</p>
+        <h1 id="loginTitle">Welcome back.</h1>
+        <p class="intro">Sign in and get back to building.</p>
       </div>
-
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
       <div class="auth-options" id="authOptions">
         <button class="auth-button email-button" id="emailBtn" type="button">
-          <span class="icon-wrap email-wrap">
-            <svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-              <path d="m4 7 8 6 8-6"></path>
-            </svg>
-          </span>
-          <span class="button-label">Continue with Email</span>
-          <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          <span class="icon-wrap email-wrap"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg></span>
+          <span class="button-label">Continue with Email</span><svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
         </button>
-
         <button class="auth-button" id="googleBtn" type="button">
-          <span class="icon-wrap google-wrap">
-            <svg class="provider-icon google-icon" viewBox="0 0 48 48" aria-hidden="true">
-              <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/>
-              <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/>
-              <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/>
-              <path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5Z"/>
-            </svg>
-          </span>
-          <span class="button-label">Continue with Google</span>
-          <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          <span class="icon-wrap google-wrap"><svg class="provider-icon google-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5Z"/></svg></span>
+          <span class="button-label">Continue with Google</span><svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
         </button>
-
         <button class="auth-button" id="githubBtn" type="button">
-          <span class="icon-wrap github-wrap">
-            <svg class="provider-icon github-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.5 21.6c.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.6-1.3-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.7 2.1 3.8 1.5.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1 .8 2v3.4c0 .3.2.7.8.6A11.1 11.1 0 0 0 12 .9Z"/>
-            </svg>
-          </span>
-          <span class="button-label">Continue with GitHub</span>
-          <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          <span class="icon-wrap github-wrap"><svg class="provider-icon github-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.5 21.6c.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.6-1.3-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.7 2.1 3.8 1.5.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.6 4.2 18.6 4.5 18.6 4.5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1 .8 2v3.4c0 .3.2.7.8.6A11.1 11.1 0 0 0 12 .9Z"/></svg></span>
+          <span class="button-label">Continue with GitHub</span><svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
         </button>
       </div>
 
@@ -81,22 +49,14 @@
         <label for="emailInput">Email address</label>
         <input id="emailInput" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
         <button id="emailSubmit" class="submit-button" type="submit">Send sign-in link</button>
-        <button id="emailBack" class="back-button" type="button">Back</button>
+        <button id="emailBack" class="back-button" type="button">Back to sign-in options</button>
       </form>
+
+      <p class="agreement">By signing in, you agree to our <a href="/terms.html">Terms &amp; Conditions</a>. Read our <a href="/privacy-policy.html">Privacy Policy</a>, <a href="/security-policy.html">Security Policy</a> and <a href="/policies.html">Platform Policies</a>.</p>
+      <div class="login-foot"><span class="status-dot"></span> Secure sign-in · UQVARETHI TECH</div>
     </section>
   </main>
-
-  <button id="installAppBtn" class="install-app-btn">
-  <svg width="18" height="18" viewBox="0 0 24 24"
-       fill="none" stroke="currentColor" stroke-width="2">
-    <path d="M12 3v12m-5-5 5 5 5-5"/>
-    <path d="M5 17v4h14v-4"/>
-  </svg>
-  <span>INSTALL DEVTOOLBOX APP </span>
-  </button>
-
   <div id="installHint" class="install-hint" role="status" aria-live="polite" hidden></div>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/index.js"></script>
 </body>
