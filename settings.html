@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d14"><meta name="description" content="Manage your DEV TOOLBOX profile, security, preferences and referral rewards.">
+<meta name="theme-color" content="#080d14"><meta name="description" content="Manage your DEV TOOLBOX profile, security, preferences and wallet sharing.">
 <title>Settings | DEV TOOLBOX</title>
 <link rel="stylesheet" href="settings.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -30,11 +30,11 @@
 <main>
 <header class="topbar">
 <div><div class="eyebrow">ACCOUNT CONTROL / PERSONAL WORKSPACE</div><h1>Settings</h1><p>Manage your identity, account security and workspace preferences.</p></div>
-<div class="top-actions"><a href="dashboard.html" class="back">← Dashboard</a><button id="themeToggle" class="theme-btn" aria-label="Toggle theme">◐</button></div>
+<div class="top-actions"><span id="subscriptionBadge" class="subscription-badge" hidden>✓ SUBSCRIBER</span><a href="dashboard.html" class="back">← Dashboard</a><button id="themeToggle" class="theme-btn" aria-label="Toggle theme">◐</button></div>
 </header>
 <div class="layout">
 <nav class="section-nav" aria-label="Settings sections">
-<a href="#profile">◎ Profile</a><a href="#security">⌑ Security</a><a href="#referrals">♧ Referrals</a><a href="#preferences">◐ Preferences</a><a href="#support">? Help & policies</a>
+<a href="#profile">◎ Profile</a><a href="#security">⌑ Security</a><a href="#referrals">♧ Referrals</a><a href="#share-coins">⇄ Share coins</a><a href="#preferences">◐ Preferences</a><a href="#support">? Help & policies</a>
 </nav>
 <div class="content">
 <section id="profile" class="section-head"><div><small>01 / PERSONAL IDENTITY</small><h2>Profile information</h2><p>Keep your account details accurate. Your referral code is protected and cannot be edited here.</p></div><span class="status">● PRIVATE PROFILE</span></section>
@@ -64,10 +64,28 @@
 <section id="referrals" class="section-head"><div><small>03 / COMMUNITY REWARDS</small><h2>Referral programme</h2><p>Invite developers and earn rewards when they successfully apply your code.</p></div><span class="reward">+20 COINS</span></section>
 <article class="panel referral-card"><div class="ref-icon">♧</div><div class="ref-copy"><small>INVITE • BUILD • EARN</small><h3>Your referral dashboard</h3><p>View your unique referral code, copy your invite link, apply another member’s code and track rewards.</p><div class="ref-meta"><span>● 20 coins per successful referral</span><span>One code per account</span></div></div><a class="btn primary" href="referral.html">Open referrals ↗</a></article>
 
-<section id="preferences" class="section-head"><div><small>04 / WORKSPACE EXPERIENCE</small><h2>Preferences</h2><p>Adjust the appearance of your workspace on this device.</p></div></section>
+<section id="share-coins" class="section-head"><div><small>04 / MEMBER WALLET TRANSFERS</small><h2>Share coins</h2><p>Send coins to another DevToolsBox member using the email address linked to their account.</p></div></section>
+<article class="panel share-panel">
+<div class="share-top"><div><small>YOUR AVAILABLE BALANCE</small><strong id="shareBalance">Loading…</strong></div><a href="wallet.html">Open wallet ↗</a></div>
+<form id="shareCoinsForm">
+<label>Recipient’s registered email<input id="shareRecipientEmail" type="email" autocomplete="off" placeholder="member@example.com" required></label>
+<div class="amount-heading"><span>Choose amount</span><small>Quick amount or custom</small></div>
+<div class="amount-options" role="group" aria-label="Coin amount">
+<button type="button" class="amount-option selected" data-amount="10" aria-pressed="true">10 coins</button>
+<button type="button" class="amount-option" data-amount="50" aria-pressed="false">50 coins</button>
+<button type="button" class="amount-option" data-amount="custom" aria-pressed="false">Custom</button>
+</div>
+<label>Coins to send<input id="shareAmount" type="number" min="1" max="1000000" step="1" value="10" inputmode="numeric" required></label>
+<p class="share-note">Transfers are final once completed. Check the recipient’s email carefully before sending.</p>
+<button id="sendCoins" class="btn primary" type="submit">Send coins ↗</button>
+<div id="shareCoinsNotice" class="inline-notice" role="status" aria-live="polite"></div>
+</form>
+</article>
+
+<section id="preferences" class="section-head"><div><small>05 / WORKSPACE EXPERIENCE</small><h2>Preferences</h2><p>Adjust the appearance of your workspace on this device.</p></div></section>
 <article class="panel preference"><div class="pref-icon">◐</div><div class="pref-copy"><h3>Appearance</h3><p>Switch between dark and light themes. This preference is saved on this device.</p></div><label class="switch-wrap"><span id="themeLabel">Dark mode</span><input id="themeSwitch" type="checkbox" aria-label="Enable light theme"><i></i></label></article>
 
-<section id="support" class="section-head"><div><small>05 / TRUST & SUPPORT</small><h2>Help & policies</h2><p>Review the rules and safeguards that apply to your account.</p></div></section>
+<section id="support" class="section-head"><div><small>06 / TRUST & SUPPORT</small><h2>Help & policies</h2><p>Review the rules and safeguards that apply to your account.</p></div></section>
 <div class="policy-grid">
 <a class="panel policy-link" href="terms.html"><b>▤</b><span><strong>Terms of service</strong><small>Platform use and account responsibilities</small></span><i>↗</i></a>
 <a class="panel policy-link" href="privacy-policy.html"><b>⌑</b><span><strong>Privacy policy</strong><small>How account and referral data is handled</small></span><i>↗</i></a>
