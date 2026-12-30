@@ -61,3 +61,13 @@ DEPLOYMENT CHECKLIST
 - Test on a real Android phone and a desktop browser before announcing paid availability.
 
 No live Supabase unlock or deployed-site test was performed while creating this package.
+
+
+DATABASE CONNECTION UPDATE (V2)
+- Uses the existing DevToolbox Supabase project and authenticated session.
+- Error Explainer now uses its own product ID (100 coins / 7 days), not Code Explainer.
+- AI requests call the error-explainer Edge Function.
+- Successful AI reports are saved to public.code_explainer_history through the signed-in user JWT and existing RLS policies.
+- Only the diagnostic report is stored; submitted source code is not persisted.
+- Saved reports are loaded from the same user-owned table.
+- The Edge Function was deployed to Supabase as version 8.
