@@ -1,59 +1,12 @@
-/* Include this script on every page that should expose the DEV TOOLBOX PWA install flow. */
+/* DEV TOOLBOX PWA install control: no browser alert dialogs. */
 (() => {
-  'use strict';
-  const addManifest = () => {
-    if (!document.querySelector('link[rel="manifest"]')) {
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = '/manifest.webmanifest';
-      document.head.appendChild(link);
-    }
-    if (!document.querySelector('meta[name="theme-color"]')) {
-      const meta = document.createElement('meta');
-      meta.name = 'theme-color';
-      meta.content = '#07111d';
-      document.head.appendChild(meta);
-    }
-  };
-  addManifest();
-
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(error => console.warn('DEV TOOLBOX offline worker registration failed:', error)));
-  }
-
-  let installPrompt = null;
-  let installButton = null;
-  const makeButton = () => {
-    if (installButton) return installButton;
-    installButton = document.createElement('button');
-    installButton.type = 'button';
-    installButton.textContent = 'Install app';
-    installButton.setAttribute('aria-label', 'Install DEV TOOLBOX app');
-    installButton.style.cssText = 'position:fixed;z-index:9999;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));border:1px solid #62d6c5;border-radius:10px;padding:12px 16px;background:#10283a;color:#eaffff;font:700 13px system-ui;box-shadow:0 8px 28px #0006;cursor:pointer';
-    installButton.addEventListener('click', async () => {
-      if (!installPrompt) {
-        alert('To install DEV TOOLBOX in Chrome, open the browser menu and choose “Install app” or “Add to Home screen”.');
-        return;
-      }
-      installButton.disabled = true;
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      installPrompt = null;
-      installButton.remove();
-      installButton = null;
-    });
-    document.body.appendChild(installButton);
-    return installButton;
-  };
-
-  window.addEventListener('beforeinstallprompt', event => {
-    event.preventDefault();
-    installPrompt = event;
-    makeButton();
-  });
-  window.addEventListener('appinstalled', () => {
-    installPrompt = null;
-    installButton?.remove();
-    installButton = null;
-  });
+"use strict";
+if(!document.querySelector('link[rel="manifest"]')){const l=document.createElement("link");l.rel="manifest";l.href="/manifest.webmanifest";document.head.appendChild(l)}
+const style=document.createElement("style");style.textContent=`.dt-install-floating{position:fixed;z-index:9998;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:1px solid #3a9d68;border-radius:999px;padding:12px 16px;background:#0b2b1b;color:#caffdf;font:700 12px system-ui;box-shadow:0 8px 28px #0006;cursor:pointer}.dt-install-overlay{position:fixed;inset:0;z-index:10000;background:#020b07d9;display:grid;place-items:center;padding:20px}.dt-install-dialog{position:relative;width:min(100%,420px);padding:26px;border:1px solid #286b48;border-radius:22px;background:linear-gradient(145deg,#123a26,#081d13);color:#effff5;box-shadow:0 25px 80px #0008;font:14px system-ui}.dt-install-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#087b4a,#55d995);color:#04180e;font-weight:900}.dt-install-dialog h2{font-size:24px;margin:8px 0}.dt-install-dialog p,.dt-install-steps span{color:#b5d2c0;line-height:1.6}.dt-install-kicker{font-size:10px;letter-spacing:1.4px;color:#8de4b0;margin-top:18px}.dt-install-steps{display:grid;gap:7px;margin:18px 0;padding:14px;border:1px solid #28583c;border-radius:13px;background:#092416}.dt-install-steps b{color:#a7edc2}.dt-install-close{position:absolute;right:15px;top:12px;border:0;background:transparent;color:#c8e8d4;font-size:25px}.dt-install-done{width:100%;padding:12px;border:0;border-radius:11px;background:linear-gradient(100deg,#087b4a,#43c982);color:#04180e;font-weight:800}`;document.head.appendChild(style);
+let promptEvent=null,button=null,modal=null;
+const installed=()=>matchMedia("(display-mode:standalone)").matches||navigator.standalone===true;
+const close=()=>{modal?.remove();modal=null};
+function help(){if(modal)return;modal=document.createElement("div");modal.className="dt-install-overlay";modal.innerHTML=`<section class="dt-install-dialog" role="dialog" aria-modal="true" aria-labelledby="dtInstallTitle"><div class="dt-install-mark">DT</div><button type="button" class="dt-install-close" aria-label="Close">×</button><p class="dt-install-kicker">YOUR WORKSPACE, READY WHEN YOU ARE</p><h2 id="dtInstallTitle">Install DEV TOOLBOX</h2><p>Add the app to your home screen for quicker access and an app-like experience.</p><div class="dt-install-steps"><b>Android</b><span>Open your browser menu and choose “Install app” or “Add to Home screen”.</span><b>iPhone</b><span>In Safari, tap Share, then choose “Add to Home Screen”.</span></div><button type="button" class="dt-install-done">Got it</button></section>`;document.body.appendChild(modal);modal.querySelectorAll(".dt-install-close,.dt-install-done").forEach(x=>x.addEventListener("click",close));modal.addEventListener("click",e=>{if(e.target===modal)close()})}
+function setup(){if(installed()){button?.remove();return}button=document.querySelector("[data-install-app]");if(!button){button=document.createElement("button");button.type="button";button.className="dt-install-floating";button.textContent="Install app";button.setAttribute("aria-label","Install DEV TOOLBOX");document.body.appendChild(button)}if(button.dataset.installReady)return;button.dataset.installReady="true";button.addEventListener("click",async()=>{if(!promptEvent){help();return}promptEvent.prompt();const result=await promptEvent.userChoice;promptEvent=null;if(result?.outcome==="accepted")button?.remove()})}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;setup()});window.addEventListener("appinstalled",()=>{promptEvent=null;button?.remove();close()});if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup);else setup();
 })();
