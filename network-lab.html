@@ -18,7 +18,7 @@
 <div class="access-boot" id="nlBoot" aria-live="polite">
   <img src="/devtoolbox-logo.png" alt="DEV TOOLBOX" class="boot-logo">
   <span class="boot-kicker">NETWORK ENGINEERING SUITE</span>
-  <p>Opening your workspace</p>
+  <p>Opening your workspace</p><noscript><p>JavaScript is required to verify your Network Lab access. Enable JavaScript and reopen this page.</p></noscript>
   <span class="boot-progress"></span>
 </div>
 <section class="gate" id="nlGate" hidden aria-live="polite">
@@ -107,6 +107,40 @@
 </main>
 </div>
 </div>
+
+<script>
+/* Startup watchdog: a failed script or blocked dependency must never leave a blank screen. */
+(function () {
+  "use strict";
+  function revealStartupFailure(message) {
+    var boot = document.getElementById("nlBoot");
+    var app = document.getElementById("nlApp");
+    var gate = document.getElementById("nlGate");
+    var panel = document.getElementById("nlAccessError");
+    if (app && !app.hidden) return;
+    if (gate && !gate.hidden) return;
+    if (!panel) return;
+    if (boot) boot.hidden = true;
+    panel.hidden = false;
+    var title = document.getElementById("nlErrorTitle");
+    var detail = document.getElementById("nlErrorDetail");
+    if (title) title.textContent = "Network Lab could not finish opening";
+    if (detail) detail.textContent = message || "A required page component did not respond. Check your connection, then try again.";
+  }
+  window.addEventListener("error", function (event) {
+    window.setTimeout(function () {
+      revealStartupFailure("A page component failed to load. Check your connection and try again. If the problem continues, send us the screenshot.");
+    }, 0);
+  });
+  window.addEventListener("unhandledrejection", function () {
+    revealStartupFailure("The access service did not respond correctly. Check your connection and try again.");
+  });
+  window.setTimeout(function () {
+    revealStartupFailure("The Network Lab is taking too long to start. Refresh once. If it still does not open, contact support with a screenshot.");
+  }, 12000);
+})();
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="network-lab-access.js"></script>
 <script src="network-lab-core.js"></script>
