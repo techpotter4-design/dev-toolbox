@@ -17,7 +17,8 @@
     messages: [],
     mode: "learn",
     busy: false,
-    theme: "dark"
+    theme: "dark",
+    mobileKeyboardOpen: false
   };
 
   function toast(message, isError = false) {
@@ -51,7 +52,33 @@
 
   function scrollToBottom() {
     const area = $("#chatScroll");
-    requestAnimationFrame(() => { area.scrollTop = area.scrollHeight; });
+    requestAnimationFrame(() => {
+      if (area) area.scrollTop = area.scrollHeight;
+    });
+  }
+
+  // Keep the app inside the actually visible viewport when the mobile keyboard opens.
+  function syncViewport() {
+    const viewport = window.visualViewport;
+    const height = viewport ? viewport.height : window.innerHeight;
+    const offsetTop = viewport ? viewport.offsetTop : 0;
+    document.documentElement.style.setProperty("--app-height", `${Math.max(240, height)}px`);
+    document.documentElement.style.setProperty("--viewport-offset", `${Math.max(0, offsetTop)}px`);
+    const keyboardOpen = !!viewport && (window.innerHeight - viewport.height - viewport.offsetTop) > 130;
+    if (keyboardOpen !== state.mobileKeyboardOpen) {
+      state.mobileKeyboardOpen = keyboardOpen;
+      document.body.classList.toggle("keyboard-open", keyboardOpen);
+    }
+  }
+
+  function setupViewportHandling() {
+    syncViewport();
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewport, { passive: true });
+      window.visualViewport.addEventListener("scroll", syncViewport, { passive: true });
+    }
+    window.addEventListener("resize", syncViewport, { passive: true });
+    window.addEventListener("orientationchange", () => setTimeout(syncViewport, 180), { passive: true });
   }
 
   function setMode(mode) {
@@ -400,7 +427,10 @@
       if (/session|sign in/i.test(text)) setConnection(false, "SESSION ISSUE");
     } finally {
       setBusy(false);
-      $("#messageInput").focus();
+      // Do not force the on-screen keyboard back open after a response.
+      if (!state.mobileKeyboardOpen && window.matchMedia("(pointer:fine)").matches) {
+        $("#messageInput").focus();
+      }
     }
   }
 
@@ -532,6 +562,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    setupViewportHandling();
     setupTheme();
     setupEvents();
     init().catch(error => {
