@@ -3,83 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071b12">
-<meta name="description" content="Plan, document and troubleshoot professional network environments with DEV TOOLBOX Network Lab.">
+<meta name="theme-color" content="#071a12">
+<meta name="description" content="Network Lab within the DEV TOOLBOX Network Lab engineering suite.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>Network Lab | DEV TOOLBOX</title>
+<title>Network Lab | DEV TOOLBOX Network Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="network-lab.css">
 </head>
 <body>
-<section class="gate" id="nlGate" aria-live="polite">
+<div class="access-boot" id="nlBoot" aria-live="polite">
+  <img src="/devtoolbox-logo.png" alt="DEV TOOLBOX" class="boot-logo">
+  <span class="boot-kicker">NETWORK ENGINEERING SUITE</span>
+  <p>Opening your workspace</p>
+  <span class="boot-progress"></span>
+</div>
+<section class="gate" id="nlGate" hidden aria-live="polite">
   <div class="gate-card">
-    <div class="brand-mark">DT</div>
-    <div class="eyebrow">DEV TOOLBOX / PREMIUM NETWORK SUITE</div>
-    <h1 id="nlGateTitle">Checking access…</h1>
-    <p id="nlGateDetail">Verifying your account and weekly entitlement.</p>
-    <div class="gate-price">100</div><div class="gate-sub">COINS · 7 DAYS · ALL NETWORK LAB ACTIVITIES</div>
-    <button id="nlGateAction" type="button" disabled>Checking wallet…</button>
-    <a id="nlGateWallet" href="wallet.html" hidden>Open coin wallet</a>
-    <a href="dashboard.html">Back to DEV TOOLBOX</a>
+    <img src="/devtoolbox-logo.png" alt="DEV TOOLBOX" class="gate-logo">
+    <div class="eyebrow">DEV TOOLBOX / NETWORK LAB</div>
+    <h1 id="nlGateTitle">Network Lab access</h1>
+    <p id="nlGateDetail">A single pass opens every Network Lab activity.</p>
+    <div class="gate-price"><strong>100</strong><span>COINS</span></div>
+    <div class="gate-duration">One pass · All nine modules · 7 days</div>
+    <button id="nlGateAction" type="button" disabled>Continue</button>
+    <a id="nlGateWallet" href="wallet.html" hidden>Get coins in your wallet</a>
+    <a class="gate-back" href="dashboard.html">Return to DEV TOOLBOX</a>
   </div>
 </section>
+<div class="access-error" id="nlAccessError" hidden role="alert">
+  <div class="error-card"><img src="/devtoolbox-logo.png" alt="DEV TOOLBOX"><h2 id="nlErrorTitle">We couldn't verify your pass</h2><p id="nlErrorDetail">Check your connection and try again. Your coins have not been charged.</p><button id="nlRetry" type="button">Try again</button><a href="dashboard.html">Return to dashboard</a></div>
+</div>
 <div id="nlApp" hidden>
-<div class="shell">
-<aside class="side">
-  <a class="brand" href="network-lab.html"><span class="brand-mark">DT</span><span><strong>DEV TOOLBOX</strong><small>NETWORK ENGINEERING</small></span></a>
-  <div class="nav-caption">NETWORK LAB SUITE</div>
-  <nav class="nav" aria-label="Network Lab modules">
-    <a class="active" href="network-lab.html">Overview</a>
-    <a href="network-topology.html">Topology Designer</a>
-    <a href="network-subnet.html">IP &amp; Subnet Planner</a>
-    <a href="network-vlan.html">VLAN &amp; Segmentation</a>
-    <a href="network-routing.html">Routing &amp; WAN Planner</a>
-    <a href="network-firewall.html">Firewall &amp; ACL Planner</a>
-    <a href="network-wireless.html">Wireless Coverage</a>
-    <a href="network-services.html">DHCP, DNS &amp; Services</a>
-    <a href="network-troubleshoot.html">Troubleshooting</a>
-    <a href="network-commands.html">Command Library</a>
-  </nav>
-  <div class="side-foot">Premium workspace<br><b>100 coins / 7 days</b><br><a href="dashboard.html">Return to dashboard</a></div>
+<div class="app-shell">
+<aside class="sidebar">
+  <a class="brand-lockup" href="network-lab.html" aria-label="DEV TOOLBOX Network Lab home">
+    <img src="/devtoolbox-logo.png" alt="DEV TOOLBOX logo" class="brand-logo">
+    <span class="brand-copy"><strong>DEV TOOLBOX</strong><small>NETWORK ENGINEERING</small></span>
+  </a>
+  <div class="sidebar-heading">ENGINEERING WORKSPACE</div>
+  <nav class="nav" aria-label="Network Lab navigation"><a href="network-lab.html" class="active" aria-current="page">Overview</a><a href="network-topology.html">Topology Designer</a><a href="network-subnet.html">IP & Subnet Planner</a><a href="network-vlan.html">VLAN & Segmentation</a><a href="network-routing.html">Routing & WAN Planner</a><a href="network-firewall.html">Firewall & ACL Planner</a><a href="network-wireless.html">Wireless Coverage</a><a href="network-services.html">DHCP, DNS & Services</a><a href="network-troubleshoot.html">Troubleshooting</a><a href="network-commands.html">Command Library</a></nav>
+  <div class="sidebar-bottom">
+    <div class="pass-mini"><span class="pass-dot"></span><span><b>Network Lab pass</b><small id="sideExpiry">Active for this session</small></span></div>
+    <a class="dashboard-link" href="dashboard.html">Back to main dashboard</a>
+  </div>
 </aside>
-<main class="main">
-<header class="top">
-  <div class="crumb">DEV TOOLBOX / NETWORK LAB / OVERVIEW</div>
-  <div class="top-actions"><button class="install-button" type="button" data-install-app><span aria-hidden="true">⇩</span> Install app</button><div class="pill">WEEKLY PASS · <span id="nlExpiry">ACCESS CHECKED</span></div></div>
-</header>
-<div class="content">
-<section class="heading">
-  <div><div class="eyebrow">NETWORK ENGINEERING WORKSPACE</div><h1>Network Lab</h1><p>A practical engineering workspace for planning, documenting, reviewing and troubleshooting home, small-business, enterprise and ISP network environments.</p></div>
-  <div class="live-status"><span class="status-dot"></span><span id="syncStatus">Workspace ready</span></div>
+<main class="main-area">
+  <header class="topbar">
+    <div class="topbar-context">
+      <a class="mobile-brand" href="network-lab.html"><img src="/devtoolbox-logo.png" alt="DEV TOOLBOX"></a>
+      <div><div class="context-kicker">DEV TOOLBOX <span>/</span> NETWORK LAB</div><div class="context-title">OVERVIEW</div></div>
+    </div>
+    <div class="topbar-actions">
+      <span class="active-pass"><i></i> PASS ACTIVE <b id="topExpiry">7-DAY ACCESS</b></span>
+      <button class="install-button" type="button" data-install-app hidden>Install app</button>
+      <a class="top-dashboard" href="dashboard.html">Main dashboard</a>
+    </div>
+  </header>
+  <nav class="mobile-module-rail" aria-label="Network Lab module switcher"><a href="network-lab.html" class="active" aria-current="page"><span>Overview</span></a><a href="network-topology.html"><span>Topology</span></a><a href="network-subnet.html"><span>IP & Subnets</span></a><a href="network-vlan.html"><span>VLANs</span></a><a href="network-routing.html"><span>Routing</span></a><a href="network-firewall.html"><span>Firewall</span></a><a href="network-wireless.html"><span>Wireless</span></a><a href="network-services.html"><span>Services</span></a><a href="network-troubleshoot.html"><span>Troubleshoot</span></a><a href="network-commands.html"><span>Commands</span></a></nav>
+  <div class="page-content">
+    <section class="page-intro">
+  <div class="intro-copy"><div class="eyebrow">NETWORK ENGINEERING / PROJECT WORKSPACE</div><h1>Network Lab</h1><p>Turn network ideas into organized engineering plans. Design, calculate, document and review the moving parts of a network from one workspace.</p></div>
+  <div class="intro-meta"><span class="meta-label">WORKSPACE STATUS</span><strong><i class="status-light"></i> Ready to work</strong><small>Pass access is already active</small></div>
 </section>
-<section class="hero">
-  <div class="hero-copy"><div class="eyebrow">PLAN · VALIDATE · DOCUMENT</div><h2>Build networks with confidence.</h2><p>Move from an idea to a structured network plan. Design topology, calculate address space, organize VLANs, map routes, draft security policies and investigate faults in one focused workspace.</p><div class="hero-actions"><a class="primary-link" href="network-topology.html">Open topology designer</a><a class="secondary-link" href="network-subnet.html">Calculate a subnet</a></div></div>
-  <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="node node-core">CORE</div><div class="node node-a">LAN</div><div class="node node-b">WAN</div><div class="node node-c">AP</div><div class="node-link link-a"></div><div class="node-link link-b"></div><div class="node-link link-c"></div></div>
+<section class="hero-panel">
+  <div class="hero-content">
+    <div class="hero-kicker">DESIGN WITH STRUCTURE. TROUBLESHOOT WITH EVIDENCE.</div>
+    <h2>Everything connected.<br><em>Every decision documented.</em></h2>
+    <p>Move from network architecture to IP planning, segmentation, routing, security and operations without losing your place. Your modules share the same workspace and navigation.</p>
+    <div class="hero-actions"><a class="button-primary" href="network-topology.html">Start with topology</a><a class="button-secondary" href="network-subnet.html">Open subnet planner</a></div>
+  </div>
+  <div class="hero-visual" aria-label="DEV TOOLBOX network engineering identity">
+    <div class="visual-ring ring-outer"></div><div class="visual-ring ring-inner"></div>
+    <div class="visual-lines"></div>
+    <img src="/devtoolbox-logo.png" alt="DEV TOOLBOX" class="hero-logo">
+    <span class="visual-node n1">CORE</span><span class="visual-node n2">LAN</span><span class="visual-node n3">WAN</span><span class="visual-node n4">EDGE</span>
+  </div>
 </section>
-<section class="stats" aria-label="Workspace summary">
-  <div class="stat"><span>ENGINEERING MODULES</span><strong>09</strong><small>Dedicated workspaces</small></div>
-  <div class="stat"><span>ACCESS PASS</span><strong>100 <i>coins</i></strong><small>One pass for the full suite</small></div>
-  <div class="stat"><span>PASS DURATION</span><strong>7 days</strong><small>Automatic access checks</small></div>
-  <div class="stat"><span>WORKSPACE</span><strong>Planning</strong><small>Save and export your records</small></div>
+<section class="overview-strip">
+  <div><span class="strip-label">MODULES</span><strong>09</strong><small>Dedicated engineering tools</small></div>
+  <div><span class="strip-label">ONE PASS</span><strong>100 <i>coins</i></strong><small>Access to the complete suite</small></div>
+  <div><span class="strip-label">VALIDITY</span><strong>7 days</strong><small>Starts when you unlock</small></div>
+  <div><span class="strip-label">WORK MODE</span><strong>Plan &amp; document</strong><small>Save records in this browser</small></div>
 </section>
-<div class="section-heading"><div><div class="eyebrow">YOUR ENGINEERING TOOLKIT</div><h2>Choose a workspace</h2></div><span>9 PRACTICAL MODULES</span></div>
+<section class="section-heading"><div><div class="eyebrow">YOUR TOOLKIT</div><h2>Engineering modules</h2><p>Choose a module. Switch between them at any time using the suite navigation.</p></div><span class="section-count">09 WORKSPACES</span></section>
 <section class="module-grid">
-<a class="module-card" href="network-topology.html"><span class="module-icon">⌘</span><span class="module-tag">ARCHITECTURE</span><h3>Topology Designer</h3><p>Map devices, locations, interfaces and network connections. Build a clear inventory of your physical or logical design.</p><span class="module-open">Explore workspace</span></a>
-<a class="module-card" href="network-subnet.html"><span class="module-icon">#</span><span class="module-tag">ADDRESS MANAGEMENT</span><h3>IP &amp; Subnet Planner</h3><p>Calculate IPv4 networks, usable ranges and address capacity. Keep an organized allocation register.</p><span class="module-open">Explore workspace</span></a>
-<a class="module-card" href="network-vlan.html"><span class="module-icon">▤</span><span class="module-tag">LAYER 2 DESIGN</span><h3>VLAN &amp; Segmentation</h3><p>Document VLAN IDs, purpose, subnets, gateways and access or trunk membership before deployment.</p><span class="module-open">Explore workspace</span></a>
-<a class="module-card" href="network-routing.html"><span class="module-icon">⌁</span><span class="module-tag">LAYER 3 DESIGN</span><h3>Routing &amp; WAN Planner</h3><p>Plan static routes, gateways, WAN links, routing boundaries and multi-site connectivity.</p><span class="module-open">Explore workspace</span></a>
-<a class="module-card" href="network-firewall.html"><span class="module-icon">◇</span><span class="module-tag">NETWORK SECURITY</span><h3>Firewall &amp; ACL Planner</h3><p>Draft and review rules with source, destination, service, action, priority and business justification.</p><span class="module-open">Explore workspace</span></a>
-<a class="module-card" href="network-wireless.html"><span class="module-icon">◉</span><span class="module-tag">WIRELESS DESIGN</span><h3>Wireless Coverage</h3><p>Plan access points, SSIDs, bands, channels, authentication and coverage considerations.</p><span class="module-open">Explore workspace</span></a>
-<a class="module-card" href="network-services.html"><span class="module-icon">▣</span><span class="module-tag">CORE SERVICES</span><h3>DHCP, DNS &amp; Services</h3><p>Document scopes, reservations, DNS records, NTP and other essential infrastructure services.</p><span class="module-open">Explore workspace</span></a>
-<a class="module-card" href="network-troubleshoot.html"><span class="module-icon">⌕</span><span class="module-tag">OPERATIONS</span><h3>Troubleshooting Workbench</h3><p>Follow a structured fault-isolation process, record evidence and prepare resolution reports.</p><span class="module-open">Explore workspace</span></a>
-<a class="module-card" href="network-commands.html"><span class="module-icon">$</span><span class="module-tag">REFERENCE</span><h3>Network Command Library</h3><p>Find practical verification and troubleshooting commands for common network platforms.</p><span class="module-open">Explore workspace</span></a>
+  <a class="module-card featured" href="network-topology.html"><span class="module-index">01</span><span class="module-symbol">⌘</span><div class="module-category">NETWORK ARCHITECTURE</div><h3>Topology Designer</h3><p>Build a clear device inventory and connection plan for physical or logical network layouts.</p><span class="module-action">Open workspace</span></a>
+  <a class="module-card" href="network-subnet.html"><span class="module-index">02</span><span class="module-symbol">#</span><div class="module-category">ADDRESS MANAGEMENT</div><h3>IP &amp; Subnet Planner</h3><p>Calculate IPv4 networks, usable ranges and address capacity for each segment.</p><span class="module-action">Open workspace</span></a>
+  <a class="module-card" href="network-vlan.html"><span class="module-index">03</span><span class="module-symbol">▤</span><div class="module-category">LAYER 2 DESIGN</div><h3>VLAN &amp; Segmentation</h3><p>Organize VLAN IDs, purpose, subnet, gateway and port membership.</p><span class="module-action">Open workspace</span></a>
+  <a class="module-card" href="network-routing.html"><span class="module-index">04</span><span class="module-symbol">⌁</span><div class="module-category">LAYER 3 DESIGN</div><h3>Routing &amp; WAN Planner</h3><p>Document routes, next hops, gateways, WAN links and site connectivity.</p><span class="module-action">Open workspace</span></a>
+  <a class="module-card" href="network-firewall.html"><span class="module-index">05</span><span class="module-symbol">◇</span><div class="module-category">NETWORK SECURITY</div><h3>Firewall &amp; ACL Planner</h3><p>Prepare traffic rules with least-privilege thinking and clear justifications.</p><span class="module-action">Open workspace</span></a>
+  <a class="module-card" href="network-wireless.html"><span class="module-index">06</span><span class="module-symbol">◉</span><div class="module-category">WIRELESS DESIGN</div><h3>Wireless Coverage</h3><p>Plan access points, radio bands, channels, SSIDs and security.</p><span class="module-action">Open workspace</span></a>
+  <a class="module-card" href="network-services.html"><span class="module-index">07</span><span class="module-symbol">▣</span><div class="module-category">CORE INFRASTRUCTURE</div><h3>DHCP, DNS &amp; Services</h3><p>Keep scopes, reservations, DNS records and core services documented.</p><span class="module-action">Open workspace</span></a>
+  <a class="module-card" href="network-troubleshoot.html"><span class="module-index">08</span><span class="module-symbol">⌕</span><div class="module-category">NETWORK OPERATIONS</div><h3>Troubleshooting Workbench</h3><p>Trace symptoms, record evidence and prepare a corrective-action report.</p><span class="module-action">Open workspace</span></a>
+  <a class="module-card" href="network-commands.html"><span class="module-index">09</span><span class="module-symbol">$</span><div class="module-category">FIELD REFERENCE</div><h3>Network Command Library</h3><p>Look up verification commands for Cisco, MikroTik, Linux and Windows.</p><span class="module-action">Open workspace</span></a>
 </section>
-<section class="info-panel"><div><div class="eyebrow">BUILT FOR REAL-WORLD PRACTICE</div><h2>Plan carefully. Verify before deployment.</h2><p>Network Lab provides browser-based planning, calculators, registers, checklists and documentation. It does not connect to routers, execute commands on devices, scan networks or capture live traffic. Validate configurations in an authorized test environment before production use.</p></div><div class="info-pill">LOCAL-FIRST WORKSPACE</div></section>
-<footer class="footer"><span>© <span id="year"></span> Potter Tech Creation</span><span>DEV TOOLBOX · BUILD / LEARN / GROW</span><a href="terms.html">Terms &amp; Privacy</a></footer>
-</div></main></div></div>
-<div class="toast" id="nlToast" role="status" aria-live="polite"></div>
+<section class="scope-panel"><div class="scope-mark">i</div><div><div class="eyebrow">SCOPE OF THE LAB</div><h2>A planning suite, not a live router console.</h2><p>Network Lab provides calculators, registers, checklists and documentation. It does not connect to live routers, execute device commands, scan networks or capture traffic. Validate every proposed configuration in an authorized test environment before production deployment.</p></div></section>
+    <footer class="footer"><span>DEV TOOLBOX · POTTER TECH</span><span>Network Lab is a planning and documentation workspace.</span><a href="terms.html">Terms &amp; Privacy</a></footer>
+  </div>
+</main>
+</div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="network-lab-access.js"></script>
 <script src="network-lab-core.js"></script>
+<script src="network-lab-ui.js"></script>
 <script defer src="/pwa.js"></script>
-<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
-</body></html>
+</body>
+</html>

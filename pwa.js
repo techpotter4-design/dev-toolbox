@@ -1,12 +1,45 @@
-/* DEV TOOLBOX PWA install control: no browser alert dialogs. */
+/* DEV TOOLBOX install UI. Only promote installation while the app is not installed. */
 (() => {
 "use strict";
-if(!document.querySelector('link[rel="manifest"]')){const l=document.createElement("link");l.rel="manifest";l.href="/manifest.webmanifest";document.head.appendChild(l)}
-const style=document.createElement("style");style.textContent=`.dt-install-floating{position:fixed;z-index:9998;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:1px solid #3a9d68;border-radius:999px;padding:12px 16px;background:#0b2b1b;color:#caffdf;font:700 12px system-ui;box-shadow:0 8px 28px #0006;cursor:pointer}.dt-install-overlay{position:fixed;inset:0;z-index:10000;background:#020b07d9;display:grid;place-items:center;padding:20px}.dt-install-dialog{position:relative;width:min(100%,420px);padding:26px;border:1px solid #286b48;border-radius:22px;background:linear-gradient(145deg,#123a26,#081d13);color:#effff5;box-shadow:0 25px 80px #0008;font:14px system-ui}.dt-install-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#087b4a,#55d995);color:#04180e;font-weight:900}.dt-install-dialog h2{font-size:24px;margin:8px 0}.dt-install-dialog p,.dt-install-steps span{color:#b5d2c0;line-height:1.6}.dt-install-kicker{font-size:10px;letter-spacing:1.4px;color:#8de4b0;margin-top:18px}.dt-install-steps{display:grid;gap:7px;margin:18px 0;padding:14px;border:1px solid #28583c;border-radius:13px;background:#092416}.dt-install-steps b{color:#a7edc2}.dt-install-close{position:absolute;right:15px;top:12px;border:0;background:transparent;color:#c8e8d4;font-size:25px}.dt-install-done{width:100%;padding:12px;border:0;border-radius:11px;background:linear-gradient(100deg,#087b4a,#43c982);color:#04180e;font-weight:800}`;document.head.appendChild(style);
-let promptEvent=null,button=null,modal=null;
-const installed=()=>matchMedia("(display-mode:standalone)").matches||navigator.standalone===true;
-const close=()=>{modal?.remove();modal=null};
-function help(){if(modal)return;modal=document.createElement("div");modal.className="dt-install-overlay";modal.innerHTML=`<section class="dt-install-dialog" role="dialog" aria-modal="true" aria-labelledby="dtInstallTitle"><div class="dt-install-mark">DT</div><button type="button" class="dt-install-close" aria-label="Close">×</button><p class="dt-install-kicker">YOUR WORKSPACE, READY WHEN YOU ARE</p><h2 id="dtInstallTitle">Install DEV TOOLBOX</h2><p>Add the app to your home screen for quicker access and an app-like experience.</p><div class="dt-install-steps"><b>Android</b><span>Open your browser menu and choose “Install app” or “Add to Home screen”.</span><b>iPhone</b><span>In Safari, tap Share, then choose “Add to Home Screen”.</span></div><button type="button" class="dt-install-done">Got it</button></section>`;document.body.appendChild(modal);modal.querySelectorAll(".dt-install-close,.dt-install-done").forEach(x=>x.addEventListener("click",close));modal.addEventListener("click",e=>{if(e.target===modal)close()})}
-function setup(){if(installed()){button?.remove();return}button=document.querySelector("[data-install-app]");if(!button){button=document.createElement("button");button.type="button";button.className="dt-install-floating";button.textContent="Install app";button.setAttribute("aria-label","Install DEV TOOLBOX");document.body.appendChild(button)}if(button.dataset.installReady)return;button.dataset.installReady="true";button.addEventListener("click",async()=>{if(!promptEvent){help();return}promptEvent.prompt();const result=await promptEvent.userChoice;promptEvent=null;if(result?.outcome==="accepted")button?.remove()})}
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;setup()});window.addEventListener("appinstalled",()=>{promptEvent=null;button?.remove();close()});if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup);else setup();
+const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true;
+const button=document.querySelector("[data-install-app]");
+if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&location.hostname!=="localhost"){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(e=>console.warn("Service worker registration failed",e)));
+}
+if(!button||isStandalone()){if(button)button.hidden=true;return}
+let deferredPrompt=null,dialog=null;
+const isiOS=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
+const safari=isiOS&&/Safari/i.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
+function closeDialog(){dialog?.remove();dialog=null}
+function showManualHelp(){
+ if(dialog)return;
+ dialog=document.createElement("div");dialog.className="install-dialog-backdrop";
+ dialog.innerHTML=`<section class="install-dialog" role="dialog" aria-modal="true" aria-labelledby="installDialogTitle">
+  <button class="install-close" type="button" aria-label="Close">×</button>
+  <img src="/devtoolbox-logo.png" alt="DEV TOOLBOX" class="install-dialog-logo">
+  <div class="eyebrow">KEEP YOUR WORKSPACE CLOSE</div><h2 id="installDialogTitle">Add DEV TOOLBOX to your Home Screen</h2>
+  <p>Open DEV TOOLBOX like an app, without searching for the website each time.</p>
+  <div class="install-steps"><b>1. Tap the Share button</b><span>Use the Share icon in Safari's browser toolbar.</span><b>2. Choose Add to Home Screen</b><span>Confirm the name, then tap Add.</span></div>
+  <button class="install-confirm" type="button">Done</button>
+ </section>`;
+ document.body.appendChild(dialog);dialog.querySelectorAll(".install-close,.install-confirm").forEach(x=>x.addEventListener("click",closeDialog));dialog.addEventListener("click",e=>{if(e.target===dialog)closeDialog()});
+}
+button.addEventListener("click",async()=>{
+ if(deferredPrompt){
+  button.disabled=true;
+  try{deferredPrompt.prompt();const choice=await deferredPrompt.userChoice;if(choice?.outcome==="accepted"){button.hidden=true;button.remove()}deferredPrompt=null}
+  catch(e){console.warn("Install prompt could not open",e)}
+  finally{button.disabled=false}
+ }else if(safari){showManualHelp()}
+});
+window.addEventListener("beforeinstallprompt",event=>{
+ if(isStandalone())return;
+ event.preventDefault();deferredPrompt=event;button.hidden=false;button.textContent="Install app";
+});
+window.addEventListener("appinstalled",()=>{deferredPrompt=null;button.hidden=true;closeDialog()});
+if(safari&&!isStandalone()){button.hidden=false;button.textContent="Add to Home Screen"}
+else button.hidden=true;
+const style=document.createElement("style");
+style.textContent=`.install-dialog-backdrop{position:fixed;inset:0;z-index:100000;background:#020a06d9;display:grid;place-items:center;padding:18px}.install-dialog{position:relative;width:min(100%,410px);padding:25px;border:1px solid #2a6b46;border-radius:21px;background:linear-gradient(145deg,#123522,#081d12);color:#effff4;box-shadow:0 28px 90px #0009;font:13px Manrope,system-ui,sans-serif}.install-dialog-logo{width:62px;height:62px;object-fit:contain;border-radius:15px;background:#f6fff8;padding:4px;margin-bottom:16px}.install-dialog h2{font-size:23px;line-height:1.2;letter-spacing:-.6px;margin:8px 0}.install-dialog p,.install-steps span{color:#a8c8b3;line-height:1.65}.install-steps{display:grid;gap:7px;margin:17px 0;padding:14px;border:1px solid #28583c;border-radius:12px;background:#092416}.install-steps b{color:#a8edc1}.install-close{position:absolute;right:14px;top:11px;border:0;background:transparent;color:#c8e8d4;font-size:25px}.install-confirm{width:100%;padding:12px;border:0;border-radius:10px;background:linear-gradient(100deg,#087b4a,#43c982);color:#04180e;font-weight:800}`;
+document.head.appendChild(style);
 })();

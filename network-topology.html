@@ -1,22 +1,88 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080e19"><meta name="description" content="Design a physical or logical network, place infrastructure devices, connect links and export a topology inventory.">
-<title>Topology Designer | DEV TOOLBOX Network Lab</title><link rel="stylesheet" href="network-lab.css"></head><body>
-<section class="gate" id="nlGate" aria-live="polite"><div class="gate-card">
-      <div class="brand-mark" style="margin:auto">DT</div><div class="eyebrow" style="margin-top:18px">DEV TOOLBOX / PREMIUM NETWORK SUITE</div>
-      <h1 id="nlGateTitle">Checking access…</h1><p id="nlGateDetail">Verifying your account and weekly entitlement.</p>
-      <div class="gate-price">100</div><div class="gate-sub">COINS · 7 DAYS · ALL NETWORK LAB ACTIVITIES</div>
-      <button id="nlGateAction" type="button" disabled>Checking wallet…</button>
-      <a id="nlGateWallet" href="wallet.html" hidden>Open coin wallet →</a><a href="dashboard.html">← Back to DEV TOOLBOX</a>
-    </div></section>
-<div id="nlApp" hidden><div class="shell"><aside class="side">
-<a class="brand" href="network-lab.html"><span class="brand-mark">DT</span><span><strong>DEV TOOLBOX</strong><small>NETWORK ENGINEERING</small></span></a>
-<div class="nav-caption">NETWORK LAB SUITE</div><nav class="nav"><a class="" href="network-lab.html">▦ &nbsp;Overview</a><a class="active" href="network-topology.html">• &nbsp;Topology Designer</a><a class="" href="network-subnet.html">• &nbsp;IP & Subnet Planner</a><a class="" href="network-vlan.html">• &nbsp;VLAN & Segmentation Planner</a><a class="" href="network-routing.html">• &nbsp;Routing & WAN Planner</a><a class="" href="network-firewall.html">• &nbsp;Firewall & ACL Planner</a><a class="" href="network-wireless.html">• &nbsp;Wireless Coverage Planner</a><a class="" href="network-services.html">• &nbsp;DHCP, DNS & Services Planner</a><a class="" href="network-troubleshoot.html">• &nbsp;Troubleshooting Workbench</a><a class="" href="network-commands.html">• &nbsp;Network Command Library</a></nav>
-<div class="side-foot">Premium workspace<br><b>100 coins / 7 days</b><br><a href="dashboard.html">Back to tool library</a></div></aside>
-<main class="main"><header class="top"><div class="crumb">DEV TOOLBOX / NETWORK LAB / TOPOLOGY DESIGNER</div><div class="pill">WEEKLY PASS · <span id="nlExpiry">ACCESS CHECKED</span></div></header>
-<div class="content"><section class="heading"><div><div class="eyebrow">NETWORK ARCHITECTURE / NETWORK LAB MODULE</div><h1>Topology Designer</h1><p>Design a physical or logical network, place infrastructure devices, connect links and export a topology inventory. Create device inventory, link map and port notes.</p></div><a class="btn ghost" href="network-lab.html">← Suite overview</a></section>
-<div class="panel"><h2>Activity workspace</h2><p>Create device inventory, link map and port notes. Use the fields below to create a working record. Saved records stay in this browser and can be exported for project documentation.</p>
-<div id="moduleRoot" data-module="topology"></div></div>
-<div class="note">Planning and documentation only. Values are not pushed to live equipment. Review configurations and test in a controlled lab before production deployment.</div></div></main></div></div>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071a12">
+<meta name="description" content="Topology Designer within the DEV TOOLBOX Network Lab engineering suite.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Topology Designer | DEV TOOLBOX Network Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="network-lab.css">
+</head>
+<body>
+<div class="access-boot" id="nlBoot" aria-live="polite">
+  <img src="/devtoolbox-logo.png" alt="DEV TOOLBOX" class="boot-logo">
+  <span class="boot-kicker">NETWORK ENGINEERING SUITE</span>
+  <p>Opening your workspace</p>
+  <span class="boot-progress"></span>
+</div>
+<section class="gate" id="nlGate" hidden aria-live="polite">
+  <div class="gate-card">
+    <img src="/devtoolbox-logo.png" alt="DEV TOOLBOX" class="gate-logo">
+    <div class="eyebrow">DEV TOOLBOX / NETWORK LAB</div>
+    <h1 id="nlGateTitle">Network Lab access</h1>
+    <p id="nlGateDetail">A single pass opens every Network Lab activity.</p>
+    <div class="gate-price"><strong>100</strong><span>COINS</span></div>
+    <div class="gate-duration">One pass · All nine modules · 7 days</div>
+    <button id="nlGateAction" type="button" disabled>Continue</button>
+    <a id="nlGateWallet" href="wallet.html" hidden>Get coins in your wallet</a>
+    <a class="gate-back" href="dashboard.html">Return to DEV TOOLBOX</a>
+  </div>
+</section>
+<div class="access-error" id="nlAccessError" hidden role="alert">
+  <div class="error-card"><img src="/devtoolbox-logo.png" alt="DEV TOOLBOX"><h2 id="nlErrorTitle">We couldn't verify your pass</h2><p id="nlErrorDetail">Check your connection and try again. Your coins have not been charged.</p><button id="nlRetry" type="button">Try again</button><a href="dashboard.html">Return to dashboard</a></div>
+</div>
+<div id="nlApp" hidden>
+<div class="app-shell">
+<aside class="sidebar">
+  <a class="brand-lockup" href="network-lab.html" aria-label="DEV TOOLBOX Network Lab home">
+    <img src="/devtoolbox-logo.png" alt="DEV TOOLBOX logo" class="brand-logo">
+    <span class="brand-copy"><strong>DEV TOOLBOX</strong><small>NETWORK ENGINEERING</small></span>
+  </a>
+  <div class="sidebar-heading">ENGINEERING WORKSPACE</div>
+  <nav class="nav" aria-label="Network Lab navigation"><a href="network-lab.html">Overview</a><a href="network-topology.html" class="active" aria-current="page">Topology Designer</a><a href="network-subnet.html">IP & Subnet Planner</a><a href="network-vlan.html">VLAN & Segmentation</a><a href="network-routing.html">Routing & WAN Planner</a><a href="network-firewall.html">Firewall & ACL Planner</a><a href="network-wireless.html">Wireless Coverage</a><a href="network-services.html">DHCP, DNS & Services</a><a href="network-troubleshoot.html">Troubleshooting</a><a href="network-commands.html">Command Library</a></nav>
+  <div class="sidebar-bottom">
+    <div class="pass-mini"><span class="pass-dot"></span><span><b>Network Lab pass</b><small id="sideExpiry">Active for this session</small></span></div>
+    <a class="dashboard-link" href="dashboard.html">Back to main dashboard</a>
+  </div>
+</aside>
+<main class="main-area">
+  <header class="topbar">
+    <div class="topbar-context">
+      <a class="mobile-brand" href="network-lab.html"><img src="/devtoolbox-logo.png" alt="DEV TOOLBOX"></a>
+      <div><div class="context-kicker">DEV TOOLBOX <span>/</span> NETWORK LAB</div><div class="context-title">TOPOLOGY DESIGNER</div></div>
+    </div>
+    <div class="topbar-actions">
+      <span class="active-pass"><i></i> PASS ACTIVE <b id="topExpiry">7-DAY ACCESS</b></span>
+      <button class="install-button" type="button" data-install-app hidden>Install app</button>
+      <a class="top-dashboard" href="dashboard.html">Main dashboard</a>
+    </div>
+  </header>
+  <nav class="mobile-module-rail" aria-label="Network Lab module switcher"><a href="network-lab.html"><span>Overview</span></a><a href="network-topology.html" class="active" aria-current="page"><span>Topology</span></a><a href="network-subnet.html"><span>IP & Subnets</span></a><a href="network-vlan.html"><span>VLANs</span></a><a href="network-routing.html"><span>Routing</span></a><a href="network-firewall.html"><span>Firewall</span></a><a href="network-wireless.html"><span>Wireless</span></a><a href="network-services.html"><span>Services</span></a><a href="network-troubleshoot.html"><span>Troubleshoot</span></a><a href="network-commands.html"><span>Commands</span></a></nav>
+  <div class="page-content">
+    <section class="page-intro module-intro">
+  <div class="intro-copy"><div class="eyebrow">NETWORK ARCHITECTURE / NETWORK LAB MODULE</div><h1>Topology Designer</h1><p>Plan the physical and logical shape of your environment. Record devices, interfaces, locations and the links that connect them.</p></div>
+  <div class="intro-meta"><span class="meta-label">MODULE WORKSPACE</span><strong><i class="status-light"></i> Ready</strong><small>Part of your active Network Lab pass</small></div>
+</section>
+<section class="module-workspace">
+  <div class="workspace-heading"><div><div class="eyebrow">ENGINEERING RECORDS</div><h2>Workspace</h2><p>Device inventory, connection map and port documentation. Create, review and export your working records here.</p></div><span class="local-save"><i></i> Saves in this browser</span></div>
+  <div id="moduleRoot" data-module="topology"></div>
+</section>
+<section class="guidance-panel"><div class="guidance-icon">i</div><div><strong>Before deployment</strong><p>Changes made here are planning records only. They are not pushed to physical equipment. Review configurations and test them in a controlled lab before production use.</p></div></section>
+    <footer class="footer"><span>DEV TOOLBOX · POTTER TECH</span><span>Network Lab is a planning and documentation workspace.</span><a href="terms.html">Terms &amp; Privacy</a></footer>
+  </div>
+</main>
+</div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="network-lab-access.js"></script><script src="network-lab-core.js"></script></body></html>
+<script src="network-lab-access.js"></script>
+<script src="network-lab-core.js"></script>
+<script src="network-lab-ui.js"></script>
+<script defer src="/pwa.js"></script>
+</body>
+</html>
