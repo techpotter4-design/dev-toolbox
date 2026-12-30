@@ -1,105 +1,59 @@
 (() => {
-"use strict";
-const URL="https://xrkqcvhjbpwlimchkodo.supabase.co";
-const KEY="sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2";
-const $=id=>document.getElementById(id);
-const db=window.supabase.createClient(URL,KEY);
-function message(id,text,type="info"){const e=$(id);e.textContent=text;e.className=(id==="profileNotice"?"notice":"inline-notice")+" show "+type;}
-function busy(button,on,label){button.disabled=on;if(on){button.dataset.label=button.textContent;button.textContent=label;}else button.textContent=button.dataset.label||label;}
-function theme(light){document.body.classList.toggle("light",light);$("themeSwitch").checked=light;$("themeLabel").textContent=light?"Light mode":"Dark mode";$("themeToggle").setAttribute("aria-label",light?"Switch to dark theme":"Switch to light theme");try{localStorage.setItem("devtoolbox-theme",light?"light":"dark");}catch(_){}}
-async function loadSubscriptionBadge(){
-  const badge=$("subscriptionBadge");
-  try{
-    const {data,error}=await db.rpc("platform_get_my_subscription");
-    if(error)throw error;
-    const active=!!data?.is_subscribed;
-    badge.hidden=!active;
-    if(active&&data.expires_at){
-      const expiry=new Date(data.expires_at);
-      badge.title="Active subscriber · expires "+expiry.toLocaleDateString();
-    }
-  }catch(err){console.warn("Subscription status unavailable:",err);badge.hidden=true;}
-}
-async function loadShareBalance(){
-  try{
-    const {data,error}=await db.rpc("wallet_get_my_balance");
-    if(error)throw error;
-    $("shareBalance").textContent=Number(data?.balance_available||0).toLocaleString()+" coins";
-  }catch(err){$("shareBalance").textContent="Unavailable";console.warn("Wallet balance unavailable:",err);}
-}
-async function start(){
-let saved="dark";try{saved=localStorage.getItem("devtoolbox-theme")||"dark";}catch(_){}theme(saved==="light");$("year").textContent=new Date().getFullYear();
-const {data,error}=await db.auth.getUser();const user=data?.user;if(error||!user){location.replace("index.html");return;}
-$("accountEmail").value=user.email||"";
-const {data:profile,error:loadError}=await db.from("profiles").select("id,username,display_name,whatsapp").eq("id",user.id).single();
-if(loadError){console.error(loadError);message("profileNotice","Could not load your profile. Refresh the page and try again.","error");}
-else{$("username").value=profile.username||"";$("displayName").value=profile.display_name||"";$("whatsapp").value=profile.whatsapp||"";}
-
-loadSubscriptionBadge();
-loadShareBalance();
-
-$("profileForm").addEventListener("submit",async e=>{
-e.preventDefault();const button=$("saveProfile"),username=$("username").value.trim(),display_name=$("displayName").value.trim(),whatsapp=$("whatsapp").value.trim();
-if(!/^[A-Za-z0-9_]{3,24}$/.test(username)){message("profileNotice","Username must be 3–24 characters and use only letters, numbers or underscores.","error");return;}
-if(whatsapp&&!/^\+[1-9][0-9]{7,14}$/.test(whatsapp)){message("profileNotice","Enter WhatsApp in international format, e.g. +254712345678.","error");return;}
-busy(button,true,"Saving…");
-try{const {error}=await db.from("profiles").update({username,display_name:display_name||null,whatsapp:whatsapp||null}).eq("id",user.id);if(error)throw error;message("profileNotice","Profile changes saved successfully.","success");}
-catch(err){message("profileNotice",err.code==="23505"?"That username is already in use. Choose another.":(err.message||"Could not save profile."),"error");}
-finally{busy(button,false,"Save profile changes ↗");}
-});
-
-$("passwordForm").addEventListener("submit",async e=>{
-e.preventDefault();const button=$("changePassword"),password=$("newPassword").value,confirm=$("confirmPassword").value;
-if(password.length<12){message("passwordNotice","Use at least 12 characters.","error");return;}
-if(password!==confirm){message("passwordNotice","The passwords do not match.","error");return;}
-busy(button,true,"Updating…");const {error}=await db.auth.updateUser({password});busy(button,false,"Update password");
-if(error)message("passwordNotice",error.message,"error");else{$("passwordForm").reset();message("passwordNotice","Password updated successfully.","success");}
-});
-
-$("emailForm").addEventListener("submit",async e=>{
-e.preventDefault();const button=$("changeEmail"),email=$("newEmail").value.trim();
-if(!email||email.toLowerCase()===(user.email||"").toLowerCase()){message("emailNotice","Enter a different email address.","error");return;}
-busy(button,true,"Requesting…");const {error}=await db.auth.updateUser({email});busy(button,false,"Request email change");
-if(error)message("emailNotice",error.message,"error");else{$("emailForm").reset();message("emailNotice","Email confirmation instructions have been requested. Your sign-in email changes after verification.","success");}
-});
-
-$("signOut").addEventListener("click",async()=>{const button=$("signOut");busy(button,true,"Signing out…");const {error}=await db.auth.signOut();if(error){busy(button,false,"Sign out ↗");message("profileNotice",error.message,"error");}else location.replace("index.html");});
-$("themeSwitch").addEventListener("change",e=>theme(e.target.checked));
-$("themeToggle").addEventListener("click",()=>theme(!document.body.classList.contains("light")));
-
-const amountInput=$("shareAmount");
-document.querySelectorAll(".amount-option").forEach(option=>{
-  option.addEventListener("click",()=>{
-    document.querySelectorAll(".amount-option").forEach(item=>{item.classList.remove("selected");item.setAttribute("aria-pressed","false");});
-    option.classList.add("selected");option.setAttribute("aria-pressed","true");
-    const choice=option.dataset.amount;
-    if(choice==="custom"){amountInput.readOnly=false;amountInput.value="";amountInput.placeholder="Enter coin amount";amountInput.focus();}
-    else{amountInput.readOnly=true;amountInput.value=choice;amountInput.placeholder="";}
-  });
-});
-
-$("shareCoinsForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const button=$("sendCoins");
-  const email=$("shareRecipientEmail").value.trim().toLowerCase();
-  const amount=Number(amountInput.value);
-  if(!email||!email.includes("@")){message("shareCoinsNotice","Enter the recipient’s registered email address.","error");return;}
-  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){message("shareCoinsNotice","Enter a whole number from 1 to 1,000,000 coins.","error");return;}
-  if(email===(user.email||"").toLowerCase()){message("shareCoinsNotice","You cannot send coins to your own account.","error");return;}
-  busy(button,true,"Sending securely…");
-  try{
-    const {data,error}=await db.rpc("wallet_share_coins",{p_recipient_email:email,p_amount:amount});
-    if(error)throw error;
-    if(!data?.success)throw new Error("The transfer could not be confirmed.");
-    message("shareCoinsNotice",amount.toLocaleString()+" coins sent successfully to "+email+". Transfer reference: "+data.transfer_id,"success");
-    $("shareRecipientEmail").value="";
-    amountInput.value="10";amountInput.readOnly=true;
-    document.querySelectorAll(".amount-option").forEach(item=>{const selected=item.dataset.amount==="10";item.classList.toggle("selected",selected);item.setAttribute("aria-pressed",String(selected));});
-    await loadShareBalance();
-  }catch(err){
-    message("shareCoinsNotice",err.message||"The transfer failed. Please try again.","error");
-  }finally{busy(button,false,"Send coins ↗");}
-});
-}
-document.addEventListener("DOMContentLoaded",()=>start().catch(err=>{console.error(err);message("profileNotice","Settings could not initialise. Refresh the page and try again.","error");}));
+  'use strict';
+  const SUPABASE_URL='https://xrkqcvhjbpwlimchkodo.supabase.co';
+  const SUPABASE_KEY='sb_publishable_0EA48XrrGnfPE1Fh4Nw4vQ_wquyKdi2';
+  const $=id=>document.getElementById(id);
+  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  let user=null,dialogAction=null,toastTimer=null,refreshTimer=null;
+  const humanError=error=>{
+    const raw=String(error?.message||error||'');
+    if(/23505|duplicate key|already exists/i.test(raw))return 'That username or email is already being used. Try another one.';
+    if(/invalid login credentials|invalid password/i.test(raw))return 'Those sign-in details could not be verified. Please check them and try again.';
+    if(/email rate limit|rate limit/i.test(raw))return 'Too many requests were made recently. Please wait a little and try again.';
+    if(/not found|no user|recipient/i.test(raw))return 'We could not find a DevToolbox account with that email. Check the address and try again.';
+    if(/insufficient|balance/i.test(raw))return 'You do not have enough coins for this transfer.';
+    if(/network|fetch failed|failed to fetch|timeout/i.test(raw))return 'Your connection seems unstable. Check your internet and try again.';
+    if(/permission|row-level|rls|policy/i.test(raw))return 'This action is not available for your account right now. Please contact support if the problem continues.';
+    if(/same user|yourself|own account/i.test(raw))return 'You cannot send coins to your own account. Enter another member’s email.';
+    return 'Something went wrong. Your account has not been changed. Please try again in a moment.';
+  };
+  function notify(id,text,type='info'){const node=$(id);if(!node)return;node.textContent=text;node.className=(id==='pageNotice'?'notice':'inline-notice')+' show '+type;}
+  function toast(text){const node=$('toast');node.textContent=text;node.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('show'),3000);}
+  function setBusy(button,busy,label){if(!button)return;if(busy){button.dataset.original=button.innerHTML;button.disabled=true;button.textContent=label;}else{button.disabled=false;if(button.dataset.original){button.innerHTML=button.dataset.original;delete button.dataset.original;}}}
+  function setTheme(light){document.body.classList.toggle('light',light);$('themeSwitch').checked=light;$('themeLabel').textContent=light?'Daylight':'Emerald night';try{localStorage.setItem('devtoolbox-theme',light?'light':'dark');}catch(_){} }
+  function showDialog({title,message,details='',confirm='Confirm',cancel='Cancel',icon='shield-check',danger=false,onConfirm}){
+    $('dialogTitle').textContent=title;$('dialogMessage').textContent=message;$('dialogConfirm').textContent=confirm;$('dialogCancel').textContent=cancel;$('dialogDetails').textContent=details;$('dialogDetails').hidden=!details;$('dialogConfirm').classList.toggle('danger',danger);$('dialogConfirm').classList.toggle('primary',!danger);$('dialogIcon').innerHTML=`<i data-lucide="${icon}"></i>`;$('dialogLayer').hidden=false;dialogAction=onConfirm;window.lucide?.createIcons?.();$('dialogCancel').focus();
+  }
+  function closeDialog(){ $('dialogLayer').hidden=true;dialogAction=null; }
+  async function loadProfile(){
+    const {data,error}=await db.from('profiles').select('id,username,display_name,whatsapp').eq('id',user.id).single();
+    if(error)throw error;$('username').value=data.username||'';$('displayName').value=data.display_name||'';$('whatsapp').value=data.whatsapp||'';$('accountEmail').value=user.email||'';
+  }
+  async function loadBalance(){const {data,error}=await db.rpc('wallet_get_my_balance');if(error)throw error;const row=Array.isArray(data)?data[0]:data;$('shareBalance').textContent=Number(row?.balance_available??row?.balance??0).toLocaleString()+' coins';}
+  async function loadSubscription(){try{const {data,error}=await db.rpc('platform_get_my_subscription');if(error)throw error;$('subscriptionBadge').hidden=!data?.is_subscribed;}catch(_){$('subscriptionBadge').hidden=true;}}
+  function bindProfile(){
+    $('profileForm').addEventListener('submit',async event=>{event.preventDefault();const button=$('saveProfile');const username=$('username').value.trim(),display_name=$('displayName').value.trim(),whatsapp=$('whatsapp').value.trim();if(!/^[A-Za-z0-9_]{3,24}$/.test(username)){notify('pageNotice','Your username needs 3 to 24 characters. Use letters, numbers or underscores.','error');return;}if(whatsapp&&!/^\+[1-9][0-9]{7,14}$/.test(whatsapp)){notify('pageNotice','Please enter your WhatsApp number with its country code, for example +254712345678.','error');return;}setBusy(button,true,'Saving your details…');try{const {error}=await db.from('profiles').update({username,display_name:display_name||null,whatsapp:whatsapp||null}).eq('id',user.id);if(error)throw error;notify('pageNotice','Your profile has been updated.','success');toast('Profile saved');}catch(error){notify('pageNotice',humanError(error),'error');}finally{setBusy(button,false);}});
+  }
+  function bindSecurity(){
+    $('passwordForm').addEventListener('submit',async event=>{event.preventDefault();const button=$('changePassword'),password=$('newPassword').value,confirm=$('confirmPassword').value;if(password.length<12){notify('passwordNotice','Use at least 12 characters for a stronger password.','error');return;}if(password!==confirm){notify('passwordNotice','Those passwords do not match yet. Please check them.','error');return;}setBusy(button,true,'Updating password…');try{const {error}=await db.auth.updateUser({password});if(error)throw error;$('passwordForm').reset();notify('passwordNotice','Your password has been updated successfully.','success');}catch(error){notify('passwordNotice',humanError(error),'error');}finally{setBusy(button,false);}});
+    $('emailForm').addEventListener('submit',async event=>{event.preventDefault();const button=$('changeEmail'),email=$('newEmail').value.trim();if(email.toLowerCase()===(user.email||'').toLowerCase()){notify('emailNotice','That is already your current email address.','error');return;}setBusy(button,true,'Sending confirmation…');try{const {error}=await db.auth.updateUser({email});if(error)throw error;$('emailForm').reset();notify('emailNotice','Check your inbox for the confirmation link. Your sign-in email will change after you verify it.','success');}catch(error){notify('emailNotice',humanError(error),'error');}finally{setBusy(button,false);}});
+  }
+  function bindCoins(){
+    const amount=$('shareAmount');document.querySelectorAll('.amount-option').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.amount-option').forEach(item=>{item.classList.remove('selected');item.setAttribute('aria-pressed','false');});button.classList.add('selected');button.setAttribute('aria-pressed','true');amount.value=button.dataset.amount;}));
+    amount.addEventListener('input',()=>{document.querySelectorAll('.amount-option').forEach(item=>{const selected=Number(item.dataset.amount)===Number(amount.value);item.classList.toggle('selected',selected);item.setAttribute('aria-pressed',String(selected));});});
+    $('shareCoinsForm').addEventListener('submit',event=>{event.preventDefault();const email=$('shareRecipientEmail').value.trim().toLowerCase(),coins=Number(amount.value);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){notify('shareCoinsNotice','Enter a valid email address for the person receiving the coins.','error');return;}if(email===(user.email||'').toLowerCase()){notify('shareCoinsNotice','You cannot send coins to your own account.','error');return;}if(!Number.isSafeInteger(coins)||coins<1||coins>1000000){notify('shareCoinsNotice','Choose a whole number between 1 and 1,000,000 coins.','error');return;}showDialog({title:'Review your coin transfer',message:'Please check these details before sending. Transfers are final once completed.',details:`Recipient: ${email}\nAmount: ${coins.toLocaleString()} coins`,confirm:'Confirm and send',cancel:'Go back',icon:'coins',onConfirm:()=>sendCoins(email,coins)});});
+  }
+  async function sendCoins(email,amount){closeDialog();const button=$('sendCoins');setBusy(button,true,'Sending coins securely…');notify('shareCoinsNotice','Your transfer is being processed securely.','info');try{const {data,error}=await db.rpc('wallet_share_coins',{p_recipient_email:email,p_amount:amount});if(error)throw error;if(!data?.success)throw new Error(data?.message||'Transfer could not be confirmed');$('shareRecipientEmail').value='';$('shareAmount').value='10';document.querySelectorAll('.amount-option').forEach(item=>{const selected=item.dataset.amount==='10';item.classList.toggle('selected',selected);item.setAttribute('aria-pressed',String(selected));});notify('shareCoinsNotice',`You sent ${amount.toLocaleString()} coins to ${email}. Your transfer is complete.`,'success');toast('Coins sent successfully');await loadBalance();}catch(error){notify('shareCoinsNotice',humanError(error),'error');}finally{setBusy(button,false);}}
+  function bindPreferences(){let saved='dark';try{saved=localStorage.getItem('devtoolbox-theme')||'dark';}catch(_){}setTheme(saved==='light');$('themeSwitch').addEventListener('change',event=>setTheme(event.target.checked));$('themeToggle').addEventListener('click',()=>setTheme(!document.body.classList.contains('light')));let reduced=false;try{reduced=localStorage.getItem('devtoolbox-reduced-motion')==='on';}catch(_){}$('motionSwitch').checked=reduced;document.body.classList.toggle('reduce-motion',reduced);$('motionLabel').textContent=reduced?'Reduced':'Standard';$('motionSwitch').addEventListener('change',event=>{reduced=event.target.checked;document.body.classList.toggle('reduce-motion',reduced);$('motionLabel').textContent=reduced?'Reduced':'Standard';try{localStorage.setItem('devtoolbox-reduced-motion',reduced?'on':'off');}catch(_){}toast(reduced?'Reduced motion enabled':'Standard motion enabled');});}
+  function bindDialog(){ $('dialogCancel').addEventListener('click',closeDialog);$('dialogLayer').addEventListener('click',event=>{if(event.target.hasAttribute('data-dialog-close'))closeDialog();});$('dialogConfirm').addEventListener('click',async()=>{const action=dialogAction;if(!action)return;const button=$('dialogConfirm');button.disabled=true;try{await action();}finally{button.disabled=false;}});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('dialogLayer').hidden)closeDialog();}); }
+  function bindSignOut(){ $('signOut').addEventListener('click',()=>showDialog({title:'Sign out of DevToolbox?',message:'You will be signed out on this device. Your saved profile and wallet will remain safe.',confirm:'Sign out',cancel:'Stay signed in',icon:'log-out',danger:true,onConfirm:async()=>{closeDialog();const button=$('signOut');setBusy(button,true,'Signing out…');const {error}=await db.auth.signOut();if(error){setBusy(button,false);notify('pageNotice',humanError(error),'error');return;}location.replace('index.html');}})); }
+  async function init(){
+    $('year').textContent=new Date().getFullYear();const {data,error}=await db.auth.getUser();user=data?.user;if(error||!user){location.replace('index.html');return;}
+    bindDialog();bindProfile();bindSecurity();bindCoins();bindPreferences();bindSignOut();await Promise.all([loadProfile().catch(error=>notify('pageNotice',humanError(error),'error')),loadBalance().catch(error=>{$('shareBalance').textContent='Unavailable';console.warn(error);}),loadSubscription()]);
+    db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)location.replace('index.html');});
+    refreshTimer=setInterval(()=>{if(document.visibilityState==='visible')loadBalance().catch(()=>{});},45000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadBalance().catch(()=>{});});window.addEventListener('online',()=>loadBalance().catch(()=>{}));
+    if(window.lucide?.createIcons)window.lucide.createIcons();
+  }
+  document.addEventListener('DOMContentLoaded',()=>init().catch(error=>{console.error(error);notify('pageNotice','Settings could not load right now. Check your connection and try again.','error');}));
 })();
