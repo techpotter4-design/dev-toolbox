@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b12"><meta name="description" content="Your developer community, conversations and people — inside DevToolbox.">
+<title>Community · DevToolbox</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+<link rel="stylesheet" href="/community-home.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/community-home.js" defer></script>
+</head>
+<body>
+<main class="community-app" id="homeShell">
+<header class="topbar">
+<a class="brand" href="/dashboard.html" aria-label="DevToolbox dashboard"><span class="brand-mark"><span class="material-symbols-rounded">terminal</span></span><span class="brand-copy"><strong>DEVTOOLBOX</strong><small>COMMUNITY</small></span></a>
+<div class="top-actions">
+<a class="coin-chip" href="/wallet.html" aria-label="Open wallet"><span class="coin-glyph"><span class="material-symbols-rounded">monetization_on</span></span><span class="coin-copy"><strong id="coinBalance">—</strong><small>COINS</small></span><span class="material-symbols-rounded coin-arrow">chevron_right</span></a>
+<button class="icon-button notification-button" id="pushButton" type="button" aria-label="Manage phone notifications" aria-expanded="false" aria-controls="pushPanel"><span class="material-symbols-rounded">notifications</span><i id="pushIndicator" class="push-indicator" hidden></i></button>
+<button class="icon-button menu-button" id="menuButton" type="button" aria-label="Community menu" aria-expanded="false"><span class="material-symbols-rounded">more_horiz</span></button>
+</div>
+<section class="push-panel" id="pushPanel" hidden aria-label="Phone notification settings">
+<div class="push-panel-head"><span class="push-panel-icon material-symbols-rounded">notifications_active</span><div><strong>Phone alerts</strong><small>Only controls push notifications</small></div></div>
+<p id="pushStatus" class="push-status" role="status" aria-live="polite">Checking this device…</p>
+<button class="push-action" id="enablePush" type="button">Enable notifications</button><button class="push-action push-disable" id="disablePush" type="button" hidden>Turn off on this device</button>
+<small class="push-privacy">Message previews are never shown in phone alerts.</small>
+</section>
+</header>
+<section class="welcome-block"><div><p class="eyebrow"><span class="eyebrow-line"></span> YOUR DEV SPACE</p><h1>Community<span class="heading-period">.</span></h1><p class="welcome-subtitle">Connect, collaborate and keep building.</p></div><a class="discover-link" href="/discover.html"><span class="material-symbols-rounded">travel_explore</span><span>Discover</span></a></section>
+<label class="search-box"><span class="material-symbols-rounded">search</span><input id="homeSearch" type="search" placeholder="Find a conversation or developer" autocomplete="off" spellcheck="false"><button class="search-clear" id="clearSearch" type="button" aria-label="Clear search" hidden><span class="material-symbols-rounded">close</span></button><kbd>/</kbd></label>
+<nav class="filter-tabs" id="filterTabs" aria-label="Community filters">
+<button class="filter-tab active" type="button" data-tab="all"><span>All</span><b id="countAll">0</b></button><button class="filter-tab" type="button" data-tab="members"><span>People</span><b id="countMembers">0</b></button><button class="filter-tab" type="button" data-tab="chats"><span>Direct</span><b id="countChats">0</b></button><button class="filter-tab" type="button" data-tab="groups"><span>Groups</span><b id="countGroups">0</b></button>
+</nav>
+<div class="list-heading"><div><span class="live-mark"></span><h2 id="listHeading">Your conversations</h2></div><span class="sync-label" id="syncLabel">LIVE SYNC</span></div>
+<div class="selection-strip" id="selectionStrip" hidden><span id="selectionCount">0 selected</span><button type="button" id="selectionPinButton"><span class="material-symbols-rounded">push_pin</span>Pin selected</button><button type="button" id="clearSelection" aria-label="Clear selection"><span class="material-symbols-rounded">close</span></button></div>
+<section class="community-list" id="homeList" aria-live="polite" aria-busy="false"><div class="skeleton-row"><span></span><div><b></b><small></small></div></div><div class="skeleton-row"><span></span><div><b></b><small></small></div></div><div class="skeleton-row"><span></span><div><b></b><small></small></div></div></section>
+<button class="compose-fab" id="newChatButton" type="button" aria-label="Start a new conversation"><span class="material-symbols-rounded">add</span><span>New chat</span></button>
+<nav class="bottom-nav" aria-label="Community navigation">
+<a class="bottom-link active" href="/community.html" aria-current="page"><span class="bottom-icon"><span class="material-symbols-rounded">forum</span><b id="totalUnread" hidden>0</b></span><small>Community</small></a>
+<a class="bottom-link" href="/wallet.html"><span class="bottom-icon"><span class="material-symbols-rounded">account_balance_wallet</span></span><small>Wallet</small></a>
+<a class="bottom-link" href="/terms.html"><span class="bottom-icon"><span class="material-symbols-rounded">verified_user</span></span><small>Policies</small></a>
+<a class="bottom-link" href="/profile.html"><span class="bottom-icon"><span class="material-symbols-rounded">person</span></span><small>Profile</small></a>
+</nav></main>
+<div class="sheet-backdrop" id="sheetScrim" hidden><section class="action-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet-handle"></div><p class="sheet-kicker">MAKE A CONNECTION</p><h2 id="sheetTitle">Start a conversation</h2>
+<button type="button" id="sheetNewChat" class="sheet-option"><span class="sheet-option-icon"><span class="material-symbols-rounded">person_add</span></span><span><b>Message a developer</b><small>Find a registered DevToolbox member</small></span><span class="material-symbols-rounded sheet-chevron">chevron_right</span></button>
+<a href="/group-room.html?create=1" id="sheetNewGroup" class="sheet-option"><span class="sheet-option-icon"><span class="material-symbols-rounded">groups</span></span><span><b>Create a group space</b><small>Bring your developer circle together</small></span><span class="material-symbols-rounded sheet-chevron">chevron_right</span></a>
+<button class="sheet-cancel" type="button" id="sheetCancel">Close</button></section></div>
+<div class="menu-popover" id="menuPopover" hidden><a href="/dashboard.html"><span class="material-symbols-rounded">grid_view</span>Developer workspace</a><a href="/referral.html"><span class="material-symbols-rounded">group_add</span>Invite &amp; earn</a><a href="/privacy-policy.html"><span class="material-symbols-rounded">shield</span>Privacy &amp; security</a><button type="button" id="signOutButton"><span class="material-symbols-rounded">logout</span>Sign out</button></div>
+<div class="toast" id="homeToast" role="status" aria-live="polite"></div>
+<script src="/pwa.js"></script></body></html>

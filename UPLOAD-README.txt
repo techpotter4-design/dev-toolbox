@@ -1,29 +1,12 @@
-UQVARETHI TECH — LOGIN + LEGAL DOCUMENTS V2
+DEVTOOLBOX COMMUNITY DASHBOARD V2
 
-Replace these files in the repository ROOT:
-- index.html
-- index.css
-- terms.html
-- privacy-policy.html
-- security-policy.html
-- security.html (keeps the existing alias in sync)
-- policies.html
-- legal.css
+Replace in repository root: community.html, community-home.css, community-home.js.
+Keep /favicon.svg, /icon-192.png, /manifest.webmanifest, /pwa.js, /sw.js, /chats.html and /group-room.html with their existing supporting files.
 
-Keep the existing index.js. It contains the current Supabase authentication behaviour for Email, Google and GitHub and the session restoration logic. The new index.html deliberately preserves its existing element IDs and form structure.
+Supabase project xrkqcvhjbpwlimchkodo contracts checked: community_profiles, community_participants, community_conversations, community_messages, community_message_reads, community_chat_user_settings; wallet_get_my_balance() returns balance_available; community_start_direct_chat(target_user_id uuid) returns uuid.
 
-Keep the existing shared assets and backend files, including:
-- index.js
-- favicon.svg / icon-192.png
-- manifest.webmanifest
-- pwa.js and sw.js
-- dashboard.html and dashboard.css
-- payment-guide.html
+Push integration checked: community_push_subscriptions exists with own-user RLS policies; community-push Edge Function is ACTIVE (version 4); community_messages has the push trigger; Vault webhook secret is configured. The bell only manages device push and does not show notification history or message previews. The existing Edge Function sends generic alert text.
 
-The sign-in page now links to all four legal documents. The policy pages link back to the workspace and to one another. The install button continues to use the existing index.js install logic.
+Conversation/member refresh is Supabase Realtime-driven, with refresh on foreground/reconnect. Wallet balance refreshes on load, focus/foreground/reconnect and every 90 seconds while visible. No manual refresh button is required.
 
-Important legal note:
-These are operational platform documents, not a substitute for review by a qualified Kenyan data-protection/consumer-law professional. Confirm the Operator's full registered legal identity and address, actual processor/vendor configuration, retention schedule and any required registrations before treating the documents as final legal sign-off.
-
-Version: 2.0
-Effective date shown in documents: 30 December 2026
+A real authenticated two-account/device test is still required to certify direct-chat creation and end-to-end push delivery. No such two-device test is claimed here. No SQL migration is required for this dashboard package.
