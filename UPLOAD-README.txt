@@ -1,37 +1,31 @@
-DEVTOOLBOX CHAT — COMPLETE EMERALD REPLACEMENT FILES
+DEVTOOLBOX CHAT V2 — UPLOAD NOTES
 
-Files in this package:
+Files
 - chats.html
 - chats.css
 - chats.js
-- share-coins.html
-- share-coins.css
-- share-coins.js
 
-Upload these six files to the ROOT of techpotter4-design/dev-toolbox, replacing files with the same names. Keep the filenames unchanged.
+Upload all three files to the repository root, replacing the existing files together. Keep a copy of the current files before replacement. Do not upload only one or two files because the HTML, CSS and JavaScript are designed as a set.
 
-Included:
-- Emerald mobile-first chat interface
-- Supabase authentication and existing conversation/participant/profile tables
-- Realtime messages, online presence and typing indicator
-- Text, image, video, audio and document uploads (25 MB cap; resumable upload for larger files)
-- Clickable URLs with host shown on hover/title
-- Per-user wallpaper upload and aurora wallpaper effect styling
-- Long-press/context menu actions (reply, react, copy, delete)
-- Voice recording and sending
-- Share Coins menu route with return-to-chat link
+Implemented in this package
+- Restored the chat feature foundation: text messages, reactions, long-press message actions, reply, forward, copy, edit, delete, pin, star, attachment handling, sticker collection, voice recording, notifications, shared media/links/documents, wallpaper effects, themes, mute, clear, block, report and export.
+- Added the signed-in user's own wallet balance in the chat header using wallet_get_my_balance().
+- Added Create a group to the three-dot menu. Public groups are free; private groups cost 100 coins for seven days and use admin-only posting.
+- Group creation calls the existing community_create_group RPC with p_name, p_description, p_is_public and p_posting_mode. This RPC deducts private-group coins transactionally and creates the group owner membership.
+- Uses Supabase Realtime for messages, reactions, read updates, typing broadcasts, notifications and presence. The page does not use a manual refresh loop.
+- Uses a dashboard icon for the return action, not an arrow.
+- Removed a full-page loading message; an empty chat remains clean while data is fetched.
 
-IMPORTANT COMPATIBILITY NOTES:
-- Uses the existing Supabase project, publishable key, community-media storage bucket and the table/column names found in the current chats.js.
-- Existing Storage RLS policies must permit authenticated users to upload/read their own permitted conversation objects.
-- Realtime must be enabled for community_messages and community_message_reactions; Supabase Realtime Presence/Broadcast must be available.
-- This package does not change database schema or policies.
-- The share-coins page uses existing RPCs wallet_get_my_balance() and community_transfer_coins(p_recipient_username, p_amount).
+Important integration notes
+- Private group payment is confirmed by the database RPC. The browser balance check is only an early convenience; the database is authoritative.
+- After successful group creation, navigation goes to group-room.html?conversation=<id>&group=<id>. Confirm that your existing group-room.html supports these query parameters. The group interface itself has intentionally not been redesigned pending your group blueprint.
+- The current chat media bucket is community-media and the client upload cap is 25 MB, matching the inspected project setup.
+- No database schema or policies were changed by this package.
 
-TEST STATUS:
-- JavaScript syntax checks: passed.
-- HTML structure/reference checks: passed.
-- CSS/HTML/JS local static integration checks: passed.
-- Live two-account Supabase, upload, push-notification and coin-transfer tests: not run from this package environment. Test with two signed-in accounts before announcing production availability.
+Validation performed
+- JavaScript syntax check with Node.js.
+- HTML parsing and CSS brace-balance checks.
+- Static element-ID and event-target checks.
 
-The chat page expects chats.html?conversation=CONVERSATION_UUID&return=community.html (or dashboard.html).
+Not yet verified
+- A real two-account realtime session, media upload from an Android device, push delivery while the app is closed, or an actual coin deduction/group creation in a live user session. Those require a signed-in browser session and device testing.
