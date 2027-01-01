@@ -40,3 +40,272 @@
 .read-state.seen{color:#8cf0b8;letter-spacing:-1px;font-weight:800}.video-message,#videoPreview{aspect-ratio:auto!important;height:auto;object-fit:contain;object-position:center}
 
 body:has(.center-sheet:not([hidden]))::before{content:"";position:fixed;inset:0;z-index:29;background:rgba(0,8,4,.62);backdrop-filter:blur(5px)}
+
+
+/* =========================================
+   DEVTOOLBOX CHAT — VISUAL REFINEMENTS
+   ========================================= */
+
+html,
+body {
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+
+.chat-app {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.chat-stage,
+.message-scroll {
+  min-width: 0;
+  touch-action: pan-y;
+}
+
+.message-scroll {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chat-header,
+.composer {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.composer {
+  gap: 6px;
+}
+
+#messageInput {
+  min-width: 0;
+  border-radius: 20px;
+  transition:
+    border-color .2s ease,
+    background .2s ease,
+    box-shadow .2s ease;
+}
+
+#messageInput:focus {
+  border-color: rgba(56, 217, 139, .7);
+  box-shadow: 0 0 0 3px rgba(56, 217, 139, .08);
+}
+
+.send-btn {
+  transition: transform .16s ease, filter .16s ease;
+}
+
+.send-btn:active {
+  transform: scale(.93);
+  filter: brightness(1.12);
+}
+
+/* Refined chat menu */
+.menu-popover {
+  border-color: rgba(117, 205, 151, .2);
+  background: rgba(9, 31, 20, .98);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow:
+    0 22px 65px rgba(0, 0, 0, .48),
+    inset 0 1px rgba(255, 255, 255, .035);
+}
+
+.menu-popover button {
+  min-height: 44px;
+  border-radius: 12px;
+  transition:
+    background .18s ease,
+    transform .18s ease;
+}
+
+.menu-popover button:active {
+  background: rgba(56, 217, 139, .11);
+  transform: scale(.985);
+}
+
+/* Blurred group selection backdrop */
+body:has(.center-sheet:not([hidden]))::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: rgba(0, 8, 4, .7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+
+.center-sheet {
+  z-index: 30;
+  border: 1px solid rgba(104, 208, 145, .2);
+  background: rgba(10, 32, 21, .97);
+  box-shadow:
+    0 -18px 65px rgba(0, 0, 0, .48),
+    inset 0 1px rgba(255, 255, 255, .04);
+}
+
+.choice-card {
+  min-height: 76px;
+  border-color: rgba(128, 192, 150, .15);
+  background: linear-gradient(
+    145deg,
+    rgba(25, 57, 39, .96),
+    rgba(12, 37, 24, .98)
+  );
+  transition:
+    border-color .2s ease,
+    background .2s ease,
+    transform .2s ease;
+}
+
+.choice-card:active {
+  border-color: rgba(56, 217, 139, .65);
+  transform: scale(.985);
+}
+
+.choice-card small {
+  line-height: 1.5;
+}
+
+/* Shared media preview refinements */
+.shared-grid {
+  gap: 11px;
+}
+
+.shared-item {
+  overflow: hidden;
+  border: 1px solid rgba(139, 198, 158, .12);
+  background: linear-gradient(
+    145deg,
+    rgba(24, 52, 36, .96),
+    rgba(12, 34, 22, .98)
+  );
+  transition:
+    transform .18s ease,
+    border-color .18s ease;
+}
+
+.shared-item:active {
+  transform: scale(.97);
+  border-color: rgba(56, 217, 139, .55);
+}
+
+.shared-item img,
+.shared-item video {
+  display: block;
+  background: #06130c;
+}
+
+/* Blocked conversation state.
+   JS should add .chat-blocked to .chat-app
+   when the other member has blocked this user. */
+.chat-app.chat-blocked .composer {
+  display: none !important;
+}
+
+.blocked-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 10px auto;
+  padding: 9px 15px;
+  border: 1px solid rgba(255, 115, 130, .2);
+  border-radius: 999px;
+  background: rgba(110, 30, 43, .2);
+  color: #ffabb5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.blocked-notice svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+/* Modern read receipt appearance */
+.meta .read-state {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  font-size: 0;
+  letter-spacing: -5px;
+  font-weight: 800;
+}
+
+.meta .read-state[data-state="sent"]::after {
+  content: "✓";
+  font-size: 12px;
+  letter-spacing: 0;
+  color: currentColor;
+}
+
+.meta .read-state[data-state="delivered"]::after,
+.meta .read-state[data-state="read"]::after {
+  content: "✓✓";
+  font-size: 12px;
+  letter-spacing: -3px;
+}
+
+.meta .read-state[data-state="read"]::after {
+  color: #7ff0b0;
+}
+
+/* Media zoom area */
+.lightbox {
+  touch-action: pinch-zoom;
+  overscroll-behavior: contain;
+}
+
+.lightbox img {
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Better small-screen spacing */
+@media (max-width: 390px) {
+  .menu-popover {
+    width: min(300px, calc(100vw - 16px));
+    right: 8px;
+  }
+
+  .center-sheet {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .choice-card {
+    gap: 9px;
+    padding: 12px 10px;
+  }
+
+  .choice-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .shared-grid {
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice-card,
+  .menu-popover button,
+  .shared-item,
+  .send-btn {
+    transition: none !important;
+  }
+}
+
